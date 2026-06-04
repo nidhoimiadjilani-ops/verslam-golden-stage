@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, MessageCircle, FileText, Music, Video, EyeOff, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSlam, formatTime, type Post } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,6 +20,12 @@ export function PostCard({ post }: { post: Post }) {
   const comments = state.comments.filter((c) => c.postId === post.id);
   const liked = currentUser ? post.likes.includes(currentUser.id) : false;
   const Icon = typeMeta[post.type].icon;
+  const [timeLabel, setTimeLabel] = useState("");
+  useEffect(() => {
+    setTimeLabel(formatTime(post.createdAt));
+    const i = setInterval(() => setTimeLabel(formatTime(post.createdAt)), 60_000);
+    return () => clearInterval(i);
+  }, [post.createdAt]);
 
   if (post.hidden && !currentUser?.isAdmin) return null;
 
@@ -37,7 +43,7 @@ export function PostCard({ post }: { post: Post }) {
           <div>
             <div className="font-semibold leading-tight">{author?.displayName ?? "Inconnu"}</div>
             <div className="text-xs text-muted-foreground">
-              @{author?.username} · {formatTime(post.createdAt)}
+              @{author?.username}{timeLabel ? ` · ${timeLabel}` : ""}
             </div>
           </div>
         </Link>
