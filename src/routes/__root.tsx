@@ -11,6 +11,14 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import "@fontsource/outfit/400.css";
+import "@fontsource/outfit/600.css";
+import "@fontsource/outfit/700.css";
+import "@fontsource/figtree/400.css";
+import "@fontsource/figtree/500.css";
+import "@fontsource/figtree/600.css";
+import { SlamProvider } from "../lib/slamStore";
+import { Navbar } from "../components/Navbar";
 
 function NotFoundComponent() {
   return (
@@ -77,11 +85,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "VerSlam — La scène du slam en ligne" },
+      { name: "description", content: "VerSlam : plateforme de slam pour publier textes, audios et vidéos, suivre les artistes et faire vibrer les mots." },
+      { property: "og:title", content: "VerSlam" },
+      { property: "og:description", content: "Publie, écoute et regarde du slam. Une scène ouverte, vivante, en bleu et orange." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
@@ -118,8 +125,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <SlamProvider>
+        <div className="min-h-screen bg-background text-foreground">
+          <Navbar />
+          <Outlet />
+        </div>
+      </SlamProvider>
     </QueryClientProvider>
   );
 }

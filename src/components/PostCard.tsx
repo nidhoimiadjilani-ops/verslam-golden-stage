@@ -1,0 +1,150 @@
+import { Link } from "@tanstack/react-router";
+import { Heart, MessageCircle, FileText, Music, Video, EyeOff, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useSlam, formatTime, type Post } from "@/lib/slamStore";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+
+const typeMeta = {
+  text: { icon: FileText, label: "Texte" },
+  audio: { icon: Music, label: "Audio" },
+  video: { icon: Video, label: "Vidéo" },
+} as const;
+
+export function PostCard({ post }: { post: Post }) {
+  const { state, currentUser, toggleLike, addComment, deletePost, toggleHidePost } = useSlam();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+
+  const author = state.artists.find((a) => a.id === post.authorId);
+  const comments = state.comments.filter((c) => c.postId === post.id);
+  const liked = currentUser ? post.likes.includes(currentUser.id) : false;
+  const Icon = typeMeta[post.type].icon;
+
+  if (post.hidden && !currentUser?.isAdmin) return null;
+
+  return (
+    <article className="group rounded-2xl border border-border bg-card shadow-card-soft transition-all hover:border-accent/40 hover:shadow-glow">
+      <header className="flex items-center justify-between gap-3 p-4">
+        <Link
+          to="/artists/$id"
+          params={{ id: post.authorId }}
+          className="flex items-center gap-3"
+        >
+          <div className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-lg">
+            {author?.avatar ?? "🎤"}
+          </div>
+          <div>
+            <div className="font-semibold leading-tight">{author?.displayName ?? "Inconnu"}</div>
+            <div className="text-xs text-muted-foreground">
+              @{author?.username} · {formatTime(post.createdAt)}
+            </div>
+          </div>
+        </Link>
+        <div className="flex items-center gap-1 rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-medium">
+          <Icon className="h-3.5 w-3.5 text-accent" />
+          {typeMeta[post.type].label}
+        </div>
+      </header>
+
+      <div className="px-4 pb-4">
+        <h3 className="mb-3 text-xl font-bold">{post.title}</h3>
+        {post.type === "text" && (
+          <p className="whitespace-pre-line font-serif text-[15px] leading-relaxed text-foreground/90">
+            {post.content}
+          </p>
+        )}
+        {post.type === "audio" && (
+          <div className="rounded-xl bg-hero p-4">
+            <audio controls src={post.content} className="w-full" />
+          </div>
+        )}
+        {post.type === "video" && (
+          <div className="overflow-hidden rounded-xl bg-black">
+            <video controls src={post.content} className="aspect-video w-full" />
+          </div>
+        )}
+      </div>
+
+      <footer className="flex items-center justify-between border-t border-border/60 px-4 py-3">
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => toggleLike(post.id)}
+            disabled={!currentUser}
+            className={liked ? "text-accent" : ""}
+          >
+            <Heart className={`mr-1 h-4 w-4 ${liked ? "fill-current" : ""}`} />
+            {post.likes.length}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setOpen((o) => !o)}>
+            <MessageCircle className="mr-1 h-4 w-4" />
+            {comments.length}
+          </Button>
+        </div>
+        <div className="flex items-center gap-1">
+          {post.hidden && (
+            <span className="text-xs text-muted-foreground">Masqué</span>
+          )}
+          {currentUser?.isAdmin && (
+            <>
+              <Button variant="ghost" size="icon" onClick={() => toggleHidePost(post.id)} aria-label="Masquer">
+                <EyeOff className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => deletePost(post.id)} aria-label="Supprimer">
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            </>
+          )}
+        </div>
+      </footer>
+
+      {open && (
+        <div className="space-y-3 border-t border-border/60 bg-muted/30 px-4 py-4">
+          {comments.length === 0 && (
+            <p className="text-sm text-muted-foreground">Sois le premier à réagir.</p>
+          )}
+          {comments.map((c) => {
+            const a = state.artists.find((x) => x.id === c.authorId);
+            return (
+              <div key={c.id} className="flex gap-3">
+                <div className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-sm">
+                  {a?.avatar ?? "·"}
+                </div>
+                <div className="flex-1 rounded-xl bg-card px-3 py-2">
+                  <div className="text-xs font-semibold">{a?.displayName ?? "Inconnu"}</div>
+                  <div className="text-sm">{c.text}</div>
+                </div>
+              </div>
+            );
+          })}
+          {currentUser ? (
+            <div className="flex gap-2">
+              <Textarea
+                placeholder="Pose ton vers…"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                rows={2}
+                className="resize-none"
+              />
+              <Button
+                onClick={() => {
+                  addComment(post.id, text);
+                  setText("");
+                }}
+                className="bg-accent-gradient text-accent-foreground"
+              >
+                Envoyer
+              </Button>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              <Link to="/auth" className="text-accent underline">Connecte-toi</Link> pour commenter.
+            </p>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
