@@ -13,6 +13,7 @@ import { Route as PublishRouteImport } from './routes/publish'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
+import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
 
 const PublishRoute = PublishRouteImport.update({
   id: '/publish',
@@ -34,17 +35,24 @@ const ArtistsIndexRoute = ArtistsIndexRouteImport.update({
   path: '/artists/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArtistsIdRoute = ArtistsIdRouteImport.update({
+  id: '/artists/$id',
+  path: '/artists/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/publish': typeof PublishRoute
+  '/artists/$id': typeof ArtistsIdRoute
   '/artists/': typeof ArtistsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/publish': typeof PublishRoute
+  '/artists/$id': typeof ArtistsIdRoute
   '/artists': typeof ArtistsIndexRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/publish': typeof PublishRoute
+  '/artists/$id': typeof ArtistsIdRoute
   '/artists/': typeof ArtistsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/publish' | '/artists/'
+  fullPaths: '/' | '/auth' | '/publish' | '/artists/$id' | '/artists/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/publish' | '/artists'
-  id: '__root__' | '/' | '/auth' | '/publish' | '/artists/'
+  to: '/' | '/auth' | '/publish' | '/artists/$id' | '/artists'
+  id: '__root__' | '/' | '/auth' | '/publish' | '/artists/$id' | '/artists/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   PublishRoute: typeof PublishRoute
+  ArtistsIdRoute: typeof ArtistsIdRoute
   ArtistsIndexRoute: typeof ArtistsIndexRoute
 }
 
@@ -99,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArtistsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/artists/$id': {
+      id: '/artists/$id'
+      path: '/artists/$id'
+      fullPath: '/artists/$id'
+      preLoaderRoute: typeof ArtistsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   PublishRoute: PublishRoute,
+  ArtistsIdRoute: ArtistsIdRoute,
   ArtistsIndexRoute: ArtistsIndexRoute,
 }
 export const routeTree = rootRouteImport
