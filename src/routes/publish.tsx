@@ -1,0 +1,118 @@
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { useSlam, type MediaType } from "@/lib/slamStore";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { FileText, Music, Video } from "lucide-react";
+
+export const Route = createFileRoute("/publish")({
+  head: () => ({
+    meta: [
+      { title: "Publier — VerSlam" },
+      { name: "description", content: "Publie un texte, un audio ou une vidéo de slam." },
+    ],
+  }),
+  component: Publish,
+});
+
+const types: { id: MediaType; label: string; icon: typeof FileText; placeholder: string }[] = [
+  { id: "text", label: "Texte", icon: FileText, placeholder: "Écris ton slam ici…" },
+  { id: "audio", label: "Audio", icon: Music, placeholder: "URL d'un fichier audio (.mp3, .wav)" },
+  { id: "video", label: "Vidéo", icon: Video, placeholder: "URL d'un fichier vidéo (.mp4, .webm)" },
+];
+
+function Publish() {
+  const { currentUser, createPost } = useSlam();
+  const navigate = useNavigate();
+  const [type, setType] = useState<MediaType>("text");
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [error, setError] = useState("");
+
+  if (!currentUser) {
+    return (
+      <main className="mx-auto max-w-md px-4 py-20 text-center">
+        <h1 className="text-2xl font-bold">Connecte-toi pour publier</h1>
+        <p className="mt-2 text-muted-foreground">Il faut un compte pour monter sur scène.</p>
+        <Link to="/auth" className="mt-6 inline-block">
+          <Button className="bg-accent-gradient text-accent-foreground">Connexion</Button>
+        </Link>
+      </main>
+    );
+  }
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    if (!title.trim() || !content.trim()) return setError("Titre et contenu requis.");
+    const id = createPost({ title: title.trim(), type, content: content.trim() });
+    if (id) navigate({ to: "/" });
+  };
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-12">
+      <h1 className="text-3xl font-bold">Publier sur <span className="text-gradient">VerSlam</span></h1>
+      <p className="mt-2 text-muted-foreground">Choisis le format de ton slam.</p>
+
+      <div className="mt-6 grid grid-cols-3 gap-3">
+        {types.map((t) => {
+          const Icon = t.icon;
+          const active = type === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setType(t.id)}
+              className={`rounded-2xl border-2 p-4 text-left transition-all ${
+                active
+                  ? "border-accent bg-accent/10 shadow-glow"
+                  : "border-border bg-card hover:border-accent/40"
+              }`}
+            >
+              <Icon className={`mb-2 h-5 w-5 ${active ? "text-accent" : "text-muted-foreground"}`} />
+              <div className="font-semibold">{t.label}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl border border-border bg-card p-6 shadow-card-soft">
+        <div>
+          <Label htmlFor="title">Titre</Label>
+          <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Le titre de ton slam" />
+        </div>
+        <div>
+          <Label htmlFor="content">{type === "text" ? "Texte" : "URL du média"}</Label>
+          {type === "text" ? (
+            <Textarea
+              id="content"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder={types.find((t) => t.id === type)!.placeholder}
+              rows={10}
+              className="font-serif"
+            />
+          ) : (
+            <Input
+              id="content"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder={types.find((t) => t.id === type)!.placeholder}
+            />
+          )}
+          {type !== "text" && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Démo : colle un lien direct vers un fichier média hébergé.
+            </p>
+          )}
+        </div>
+        {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+        <Button type="submit" className="w-full bg-accent-gradient text-accent-foreground hover:opacity-90">
+          Publier
+        </Button>
+      </form>
+    </main>
+  );
+}
