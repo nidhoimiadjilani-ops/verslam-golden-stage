@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Moon, Sun, LogOut, Shield, PlusCircle, Mic2 } from "lucide-react";
+import { Moon, Sun, LogOut, Shield, PlusCircle, Mic2, Menu, Pencil } from "lucide-react";
 import { useSlam } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 export function Navbar() {
   const { currentUser, logout, theme, toggleTheme } = useSlam();
