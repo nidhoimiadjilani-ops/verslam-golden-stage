@@ -28,7 +28,7 @@ const EMOTION: Record<string, { rate?: number; pitch?: number; volume?: number }
   colere: { rate: 1.1, pitch: 0.95, volume: 1 },
 };
 
-const FLOW: Record<string, { rate: number }> = {
+const FLOW: Record<string, { rate?: number; pitch?: number; volume?: number }> = {
   lent: { rate: 0.8 },
   "plus lent": { rate: 0.75 },
   posé: { rate: 0.9 },
