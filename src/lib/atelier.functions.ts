@@ -28,15 +28,15 @@ export const getPoeticEntry = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<PoeticEntry> => {
     const gateway = getGateway();
-    const { experimental_output } = await generateText({
+    const { output } = await generateText({
       model: gateway(MODEL),
-      experimental_output: Output.object({ schema: PoeticEntrySchema }),
+      output: Output.object({ schema: PoeticEntrySchema }),
       prompt: `Tu es un dictionnaire poétique francophone pour slameurs.
 Mot: "${data.word}"
 Renvoie une entrée riche : définition courte (1 phrase), 6 synonymes ou mots proches, 8 mots qui riment (rimes sonores réelles en français), 8 mots du champ lexical/associations, 3 images poétiques courtes utilisant ce mot.
 Tout en français.`,
     });
-    return experimental_output;
+    return output;
   });
 
 const CorrectionSchema = z.object({
@@ -58,9 +58,9 @@ export const correctText = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<CorrectionResult> => {
     const gateway = getGateway();
-    const { experimental_output } = await generateText({
+    const { output } = await generateText({
       model: gateway(MODEL),
-      experimental_output: Output.object({ schema: CorrectionSchema }),
+      output: Output.object({ schema: CorrectionSchema }),
       prompt: `Tu es un correcteur orthographique et grammatical français pour des textes de slam.
 Corrige uniquement l'orthographe, la grammaire, la conjugaison et la ponctuation manifestement erronée.
 Préserve absolument: le style, les sauts de ligne, les répétitions volontaires, l'argot, les figures de style, les rimes.
@@ -72,5 +72,5 @@ Texte à corriger :
 ${data.text}
 """`,
     });
-    return experimental_output;
+    return output;
   });
