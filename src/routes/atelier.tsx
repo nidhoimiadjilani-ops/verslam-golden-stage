@@ -6,8 +6,10 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   getPoeticEntry,
   correctText,
+  composeSlam,
   type PoeticEntry,
   type CorrectionResult,
+  type SlamComposition,
 } from "@/lib/atelier.functions";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -24,6 +26,8 @@ import {
   Search,
   Copy,
   Sparkles,
+  Mic2,
+  Music,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -57,9 +61,12 @@ function AtelierPage() {
       </header>
 
       <Tabs defaultValue="prof" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="prof" className="gap-2">
             <GraduationCap className="h-4 w-4" /> Professeur
+          </TabsTrigger>
+          <TabsTrigger value="compose" className="gap-2">
+            <Mic2 className="h-4 w-4" /> Composer
           </TabsTrigger>
           <TabsTrigger value="dico" className="gap-2">
             <BookOpen className="h-4 w-4" /> Dictionnaire
@@ -71,6 +78,9 @@ function AtelierPage() {
 
         <TabsContent value="prof" className="mt-6">
           <ProfChat />
+        </TabsContent>
+        <TabsContent value="compose" className="mt-6">
+          <Compositeur />
         </TabsContent>
         <TabsContent value="dico" className="mt-6">
           <Dictionnaire />
