@@ -28,8 +28,11 @@ import {
   Sparkles,
   Mic2,
   Music,
+  Volume2,
+  Square,
 } from "lucide-react";
 import { toast } from "sonner";
+import { speakSlam, isSpeechSynthesisSupported, type SpeakHandle } from "@/lib/slamSpeech";
 
 export const Route = createFileRoute("/atelier")({
   head: () => ({
@@ -98,6 +101,8 @@ function AtelierPage() {
 function ProfChat() {
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const speakRef = useRef<SpeakHandle | null>(null);
   const { messages, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({ api: "/api/atelier-chat" }),
     onError: (e) => toast.error(e.message || "Erreur de l'IA"),
@@ -108,6 +113,32 @@ function ProfChat() {
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, status]);
+
+  useEffect(() => {
+    return () => {
+      speakRef.current?.stop();
+    };
+  }, []);
+
+  const toggleSpeak = (id: string, text: string) => {
+    if (speakingId === id) {
+      speakRef.current?.stop();
+      speakRef.current = null;
+      setSpeakingId(null);
+      return;
+    }
+    if (!isSpeechSynthesisSupported()) {
+      toast.error("Ton navigateur ne supporte pas la synthèse vocale.");
+      return;
+    }
+    speakRef.current?.stop();
+    setSpeakingId(id);
+    speakRef.current = speakSlam(text, {
+      onEnd: () => {
+        setSpeakingId((cur) => (cur === id ? null : cur));
+      },
+    });
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,19 +161,39 @@ function ProfChat() {
             .map((p) => (p.type === "text" ? p.text : ""))
             .join("");
           const isUser = m.role === "user";
+          const isSpeaking = speakingId === m.id;
           return (
             <div
               key={m.id}
               className={`flex ${isUser ? "justify-end" : "justify-start"}`}
             >
-              <div
-                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm ${
-                  isUser
-                    ? "bg-accent-gradient text-accent-foreground"
-                    : "bg-muted text-foreground"
-                }`}
-              >
-                {text || (isLoading ? "…" : "")}
+              <div className={`max-w-[85%] ${isUser ? "" : "space-y-1"}`}>
+                <div
+                  className={`whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm ${
+                    isUser
+                      ? "bg-accent-gradient text-accent-foreground"
+                      : "bg-muted text-foreground"
+                  }`}
+                >
+                  {text || (isLoading ? "…" : "")}
+                </div>
+                {!isUser && text && (
+                  <button
+                    type="button"
+                    onClick={() => toggleSpeak(m.id, text)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-accent"
+                  >
+                    {isSpeaking ? (
+                      <>
+                        <Square className="h-3 w-3" /> Arrêter
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="h-3 w-3" /> Déclamer
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           );
