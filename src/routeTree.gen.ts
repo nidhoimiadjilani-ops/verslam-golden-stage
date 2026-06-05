@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublishRouteImport } from './routes/publish'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AtelierRouteImport } from './routes/atelier'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
 import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
+import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
 
 const PublishRoute = PublishRouteImport.update({
   id: '/publish',
@@ -24,6 +26,11 @@ const PublishRoute = PublishRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtelierRoute = AtelierRouteImport.update({
+  id: '/atelier',
+  path: '/atelier',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -46,20 +53,29 @@ const ArtistsIdRoute = ArtistsIdRouteImport.update({
   path: '/artists/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAtelierChatRoute = ApiAtelierChatRouteImport.update({
+  id: '/api/atelier-chat',
+  path: '/api/atelier-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/publish': typeof PublishRoute
+  '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/artists/': typeof ArtistsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/publish': typeof PublishRoute
+  '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/artists': typeof ArtistsIndexRoute
 }
@@ -67,8 +83,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/publish': typeof PublishRoute
+  '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/artists/': typeof ArtistsIndexRoute
 }
@@ -77,18 +95,30 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/atelier'
     | '/auth'
     | '/publish'
+    | '/api/atelier-chat'
     | '/artists/$id'
     | '/artists/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/auth' | '/publish' | '/artists/$id' | '/artists'
+  to:
+    | '/'
+    | '/admin'
+    | '/atelier'
+    | '/auth'
+    | '/publish'
+    | '/api/atelier-chat'
+    | '/artists/$id'
+    | '/artists'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/atelier'
     | '/auth'
     | '/publish'
+    | '/api/atelier-chat'
     | '/artists/$id'
     | '/artists/'
   fileRoutesById: FileRoutesById
@@ -96,8 +126,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AtelierRoute: typeof AtelierRoute
   AuthRoute: typeof AuthRoute
   PublishRoute: typeof PublishRoute
+  ApiAtelierChatRoute: typeof ApiAtelierChatRoute
   ArtistsIdRoute: typeof ArtistsIdRoute
   ArtistsIndexRoute: typeof ArtistsIndexRoute
 }
@@ -116,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/atelier': {
+      id: '/atelier'
+      path: '/atelier'
+      fullPath: '/atelier'
+      preLoaderRoute: typeof AtelierRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -146,14 +185,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArtistsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/atelier-chat': {
+      id: '/api/atelier-chat'
+      path: '/api/atelier-chat'
+      fullPath: '/api/atelier-chat'
+      preLoaderRoute: typeof ApiAtelierChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AtelierRoute: AtelierRoute,
   AuthRoute: AuthRoute,
   PublishRoute: PublishRoute,
+  ApiAtelierChatRoute: ApiAtelierChatRoute,
   ArtistsIdRoute: ArtistsIdRoute,
   ArtistsIndexRoute: ArtistsIndexRoute,
 }
