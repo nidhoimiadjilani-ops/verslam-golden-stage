@@ -6,8 +6,10 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   getPoeticEntry,
   correctText,
+  composeSlam,
   type PoeticEntry,
   type CorrectionResult,
+  type SlamComposition,
 } from "@/lib/atelier.functions";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -24,6 +26,8 @@ import {
   Search,
   Copy,
   Sparkles,
+  Mic2,
+  Music,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -57,9 +61,12 @@ function AtelierPage() {
       </header>
 
       <Tabs defaultValue="prof" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="prof" className="gap-2">
             <GraduationCap className="h-4 w-4" /> Professeur
+          </TabsTrigger>
+          <TabsTrigger value="compose" className="gap-2">
+            <Mic2 className="h-4 w-4" /> Composer
           </TabsTrigger>
           <TabsTrigger value="dico" className="gap-2">
             <BookOpen className="h-4 w-4" /> Dictionnaire
@@ -71,6 +78,9 @@ function AtelierPage() {
 
         <TabsContent value="prof" className="mt-6">
           <ProfChat />
+        </TabsContent>
+        <TabsContent value="compose" className="mt-6">
+          <Compositeur />
         </TabsContent>
         <TabsContent value="dico" className="mt-6">
           <Dictionnaire />
@@ -377,6 +387,131 @@ function Correcteur() {
             )}
           </Card>
         </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Compositeur ---------------- */
+
+function Compositeur() {
+  const fn = useServerFn(composeSlam);
+  const [theme, setTheme] = useState("");
+  const [mood, setMood] = useState("");
+  const [withRefrain, setWithRefrain] = useState(true);
+  const [result, setResult] = useState<SlamComposition | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const run = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!theme.trim()) return;
+    setLoading(true);
+    setResult(null);
+    try {
+      const res = await fn({ data: { theme: theme.trim(), mood: mood.trim(), withRefrain } });
+      setResult(res);
+    } catch (err) {
+      toast.error((err as Error).message || "Erreur de composition");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copy = async () => {
+    if (!result) return;
+    const parts: string[] = [result.title, ""];
+    result.verses.forEach((v, i) => {
+      parts.push(`Couplet ${i + 1}`, v, "");
+      if (result.hasRefrain && result.refrain && i < result.verses.length - 1) {
+        parts.push("Refrain (chanté)", result.refrain, "");
+      }
+    });
+    if (result.hasRefrain && result.refrain) {
+      parts.push("Refrain (chanté)", result.refrain);
+    }
+    await navigator.clipboard.writeText(parts.join("\n"));
+    toast.success("Slam copié");
+  };
+
+  return (
+    <div className="space-y-4">
+      <form onSubmit={run} className="space-y-3">
+        <Input
+          value={theme}
+          onChange={(e) => setTheme(e.target.value)}
+          placeholder="Thème du slam (ex: l'exil, la nuit en banlieue, l'amour perdu…)"
+          autoFocus
+        />
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Input
+            value={mood}
+            onChange={(e) => setMood(e.target.value)}
+            placeholder="Ambiance (mélancolique, révolté, lumineux…)"
+            className="flex-1"
+          />
+          <label className="flex cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm">
+            <input
+              type="checkbox"
+              checked={withRefrain}
+              onChange={(e) => setWithRefrain(e.target.checked)}
+              className="h-4 w-4 accent-[hsl(var(--accent))]"
+            />
+            <Music className="h-4 w-4 text-accent" />
+            Refrain chanté
+          </label>
+          <Button
+            type="submit"
+            disabled={loading || !theme.trim()}
+            className="bg-accent-gradient text-accent-foreground"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Composition…
+              </>
+            ) : (
+              <>
+                <Mic2 className="mr-2 h-4 w-4" /> Composer
+              </>
+            )}
+          </Button>
+        </div>
+      </form>
+
+      {result && (
+        <Card className="space-y-5 p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-bold text-gradient">{result.title}</h2>
+              {result.notes && (
+                <p className="mt-1 text-xs italic text-muted-foreground">{result.notes}</p>
+              )}
+            </div>
+            <Button size="sm" variant="outline" onClick={copy}>
+              <Copy className="mr-2 h-3.5 w-3.5" /> Copier
+            </Button>
+          </div>
+
+          {result.verses.map((verse, i) => (
+            <div key={i} className="space-y-4">
+              <div>
+                <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Couplet {i + 1}
+                </div>
+                <p className="whitespace-pre-wrap font-serif leading-relaxed">{verse}</p>
+              </div>
+              {result.hasRefrain && result.refrain && (
+                <div className="rounded-lg border-l-4 border-accent bg-accent/10 p-3">
+                  <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-accent">
+                    <Music className="h-3.5 w-3.5" /> Refrain (chanté)
+                  </div>
+                  <p className="whitespace-pre-wrap font-serif italic leading-relaxed">
+                    {result.refrain}
+                  </p>
+                </div>
+              )}
+            </div>
+          ))}
+        </Card>
       )}
     </div>
   );
