@@ -40,6 +40,32 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[280px] bg-background/95 backdrop-blur-xl">
+              <div className="mt-8 flex flex-col gap-6">
+                <Link to="/atelier" className="flex items-center gap-3 rounded-xl border border-border/60 bg-card/50 px-4 py-3 text-foreground transition-colors hover:border-accent hover:bg-card">
+                  <Pencil className="h-5 w-5 text-accent" />
+                  <div>
+                    <div className="font-semibold">Atelier</div>
+                    <div className="text-xs text-muted-foreground">Prof IA, dico poétique, correcteur</div>
+                  </div>
+                </Link>
+                <div className="h-px bg-border" />
+                <div className="flex flex-col gap-4">
+                  {link("/", "Scène")}
+                  {link("/artists", "Artistes")}
+                  {currentUser && link("/publish", "Publier")}
+                  {currentUser?.isAdmin && link("/admin", "Admin")}
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+
           <Button
             variant="ghost"
             size="icon"
