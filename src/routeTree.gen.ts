@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
 import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
+import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
 
 const PublishRoute = PublishRouteImport.update({
   id: '/publish',
@@ -46,12 +47,18 @@ const ArtistsIdRoute = ArtistsIdRouteImport.update({
   path: '/artists/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAtelierChatRoute = ApiAtelierChatRouteImport.update({
+  id: '/api/atelier-chat',
+  path: '/api/atelier-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/publish': typeof PublishRoute
+  '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/artists/': typeof ArtistsIndexRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/publish': typeof PublishRoute
+  '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/artists': typeof ArtistsIndexRoute
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/publish': typeof PublishRoute
+  '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/artists/': typeof ArtistsIndexRoute
 }
@@ -79,16 +88,25 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/publish'
+    | '/api/atelier-chat'
     | '/artists/$id'
     | '/artists/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/auth' | '/publish' | '/artists/$id' | '/artists'
+  to:
+    | '/'
+    | '/admin'
+    | '/auth'
+    | '/publish'
+    | '/api/atelier-chat'
+    | '/artists/$id'
+    | '/artists'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/auth'
     | '/publish'
+    | '/api/atelier-chat'
     | '/artists/$id'
     | '/artists/'
   fileRoutesById: FileRoutesById
@@ -98,6 +116,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   PublishRoute: typeof PublishRoute
+  ApiAtelierChatRoute: typeof ApiAtelierChatRoute
   ArtistsIdRoute: typeof ArtistsIdRoute
   ArtistsIndexRoute: typeof ArtistsIndexRoute
 }
@@ -146,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArtistsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/atelier-chat': {
+      id: '/api/atelier-chat'
+      path: '/api/atelier-chat'
+      fullPath: '/api/atelier-chat'
+      preLoaderRoute: typeof ApiAtelierChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -154,9 +180,20 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   PublishRoute: PublishRoute,
+  ApiAtelierChatRoute: ApiAtelierChatRoute,
   ArtistsIdRoute: ArtistsIdRoute,
   ArtistsIndexRoute: ArtistsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
