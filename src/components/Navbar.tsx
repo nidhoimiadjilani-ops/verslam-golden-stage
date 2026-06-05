@@ -33,6 +33,7 @@ export function Navbar() {
         <nav className="hidden items-center gap-6 md:flex">
           {link("/", "Scène")}
           {link("/artists", "Artistes")}
+          {link("/atelier", "Atelier")}
           {currentUser && link("/publish", "Publier")}
           {currentUser?.isAdmin && link("/admin", "Admin")}
         </nav>

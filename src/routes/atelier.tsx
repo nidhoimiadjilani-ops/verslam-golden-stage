@@ -1,0 +1,383 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState, useRef, useEffect } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  getPoeticEntry,
+  correctText,
+  type PoeticEntry,
+  type CorrectionResult,
+} from "@/lib/atelier.functions";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  GraduationCap,
+  BookOpen,
+  SpellCheck,
+  Send,
+  Loader2,
+  Search,
+  Copy,
+  Sparkles,
+} from "lucide-react";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/atelier")({
+  head: () => ({
+    meta: [
+      { title: "Atelier — VerSlam" },
+      {
+        name: "description",
+        content:
+          "Atelier VerSlam : un prof IA, un dictionnaire poétique et un correcteur pour écrire ton slam.",
+      },
+    ],
+  }),
+  component: AtelierPage,
+});
+
+function AtelierPage() {
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-10">
+      <header className="mb-8">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+          <Sparkles className="h-3.5 w-3.5 text-accent" /> Atelier d'écriture IA
+        </div>
+        <h1 className="mt-3 text-4xl font-bold">
+          L'<span className="text-gradient">atelier</span> du slameur
+        </h1>
+        <p className="mt-2 text-muted-foreground">
+          Un professeur IA, un dictionnaire poétique et un correcteur pour aiguiser tes mots.
+        </p>
+      </header>
+
+      <Tabs defaultValue="prof" className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="prof" className="gap-2">
+            <GraduationCap className="h-4 w-4" /> Professeur
+          </TabsTrigger>
+          <TabsTrigger value="dico" className="gap-2">
+            <BookOpen className="h-4 w-4" /> Dictionnaire
+          </TabsTrigger>
+          <TabsTrigger value="correct" className="gap-2">
+            <SpellCheck className="h-4 w-4" /> Correcteur
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="prof" className="mt-6">
+          <ProfChat />
+        </TabsContent>
+        <TabsContent value="dico" className="mt-6">
+          <Dictionnaire />
+        </TabsContent>
+        <TabsContent value="correct" className="mt-6">
+          <Correcteur />
+        </TabsContent>
+      </Tabs>
+    </main>
+  );
+}
+
+/* ---------------- Prof Chat ---------------- */
+
+function ProfChat() {
+  const [input, setInput] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const { messages, sendMessage, status } = useChat({
+    transport: new DefaultChatTransport({ api: "/api/atelier-chat" }),
+    onError: (e) => toast.error(e.message || "Erreur de l'IA"),
+  });
+
+  const isLoading = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, status]);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || isLoading) return;
+    void sendMessage({ text: input.trim() });
+    setInput("");
+  };
+
+  return (
+    <Card className="flex h-[60vh] flex-col overflow-hidden">
+      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
+        {messages.length === 0 && (
+          <div className="mx-auto max-w-md py-8 text-center text-sm text-muted-foreground">
+            <GraduationCap className="mx-auto mb-3 h-8 w-8 text-accent" />
+            Pose une question à ton prof de slam, colle un texte pour avis, ou demande un exercice.
+          </div>
+        )}
+        {messages.map((m) => {
+          const text = m.parts
+            .map((p) => (p.type === "text" ? p.text : ""))
+            .join("");
+          const isUser = m.role === "user";
+          return (
+            <div
+              key={m.id}
+              className={`flex ${isUser ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm ${
+                  isUser
+                    ? "bg-accent-gradient text-accent-foreground"
+                    : "bg-muted text-foreground"
+                }`}
+              >
+                {text || (isLoading ? "…" : "")}
+              </div>
+            </div>
+          );
+        })}
+        {status === "submitted" && (
+          <div className="flex justify-start">
+            <div className="rounded-2xl bg-muted px-4 py-2 text-sm text-muted-foreground">
+              <Loader2 className="inline h-4 w-4 animate-spin" /> Le prof réfléchit…
+            </div>
+          </div>
+        )}
+      </div>
+      <form onSubmit={submit} className="flex gap-2 border-t border-border p-3">
+        <Input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Écris ta question…"
+          disabled={isLoading}
+          autoFocus
+        />
+        <Button
+          type="submit"
+          disabled={isLoading || !input.trim()}
+          className="bg-accent-gradient text-accent-foreground"
+        >
+          <Send className="h-4 w-4" />
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+/* ---------------- Dictionnaire ---------------- */
+
+function Dictionnaire() {
+  const fetchEntry = useServerFn(getPoeticEntry);
+  const [word, setWord] = useState("");
+  const [entry, setEntry] = useState<PoeticEntry | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const search = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const w = word.trim();
+    if (!w) return;
+    setLoading(true);
+    setEntry(null);
+    try {
+      const res = await fetchEntry({ data: { word: w } });
+      setEntry(res);
+    } catch (err) {
+      toast.error((err as Error).message || "Erreur du dictionnaire");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div>
+      <form onSubmit={search} className="flex gap-2">
+        <Input
+          value={word}
+          onChange={(e) => setWord(e.target.value)}
+          placeholder="Cherche un mot (ex: silence, étoile, béton…)"
+          autoFocus
+        />
+        <Button
+          type="submit"
+          disabled={loading || !word.trim()}
+          className="bg-accent-gradient text-accent-foreground"
+        >
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+        </Button>
+      </form>
+
+      {loading && (
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Le dictionnaire fouille les rimes…
+        </p>
+      )}
+
+      {entry && (
+        <div className="mt-6 space-y-4">
+          <Card className="p-5">
+            <h2 className="text-2xl font-bold text-gradient">{entry.word}</h2>
+            <p className="mt-1 text-muted-foreground">{entry.definition}</p>
+          </Card>
+
+          <ChipsCard title="Synonymes" items={entry.synonyms} variant="default" />
+          <ChipsCard title="Rimes" items={entry.rhymes} variant="accent" />
+          <ChipsCard title="Champ lexical" items={entry.lexicalField} variant="secondary" />
+
+          <Card className="p-5">
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              Images poétiques
+            </h3>
+            <ul className="space-y-2">
+              {entry.poeticImages.map((img, i) => (
+                <li
+                  key={i}
+                  className="border-l-2 border-accent pl-3 font-serif italic text-foreground"
+                >
+                  « {img} »
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChipsCard({
+  title,
+  items,
+  variant,
+}: {
+  title: string;
+  items: string[];
+  variant: "default" | "accent" | "secondary";
+}) {
+  return (
+    <Card className="p-5">
+      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+        {title}
+      </h3>
+      <div className="flex flex-wrap gap-2">
+        {items.map((it, i) => (
+          <Badge
+            key={i}
+            variant={variant === "accent" ? "default" : "outline"}
+            className={
+              variant === "accent"
+                ? "bg-accent-gradient text-accent-foreground"
+                : ""
+            }
+          >
+            {it}
+          </Badge>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+/* ---------------- Correcteur ---------------- */
+
+function Correcteur() {
+  const fn = useServerFn(correctText);
+  const [text, setText] = useState("");
+  const [result, setResult] = useState<CorrectionResult | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const run = async () => {
+    if (!text.trim()) return;
+    setLoading(true);
+    setResult(null);
+    try {
+      const res = await fn({ data: { text } });
+      setResult(res);
+    } catch (err) {
+      toast.error((err as Error).message || "Erreur du correcteur");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copy = async () => {
+    if (!result) return;
+    await navigator.clipboard.writeText(result.correctedText);
+    toast.success("Texte corrigé copié");
+  };
+
+  return (
+    <div className="space-y-4">
+      <Textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={10}
+        placeholder="Colle ton texte de slam ici…"
+        className="font-serif"
+      />
+      <div className="flex justify-end">
+        <Button
+          onClick={run}
+          disabled={loading || !text.trim()}
+          className="bg-accent-gradient text-accent-foreground"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Correction…
+            </>
+          ) : (
+            <>
+              <SpellCheck className="mr-2 h-4 w-4" /> Corriger
+            </>
+          )}
+        </Button>
+      </div>
+
+      {result && (
+        <div className="space-y-4">
+          <Card className="p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                Texte corrigé
+              </h3>
+              <Button size="sm" variant="outline" onClick={copy}>
+                <Copy className="mr-2 h-3.5 w-3.5" /> Copier
+              </Button>
+            </div>
+            <p className="whitespace-pre-wrap font-serif leading-relaxed">
+              {result.correctedText}
+            </p>
+          </Card>
+
+          <Card className="p-5">
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              Changements ({result.changes.length})
+            </h3>
+            {result.changes.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Aucune correction — ton texte est nickel ✨
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {result.changes.map((c, i) => (
+                  <li key={i} className="rounded-lg border border-border p-3 text-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded bg-destructive/10 px-2 py-0.5 font-mono text-destructive line-through">
+                        {c.original}
+                      </span>
+                      <span className="text-muted-foreground">→</span>
+                      <span className="rounded bg-accent/15 px-2 py-0.5 font-mono text-accent">
+                        {c.corrected}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-muted-foreground">{c.explanation}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}
