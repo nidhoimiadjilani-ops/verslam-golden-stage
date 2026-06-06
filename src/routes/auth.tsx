@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useSlam } from "@/lib/slamStore";
+import { useSlam, type Role } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mic2 } from "lucide-react";
+import { Mic2, Heart, Crown, Check } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -20,6 +20,7 @@ function AuthPage() {
   const { login, signup, currentUser } = useSlam();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "signup">("login");
+  const [role, setRole] = useState<Role>("slameur");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -43,7 +44,7 @@ function AuthPage() {
       if (!id) return setError("Identifiants invalides.");
     } else {
       if (!username || !displayName) return setError("Tous les champs sont requis.");
-      const id = signup({ email, password, username, displayName });
+      const id = signup({ email, password, username, displayName, role });
       if (!id) return setError("Cet email est déjà utilisé.");
     }
     navigate({ to: "/" });
@@ -69,6 +70,51 @@ function AuthPage() {
         <form onSubmit={submit} className="space-y-4">
           {mode === "signup" && (
             <>
+              <div>
+                <Label>Je suis…</Label>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRole("slameur")}
+                    className={`rounded-xl border-2 p-3 text-left transition-all ${
+                      role === "slameur" ? "border-accent bg-accent/10 shadow-glow" : "border-border bg-card hover:border-accent/40"
+                    }`}
+                  >
+                    <Mic2 className={`mb-1 h-5 w-5 ${role === "slameur" ? "text-accent" : "text-muted-foreground"}`} />
+                    <div className="text-sm font-bold">Slameur·euse</div>
+                    <div className="mt-1 text-[11px] text-muted-foreground">
+                      Publie, monétise, gagne des fans.
+                    </div>
+                    {role === "slameur" && (
+                      <ul className="mt-2 space-y-0.5 text-[10px] text-muted-foreground">
+                        <li className="flex gap-1"><Check className="h-3 w-3 text-accent" />Publication illimitée</li>
+                        <li className="flex gap-1"><Check className="h-3 w-3 text-accent" />Wallet earnings</li>
+                        <li className="flex gap-1"><Crown className="h-3 w-3 text-amber-500" />Premium 10€/mois</li>
+                      </ul>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRole("fan")}
+                    className={`rounded-xl border-2 p-3 text-left transition-all ${
+                      role === "fan" ? "border-pink-500 bg-pink-500/10 shadow-glow" : "border-border bg-card hover:border-accent/40"
+                    }`}
+                  >
+                    <Heart className={`mb-1 h-5 w-5 ${role === "fan" ? "text-pink-500" : "text-muted-foreground"}`} />
+                    <div className="text-sm font-bold">Fan</div>
+                    <div className="mt-1 text-[11px] text-muted-foreground">
+                      Découvre, soutiens, collectionne.
+                    </div>
+                    {role === "fan" && (
+                      <ul className="mt-2 space-y-0.5 text-[10px] text-muted-foreground">
+                        <li className="flex gap-1"><Check className="h-3 w-3 text-pink-500" />Suivre tes artistes</li>
+                        <li className="flex gap-1"><Check className="h-3 w-3 text-pink-500" />Favoris & playlists</li>
+                        <li className="flex gap-1"><Check className="h-3 w-3 text-pink-500" />Tips ponctuels</li>
+                      </ul>
+                    )}
+                  </button>
+                </div>
+              </div>
               <div>
                 <Label htmlFor="dn">Nom d'artiste</Label>
                 <Input id="dn" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Lila Verbe" required />

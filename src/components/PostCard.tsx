@@ -1,9 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, MessageCircle, FileText, Music, Video, EyeOff, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Heart, MessageCircle, FileText, Music, Video, EyeOff, Trash2, Star } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useSlam, formatTime, type Post } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { RoleBadges } from "@/components/RoleBadge";
+import { TextPaywall, MediaPaywall } from "@/components/Paywall";
+
+const PREVIEW_SECONDS = 30;
 
 const typeMeta = {
   text: { icon: FileText, label: "Texte" },
@@ -12,13 +16,14 @@ const typeMeta = {
 } as const;
 
 export function PostCard({ post }: { post: Post }) {
-  const { state, currentUser, toggleLike, addComment, deletePost, toggleHidePost } = useSlam();
+  const { state, currentUser, toggleLike, addComment, deletePost, toggleHidePost, hasUnlocked, toggleFavorite } = useSlam();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
 
   const author = state.artists.find((a) => a.id === post.authorId);
   const comments = state.comments.filter((c) => c.postId === post.id);
   const liked = currentUser ? post.likes.includes(currentUser.id) : false;
+  const isFavorite = currentUser?.favorites?.includes(post.id) ?? false;
   const Icon = typeMeta[post.type].icon;
   const [timeLabel, setTimeLabel] = useState("");
   useEffect(() => {
@@ -26,6 +31,25 @@ export function PostCard({ post }: { post: Post }) {
     const i = setInterval(() => setTimeLabel(formatTime(post.createdAt)), 60_000);
     return () => clearInterval(i);
   }, [post.createdAt]);
+
+  // Preview limit for media
+  const mediaRef = useRef<HTMLMediaElement | null>(null);
+  const [reachedPreviewEnd, setReachedPreviewEnd] = useState(false);
+  const isOwner = currentUser?.id === post.authorId;
+  const unlocked = hasUnlocked(post.id);
+  const gateMedia = !!post.premium && !isOwner && !unlocked;
+  useEffect(() => {
+    setReachedPreviewEnd(false);
+  }, [gateMedia, post.id]);
+
+  const onTimeUpdate = (e: React.SyntheticEvent<HTMLMediaElement>) => {
+    if (!gateMedia) return;
+    const t = e.currentTarget.currentTime;
+    if (t >= PREVIEW_SECONDS) {
+      e.currentTarget.pause();
+      setReachedPreviewEnd(true);
+    }
+  };
 
   if (post.hidden && !currentUser?.isAdmin) return null;
 
@@ -41,7 +65,10 @@ export function PostCard({ post }: { post: Post }) {
             {author?.avatar ?? "🎤"}
           </div>
           <div>
-            <div className="font-semibold leading-tight">{author?.displayName ?? "Inconnu"}</div>
+            <div className="flex items-center gap-2 font-semibold leading-tight">
+              {author?.displayName ?? "Inconnu"}
+              {author && <RoleBadges artist={author} size="sm" />}
+            </div>
             <div className="text-xs text-muted-foreground">
               @{author?.username}{timeLabel ? ` · ${timeLabel}` : ""}
             </div>
@@ -56,19 +83,39 @@ export function PostCard({ post }: { post: Post }) {
       <div className="px-4 pb-4">
         <h3 className="mb-3 text-xl font-bold">{post.title}</h3>
         {post.type === "text" && (
-          <p className="whitespace-pre-line font-serif text-[15px] leading-relaxed text-foreground/90">
-            {post.content}
-          </p>
+          <TextPaywall post={post} />
         )}
         {post.type === "audio" && (
-          <div className="rounded-xl bg-hero p-4">
-            <audio controls src={post.content} className="w-full" />
-          </div>
+          <MediaPaywall
+            post={post}
+            trigger={{ previewSeconds: PREVIEW_SECONDS, reachedPreviewEnd }}
+          >
+            <div className="rounded-xl bg-hero p-4">
+              <audio
+                ref={(el) => { mediaRef.current = el; }}
+                controls
+                src={post.content}
+                onTimeUpdate={onTimeUpdate}
+                className="w-full"
+              />
+            </div>
+          </MediaPaywall>
         )}
         {post.type === "video" && (
-          <div className="overflow-hidden rounded-xl bg-black">
-            <video controls src={post.content} className="aspect-video w-full" />
-          </div>
+          <MediaPaywall
+            post={post}
+            trigger={{ previewSeconds: PREVIEW_SECONDS, reachedPreviewEnd }}
+          >
+            <div className="overflow-hidden rounded-xl bg-black">
+              <video
+                ref={(el) => { mediaRef.current = el; }}
+                controls
+                src={post.content}
+                onTimeUpdate={onTimeUpdate}
+                className="aspect-video w-full"
+              />
+            </div>
+          </MediaPaywall>
         )}
       </div>
 
@@ -88,6 +135,17 @@ export function PostCard({ post }: { post: Post }) {
             <MessageCircle className="mr-1 h-4 w-4" />
             {comments.length}
           </Button>
+          {currentUser?.role === "fan" && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => toggleFavorite(post.id)}
+              className={isFavorite ? "text-amber-500" : ""}
+              aria-label="Favori"
+            >
+              <Star className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`} />
+            </Button>
+          )}
         </div>
         <div className="flex items-center gap-1">
           {post.hidden && (
