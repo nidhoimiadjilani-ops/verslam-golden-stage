@@ -1,6 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type MediaType = "text" | "audio" | "video";
+export type Role = "slameur" | "fan";
+export type PaymentMethod = "card" | "mtn" | "orange" | "wave" | "taptapsend" | "paypal" | "moov";
+export type CurrencyCode = "EUR" | "USD" | "GBP" | "XOF" | "XAF" | "KMF" | "MAD" | "NGN" | "KES" | "ZAR" | "CAD";
+
+export const ADMIN_EMAIL = "nidhoimiadjilani@gmail.com";
 
 export interface Artist {
   id: string;
@@ -11,6 +16,11 @@ export interface Artist {
   bio: string;
   avatar: string;
   isAdmin?: boolean;
+  role?: Role;
+  isPremium?: boolean;
+  premiumSince?: number;
+  followedArtists?: string[];
+  favorites?: string[];
 }
 
 export interface Comment {
@@ -31,6 +41,21 @@ export interface Post {
   createdAt: number;
   likes: string[]; // user ids
   hidden?: boolean;
+  premium?: boolean;
+  priceEUR?: number;
+}
+
+export interface Transaction {
+  id: string;
+  kind: "unlock" | "subscription" | "withdraw" | "tip";
+  postId?: string;
+  artistId?: string;        // recipient
+  payerId?: string;         // who paid
+  amountEUR: number;        // pivot
+  currency: CurrencyCode;   // currency shown at checkout
+  amountInCurrency: number; // displayed amount
+  method: PaymentMethod;
+  createdAt: number;
 }
 
 interface State {
@@ -38,6 +63,11 @@ interface State {
   posts: Post[];
   comments: Comment[];
   currentUserId: string | null;
+  unlocks: Record<string, string[]>;       // userId -> postId[]
+  wallets: Record<string, number>;          // artistId -> EUR balance
+  platformWalletEUR: number;                // admin/platform balance
+  transactions: Transaction[];
+  currency: CurrencyCode;                   // global UI currency
 }
 
 const KEY = "verslam:state:v1";
@@ -52,6 +82,7 @@ const seedArtists: Artist[] = [
     bio: "Équipe VerSlam — modération & curation.",
     avatar: "🎤",
     isAdmin: true,
+    role: "slameur",
   },
   {
     id: "u_lila",
@@ -61,6 +92,9 @@ const seedArtists: Artist[] = [
     displayName: "Lila Verbe",
     bio: "Slameuse parisienne. Mots qui mordent, voix qui caresse.",
     avatar: "🌙",
+    role: "slameur",
+    isPremium: true,
+    premiumSince: Date.now() - 1000 * 60 * 60 * 24 * 30,
   },
   {
     id: "u_kael",
@@ -70,6 +104,9 @@ const seedArtists: Artist[] = [
     displayName: "Kaël Écho",
     bio: "Spoken word, jazz et béton armé.",
     avatar: "🔥",
+    role: "slameur",
+    isPremium: true,
+    premiumSince: Date.now() - 1000 * 60 * 60 * 24 * 12,
   },
   {
     id: "u_nour",
@@ -79,6 +116,39 @@ const seedArtists: Artist[] = [
     displayName: "Nour Flux",
     bio: "Poésie liquide. Chaque mot, une vague.",
     avatar: "🌊",
+    role: "slameur",
+  },
+  {
+    id: "u_yanis",
+    username: "yanis.onde",
+    email: "yanis@verslam.app",
+    password: "yanis",
+    displayName: "Yanis Onde",
+    bio: "Slam afro-méditerranéen, rythme dans le sang.",
+    avatar: "⚡",
+    role: "slameur",
+    isPremium: true,
+    premiumSince: Date.now() - 1000 * 60 * 60 * 24 * 5,
+  },
+  {
+    id: "u_maya",
+    username: "maya.brule",
+    email: "maya@verslam.app",
+    password: "maya",
+    displayName: "Maya Brûle",
+    bio: "Verbe incendie, refrains qui claquent.",
+    avatar: "🪐",
+    role: "slameur",
+  },
+  {
+    id: "u_fan_sam",
+    username: "sam.fan",
+    email: "sam@verslam.app",
+    password: "sam",
+    displayName: "Sam",
+    bio: "Fan de la première heure 💜",
+    avatar: "💜",
+    role: "fan",
   },
 ];
 
@@ -89,9 +159,11 @@ const seedPosts: Post[] = [
     title: "Bitume & étoiles",
     type: "text",
     content:
-      "Sur le bitume mouillé je compte les étoiles tombées,\nchaque réverbère un poème, chaque passant une virgule.\nLa ville respire en alexandrins cassés,\net moi je slamme entre deux feux rouges.",
+      "Sur le bitume mouillé je compte les étoiles tombées,\nchaque réverbère un poème, chaque passant une virgule.\nLa ville respire en alexandrins cassés,\net moi je slamme entre deux feux rouges.\n\nMa voix s'enroule autour des néons fatigués,\nelle déshabille la nuit jusqu'à l'os du silence.\nJe ramasse les rêves tombés des balcons,\nje recouds le ciel avec du fil de sodium.\n\nEt si demain le bitume garde nos traces,\nce sera pour dire qu'on a marché debout —\nque même mouillés, on brillait quand même,\nqu'on était les étoiles qu'on cherchait partout.",
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 2,
     likes: ["u_kael", "u_nour"],
+    premium: true,
+    priceEUR: 3,
   },
   {
     id: "p2",
@@ -101,6 +173,8 @@ const seedPosts: Post[] = [
     content: "https://cdn.pixabay.com/download/audio/2022/03/15/audio_1a86fda6c0.mp3",
     createdAt: Date.now() - 1000 * 60 * 60 * 24,
     likes: ["u_lila"],
+    premium: true,
+    priceEUR: 4,
   },
   {
     id: "p3",
@@ -121,11 +195,69 @@ const seedPosts: Post[] = [
     createdAt: Date.now() - 1000 * 60 * 30,
     likes: [],
   },
+  {
+    id: "p5",
+    authorId: "u_yanis",
+    title: "Exil au goût de figue",
+    type: "text",
+    content:
+      "Ma valise pèse trois pays et une grand-mère,\nson parfum de figue traverse les douanes sans visa.\nJe parle quatre langues et je pleure dans la cinquième,\ncelle que personne n'enseigne — la langue du retour.\n\nLes frontières m'ont appris à plier mon nom en quatre,\nà l'enfoncer au fond du sac avec les épices.\nMais quand je slamme, mon nom déplie ses ailes,\nil prononce enfin ses voyelles à voix haute.\n\nJe suis l'exil qui a poussé en homme,\nl'olivier qui apprend à parler la pluie du Nord.\nJe ne suis ni d'ici ni de là-bas — je suis du milieu,\net le milieu, c'est là où passe la musique.",
+    createdAt: Date.now() - 1000 * 60 * 60 * 8,
+    likes: ["u_lila", "u_maya", "u_kael"],
+    premium: true,
+    priceEUR: 2,
+  },
+  {
+    id: "p6",
+    authorId: "u_maya",
+    title: "Lettre à ma mère, qui ne lit pas",
+    type: "text",
+    content:
+      "Maman, je t'écris dans la langue que tu n'as pas eue le temps d'apprendre,\ncelle des livres qu'on lit en cachette sous les draps.\nTu m'as offert tes mains pour que j'aie de quoi écrire,\net moi je t'écris des poèmes que tu ne pourras pas lire.\n\nTu as porté trois enfants et deux guerres dans le ventre,\ntu as cousu le silence pour qu'il ne nous serre pas.\nQuand je monte sur scène, c'est ta voix qui sort de moi —\nje slamme ce que tu n'as jamais eu le droit de dire.",
+    createdAt: Date.now() - 1000 * 60 * 60 * 3,
+    likes: ["u_lila", "u_yanis", "u_nour", "u_fan_sam"],
+  },
+  {
+    id: "p7",
+    authorId: "u_kael",
+    title: "Révolte douce",
+    type: "text",
+    content:
+      "On nous a dit baissez la voix, baissez les yeux, baissez les bras,\nalors on a baissé les armes — pour mieux lever les mots.\nNotre révolte ne casse rien, elle répare ce qui ment.\nNotre révolte n'a pas de poing, elle a une bouche pleine.\n\nOn ne brûle pas les drapeaux, on tisse les nôtres avec des phrases.\nChaque syllabe qu'on prononce est une brique qu'on ne lance pas —\non l'empile, on bâtit, on monte, on monte —\njusqu'à ce que d'en haut, on voie enfin l'horizon.",
+    createdAt: Date.now() - 1000 * 60 * 60 * 18,
+    likes: ["u_lila", "u_nour"],
+    premium: true,
+    priceEUR: 2,
+  },
+  {
+    id: "p8",
+    authorId: "u_yanis",
+    title: "Souffle court (extrait studio)",
+    type: "audio",
+    content: "https://cdn.pixabay.com/download/audio/2023/06/29/audio_eef3b8f054.mp3",
+    createdAt: Date.now() - 1000 * 60 * 60 * 30,
+    likes: ["u_maya", "u_fan_sam"],
+    premium: true,
+    priceEUR: 5,
+  },
+  {
+    id: "p9",
+    authorId: "u_maya",
+    title: "Nuit blanche, voix noire (live)",
+    type: "video",
+    content: "https://cdn.pixabay.com/video/2022/10/16/135607-761887906_tiny.mp4",
+    createdAt: Date.now() - 1000 * 60 * 60 * 50,
+    likes: ["u_lila", "u_kael", "u_yanis"],
+    premium: true,
+    priceEUR: 6,
+  },
 ];
 
 const seedComments: Comment[] = [
   { id: "c1", postId: "p1", authorId: "u_kael", text: "Ce passage sur les feux rouges 🔥", createdAt: Date.now() - 3600_000 },
   { id: "c2", postId: "p3", authorId: "u_lila", text: "L'image finale me hante.", createdAt: Date.now() - 1800_000 },
+  { id: "c3", postId: "p5", authorId: "u_maya", text: "La cinquième langue 😭 magnifique.", createdAt: Date.now() - 7200_000 },
+  { id: "c4", postId: "p6", authorId: "u_fan_sam", text: "J'ai pensé à ma propre mère. Merci.", createdAt: Date.now() - 5400_000 },
 ];
 
 const defaultState: State = {
@@ -133,6 +265,16 @@ const defaultState: State = {
   posts: seedPosts,
   comments: seedComments,
   currentUserId: null,
+  unlocks: {},
+  wallets: {
+    u_lila: 42,
+    u_kael: 28,
+    u_yanis: 15,
+    u_maya: 7,
+  },
+  platformWalletEUR: 40, // 4 premium artists × 10€
+  transactions: [],
+  currency: "EUR",
 };
 
 function load(): State {
@@ -140,7 +282,16 @@ function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return defaultState;
-    return { ...defaultState, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    return {
+      ...defaultState,
+      ...parsed,
+      unlocks: parsed.unlocks ?? {},
+      wallets: { ...defaultState.wallets, ...(parsed.wallets ?? {}) },
+      transactions: parsed.transactions ?? [],
+      currency: parsed.currency ?? "EUR",
+      platformWalletEUR: parsed.platformWalletEUR ?? defaultState.platformWalletEUR,
+    };
   } catch {
     return defaultState;
   }
@@ -154,16 +305,23 @@ function save(s: State) {
 interface Ctx {
   state: State;
   currentUser: Artist | null;
-  signup: (data: { username: string; email: string; password: string; displayName: string }) => string | null;
+  signup: (data: { username: string; email: string; password: string; displayName: string; role: Role }) => string | null;
   login: (email: string, password: string) => string | null;
   logout: () => void;
-  createPost: (data: { title: string; type: MediaType; content: string }) => string | null;
+  createPost: (data: { title: string; type: MediaType; content: string; premium?: boolean; priceEUR?: number }) => string | null;
   toggleLike: (postId: string) => void;
   addComment: (postId: string, text: string) => void;
   deletePost: (postId: string) => void;
   toggleHidePost: (postId: string) => void;
   deleteArtist: (artistId: string) => void;
   updateProfile: (data: Partial<Pick<Artist, "displayName" | "bio" | "avatar">>) => void;
+  hasUnlocked: (postId: string) => boolean;
+  purchaseUnlock: (postId: string, currency: CurrencyCode, amountInCurrency: number, method: PaymentMethod) => boolean;
+  subscribePremium: (currency: CurrencyCode, amountInCurrency: number, method: PaymentMethod) => boolean;
+  withdraw: (kind: "artist" | "platform", amountEUR: number, currency: CurrencyCode, method: PaymentMethod) => boolean;
+  toggleFollow: (artistId: string) => void;
+  toggleFavorite: (postId: string) => void;
+  setCurrency: (c: CurrencyCode) => void;
   theme: "light" | "dark";
   toggleTheme: () => void;
 }
@@ -199,18 +357,27 @@ export function SlamProvider({ children }: { children: ReactNode }) {
     currentUser,
     theme,
     toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")),
-    signup: ({ username, email, password, displayName }) => {
+    signup: ({ username, email, password, displayName, role }) => {
       if (state.artists.some((a) => a.email === email)) return null;
       const id = "u_" + Math.random().toString(36).slice(2, 9);
-      const avatars = ["✨", "🎙️", "🌌", "⚡", "🪐", "🕊️", "🎭", "💎"];
+      const slameurAvatars = ["✨", "🎙️", "🌌", "⚡", "🪐", "🕊️", "🎭", "💎"];
+      const fanAvatars = ["💜", "💖", "🌟", "🎧", "🫶", "🎀"];
+      const avatars = role === "fan" ? fanAvatars : slameurAvatars;
+      const isPlatformAdmin = email.trim().toLowerCase() === ADMIN_EMAIL;
       const newArtist: Artist = {
         id,
         username,
         email,
         password,
         displayName,
-        bio: "Nouveau·elle slameur·euse sur VerSlam.",
+        bio: role === "fan"
+          ? "Fan de slam sur VerSlam."
+          : "Nouveau·elle slameur·euse sur VerSlam.",
         avatar: avatars[Math.floor(Math.random() * avatars.length)],
+        role,
+        isAdmin: isPlatformAdmin ? true : undefined,
+        followedArtists: [],
+        favorites: [],
       };
       setState((s) => ({ ...s, artists: [...s.artists, newArtist], currentUserId: id }));
       return id;
@@ -222,8 +389,10 @@ export function SlamProvider({ children }: { children: ReactNode }) {
       return a.id;
     },
     logout: () => setState((s) => ({ ...s, currentUserId: null })),
-    createPost: ({ title, type, content }) => {
+    createPost: ({ title, type, content, premium, priceEUR }) => {
       if (!state.currentUserId) return null;
+      const me = state.artists.find((a) => a.id === state.currentUserId);
+      if (me?.role === "fan") return null;
       const id = "p_" + Math.random().toString(36).slice(2, 9);
       const post: Post = {
         id,
@@ -233,6 +402,8 @@ export function SlamProvider({ children }: { children: ReactNode }) {
         content,
         createdAt: Date.now(),
         likes: [],
+        premium: !!premium && !!me?.isPremium,
+        priceEUR: premium && me?.isPremium ? priceEUR : undefined,
       };
       setState((s) => ({ ...s, posts: [post, ...s.posts] }));
       return id;
@@ -287,6 +458,142 @@ export function SlamProvider({ children }: { children: ReactNode }) {
         ...s,
         artists: s.artists.map((a) => (a.id === s.currentUserId ? { ...a, ...data } : a)),
       })),
+    hasUnlocked: (postId) => {
+      if (!state.currentUserId) return false;
+      return (state.unlocks[state.currentUserId] ?? []).includes(postId);
+    },
+    purchaseUnlock: (postId, currency, amountInCurrency, method) => {
+      if (!state.currentUserId) return false;
+      const post = state.posts.find((p) => p.id === postId);
+      if (!post || !post.premium || !post.priceEUR) return false;
+      const userId = state.currentUserId;
+      const tx: Transaction = {
+        id: "t_" + Math.random().toString(36).slice(2, 9),
+        kind: "unlock",
+        postId,
+        artistId: post.authorId,
+        payerId: userId,
+        amountEUR: post.priceEUR,
+        currency,
+        amountInCurrency,
+        method,
+        createdAt: Date.now(),
+      };
+      setState((s) => ({
+        ...s,
+        unlocks: {
+          ...s.unlocks,
+          [userId]: Array.from(new Set([...(s.unlocks[userId] ?? []), postId])),
+        },
+        wallets: {
+          ...s.wallets,
+          [post.authorId]: (s.wallets[post.authorId] ?? 0) + post.priceEUR!,
+        },
+        transactions: [tx, ...s.transactions],
+      }));
+      return true;
+    },
+    subscribePremium: (currency, amountInCurrency, method) => {
+      if (!state.currentUserId) return false;
+      const me = state.artists.find((a) => a.id === state.currentUserId);
+      if (!me || me.role !== "slameur") return false;
+      const tx: Transaction = {
+        id: "t_" + Math.random().toString(36).slice(2, 9),
+        kind: "subscription",
+        payerId: me.id,
+        amountEUR: 10,
+        currency,
+        amountInCurrency,
+        method,
+        createdAt: Date.now(),
+      };
+      setState((s) => ({
+        ...s,
+        artists: s.artists.map((a) =>
+          a.id === me.id ? { ...a, isPremium: true, premiumSince: Date.now() } : a,
+        ),
+        platformWalletEUR: s.platformWalletEUR + 10,
+        transactions: [tx, ...s.transactions],
+      }));
+      return true;
+    },
+    withdraw: (kind, amountEUR, currency, method) => {
+      if (!state.currentUserId) return false;
+      const me = state.artists.find((a) => a.id === state.currentUserId);
+      if (!me) return false;
+      if (amountEUR <= 0) return false;
+      if (kind === "artist") {
+        const bal = state.wallets[me.id] ?? 0;
+        if (amountEUR > bal) return false;
+        const tx: Transaction = {
+          id: "t_" + Math.random().toString(36).slice(2, 9),
+          kind: "withdraw",
+          artistId: me.id,
+          amountEUR,
+          currency,
+          amountInCurrency: 0,
+          method,
+          createdAt: Date.now(),
+        };
+        setState((s) => ({
+          ...s,
+          wallets: { ...s.wallets, [me.id]: (s.wallets[me.id] ?? 0) - amountEUR },
+          transactions: [tx, ...s.transactions],
+        }));
+        return true;
+      }
+      // platform withdraw
+      if (!me.isAdmin) return false;
+      if (amountEUR > state.platformWalletEUR) return false;
+      const tx: Transaction = {
+        id: "t_" + Math.random().toString(36).slice(2, 9),
+        kind: "withdraw",
+        amountEUR,
+        currency,
+        amountInCurrency: 0,
+        method,
+        createdAt: Date.now(),
+      };
+      setState((s) => ({
+        ...s,
+        platformWalletEUR: s.platformWalletEUR - amountEUR,
+        transactions: [tx, ...s.transactions],
+      }));
+      return true;
+    },
+    toggleFollow: (artistId) => {
+      if (!state.currentUserId || state.currentUserId === artistId) return;
+      setState((s) => ({
+        ...s,
+        artists: s.artists.map((a) => {
+          if (a.id !== s.currentUserId) return a;
+          const list = a.followedArtists ?? [];
+          return {
+            ...a,
+            followedArtists: list.includes(artistId)
+              ? list.filter((x) => x !== artistId)
+              : [...list, artistId],
+          };
+        }),
+      }));
+    },
+    toggleFavorite: (postId) => {
+      if (!state.currentUserId) return;
+      setState((s) => ({
+        ...s,
+        artists: s.artists.map((a) => {
+          if (a.id !== s.currentUserId) return a;
+          const list = a.favorites ?? [];
+          return {
+            ...a,
+            favorites: list.includes(postId)
+              ? list.filter((x) => x !== postId)
+              : [...list, postId],
+          };
+        }),
+      }));
+    },
+    setCurrency: (c) => setState((s) => ({ ...s, currency: c })),
   };
 
   return <SlamCtx.Provider value={ctx}>{children}</SlamCtx.Provider>;
