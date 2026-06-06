@@ -10,6 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublishRouteImport } from './routes/publish'
+import { Route as PremiumRouteImport } from './routes/premium'
+import { Route as FansRouteImport } from './routes/fans'
+import { Route as EarningsRouteImport } from './routes/earnings'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AtelierRouteImport } from './routes/atelier'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -21,6 +24,21 @@ import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
 const PublishRoute = PublishRouteImport.update({
   id: '/publish',
   path: '/publish',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PremiumRoute = PremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FansRoute = FansRouteImport.update({
+  id: '/fans',
+  path: '/fans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EarningsRoute = EarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -64,6 +82,9 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
+  '/earnings': typeof EarningsRoute
+  '/fans': typeof FansRoute
+  '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
@@ -74,6 +95,9 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
+  '/earnings': typeof EarningsRoute
+  '/fans': typeof FansRoute
+  '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
@@ -85,6 +109,9 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
+  '/earnings': typeof EarningsRoute
+  '/fans': typeof FansRoute
+  '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
@@ -97,6 +124,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atelier'
     | '/auth'
+    | '/earnings'
+    | '/fans'
+    | '/premium'
     | '/publish'
     | '/api/atelier-chat'
     | '/artists/$id'
@@ -107,6 +137,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atelier'
     | '/auth'
+    | '/earnings'
+    | '/fans'
+    | '/premium'
     | '/publish'
     | '/api/atelier-chat'
     | '/artists/$id'
@@ -117,6 +150,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/atelier'
     | '/auth'
+    | '/earnings'
+    | '/fans'
+    | '/premium'
     | '/publish'
     | '/api/atelier-chat'
     | '/artists/$id'
@@ -128,6 +164,9 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AtelierRoute: typeof AtelierRoute
   AuthRoute: typeof AuthRoute
+  EarningsRoute: typeof EarningsRoute
+  FansRoute: typeof FansRoute
+  PremiumRoute: typeof PremiumRoute
   PublishRoute: typeof PublishRoute
   ApiAtelierChatRoute: typeof ApiAtelierChatRoute
   ArtistsIdRoute: typeof ArtistsIdRoute
@@ -141,6 +180,27 @@ declare module '@tanstack/react-router' {
       path: '/publish'
       fullPath: '/publish'
       preLoaderRoute: typeof PublishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/premium': {
+      id: '/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof PremiumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fans': {
+      id: '/fans'
+      path: '/fans'
+      fullPath: '/fans'
+      preLoaderRoute: typeof FansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/earnings': {
+      id: '/earnings'
+      path: '/earnings'
+      fullPath: '/earnings'
+      preLoaderRoute: typeof EarningsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -200,6 +260,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AtelierRoute: AtelierRoute,
   AuthRoute: AuthRoute,
+  EarningsRoute: EarningsRoute,
+  FansRoute: FansRoute,
+  PremiumRoute: PremiumRoute,
   PublishRoute: PublishRoute,
   ApiAtelierChatRoute: ApiAtelierChatRoute,
   ArtistsIdRoute: ArtistsIdRoute,

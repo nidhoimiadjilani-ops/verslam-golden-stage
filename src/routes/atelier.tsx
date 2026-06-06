@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { speakSlam, isSpeechSynthesisSupported, type SpeakHandle } from "@/lib/slamSpeech";
+import { AMBIENT_TRACKS, playAmbient, type AmbientHandle } from "@/lib/ambientTracks";
 
 export const Route = createFileRoute("/atelier")({
   head: () => ({
@@ -92,7 +93,158 @@ function AtelierPage() {
           <Correcteur />
         </TabsContent>
       </Tabs>
+      <div className="mt-6">
+        <SlamLive />
+      </div>
     </main>
+  );
+}
+
+/* ---------------- Slam Live (Prof improvise + ambiance) ---------------- */
+
+function SlamLive() {
+  const fn = useServerFn(composeSlam);
+  const [theme, setTheme] = useState("");
+  const [mood, setMood] = useState("mélancolique");
+  const [trackId, setTrackId] = useState(AMBIENT_TRACKS[0].id);
+  const [withRefrain, setWithRefrain] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [composition, setComposition] = useState<SlamComposition | null>(null);
+  const speakRef = useRef<SpeakHandle | null>(null);
+  const ambientRef = useRef<AmbientHandle | null>(null);
+
+  useEffect(() => () => {
+    speakRef.current?.stop();
+    ambientRef.current?.stop();
+  }, []);
+
+  const stopAll = () => {
+    speakRef.current?.stop();
+    speakRef.current = null;
+    ambientRef.current?.stop();
+    ambientRef.current = null;
+    setPlaying(false);
+  };
+
+  const slam = async () => {
+    if (playing) { stopAll(); return; }
+    if (!isSpeechSynthesisSupported()) {
+      toast.error("Ton navigateur ne supporte pas la synthèse vocale.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const t = theme.trim() || "la nuit, la voix, le verbe qui se lève";
+      const res = await fn({ data: { theme: t, mood, withRefrain } });
+      setComposition(res);
+      const fullText = [
+        res.title,
+        ...res.verses.flatMap((v, i) => [
+          v,
+          res.hasRefrain && res.refrain ? (i === res.verses.length - 1 ? res.refrain : res.refrain) : "",
+        ]),
+      ].filter(Boolean).join("\n\n");
+
+      const track = AMBIENT_TRACKS.find((x) => x.id === trackId) ?? AMBIENT_TRACKS[0];
+      ambientRef.current = playAmbient(track.url, 0.18);
+      setPlaying(true);
+      speakRef.current = speakSlam(fullText, {
+        onEnd: () => {
+          ambientRef.current?.stop();
+          ambientRef.current = null;
+          setPlaying(false);
+        },
+      });
+    } catch (err) {
+      toast.error((err as Error).message || "Erreur du slam live");
+      stopAll();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Card className="border-accent/40 p-5 shadow-glow">
+      <div className="flex items-center gap-2 text-sm font-semibold">
+        <Mic2 className="h-4 w-4 text-accent" /> Slam live du Prof — avec mélodie
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Le prof improvise un slam complet et le déclame sur une piste d'ambiance.
+      </p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <Input
+          value={theme}
+          onChange={(e) => setTheme(e.target.value)}
+          placeholder="Thème (laisse vide pour surprise)"
+          disabled={playing || loading}
+        />
+        <Input
+          value={mood}
+          onChange={(e) => setMood(e.target.value)}
+          placeholder="Émotion (mélancolique, révolté…)"
+          disabled={playing || loading}
+        />
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {AMBIENT_TRACKS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              disabled={playing || loading}
+              onClick={() => setTrackId(t.id)}
+              className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                trackId === t.id
+                  ? "border-accent bg-accent/15 text-accent"
+                  : "border-border bg-card text-muted-foreground hover:border-accent/40"
+              }`}
+            >
+              {t.emoji} {t.label}
+            </button>
+          ))}
+        </div>
+        <label className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={withRefrain}
+            onChange={(e) => setWithRefrain(e.target.checked)}
+            disabled={playing || loading}
+            className="h-3.5 w-3.5 accent-[hsl(var(--accent))]"
+          />
+          <Music className="h-3 w-3" /> Refrain chanté
+        </label>
+      </div>
+      <Button
+        onClick={slam}
+        disabled={loading}
+        className="mt-4 w-full bg-accent-gradient text-accent-foreground"
+      >
+        {loading ? (
+          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Le prof écrit…</>
+        ) : playing ? (
+          <><Square className="mr-2 h-4 w-4" /> Arrêter</>
+        ) : (
+          <><Volume2 className="mr-2 h-4 w-4" /> Faire slamer le Prof</>
+        )}
+      </Button>
+      {composition && (
+        <div className="mt-4 max-h-64 overflow-y-auto rounded-xl border border-border bg-muted/30 p-4 text-sm">
+          <div className="font-bold text-gradient">{composition.title}</div>
+          {composition.verses.map((v, i) => (
+            <div key={i} className="mt-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Couplet {i + 1}</div>
+              <p className="whitespace-pre-line font-serif">{v}</p>
+              {composition.hasRefrain && composition.refrain && (
+                <p className="mt-1.5 whitespace-pre-line border-l-2 border-accent pl-2 font-serif italic text-accent">
+                  ♪ {composition.refrain}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
   );
 }
 
