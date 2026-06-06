@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { CurrencyCode } from "./currency";
 
 export type MediaType = "text" | "audio" | "video";
 export type Role = "slameur" | "fan";
 export type PaymentMethod = "card" | "mtn" | "orange" | "wave" | "taptapsend" | "paypal" | "moov";
-export type CurrencyCode = "EUR" | "USD" | "GBP" | "XOF" | "XAF" | "KMF" | "MAD" | "NGN" | "KES" | "ZAR" | "CAD";
+export type { CurrencyCode } from "./currency";
 
 export const ADMIN_EMAIL = "nidhoimiadjilani@gmail.com";
 
