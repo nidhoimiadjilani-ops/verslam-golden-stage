@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { FileText, Music, Video } from "lucide-react";
+import { FileText, Music, Video, Crown, Upload } from "lucide-react";
 
 export const Route = createFileRoute("/publish")({
   head: () => ({
@@ -29,6 +29,8 @@ function Publish() {
   const [type, setType] = useState<MediaType>("text");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [premium, setPremium] = useState(false);
+  const [price, setPrice] = useState<number>(type === "text" ? 2 : 3);
   const [error, setError] = useState("");
 
   if (!currentUser) {
@@ -43,11 +45,35 @@ function Publish() {
     );
   }
 
+  if (currentUser.role === "fan") {
+    return (
+      <main className="mx-auto max-w-md px-4 py-20 text-center">
+        <h1 className="text-2xl font-bold">Réservé aux Slameurs</h1>
+        <p className="mt-2 text-muted-foreground">
+          Ton compte est en mode Fan. Tu peux soutenir les artistes et collectionner leurs œuvres.
+        </p>
+        <Link to="/" className="mt-6 inline-block">
+          <Button className="bg-accent-gradient text-accent-foreground">Retour à la scène</Button>
+        </Link>
+      </main>
+    );
+  }
+
+  const minPrice = type === "text" ? 2 : 3;
+  const maxPrice = type === "text" ? 4 : 6;
+  const safePrice = Math.min(maxPrice, Math.max(minPrice, price));
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     if (!title.trim() || !content.trim()) return setError("Titre et contenu requis.");
-    const id = createPost({ title: title.trim(), type, content: content.trim() });
+    const id = createPost({
+      title: title.trim(),
+      type,
+      content: content.trim(),
+      premium: premium && currentUser.isPremium,
+      priceEUR: premium && currentUser.isPremium ? safePrice : undefined,
+    });
     if (id) navigate({ to: "/" });
   };
 
@@ -108,9 +134,52 @@ function Publish() {
             </p>
           )}
         </div>
+
+        <div className="rounded-xl border border-border bg-muted/30 p-4">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={premium}
+              onChange={(e) => setPremium(e.target.checked)}
+              disabled={!currentUser.isPremium}
+              className="mt-1 h-4 w-4 accent-[hsl(var(--accent))]"
+            />
+            <div className="flex-1">
+              <div className="flex items-center gap-2 font-semibold">
+                <Crown className="h-4 w-4 text-amber-500" /> Œuvre premium (payante)
+              </div>
+              {currentUser.isPremium ? (
+                <p className="text-xs text-muted-foreground">
+                  {type === "text"
+                    ? "Première strophe gratuite, puis paiement pour lire la suite."
+                    : `Aperçu de 30s gratuit, puis paiement pour la suite.`}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Réservé aux Slameurs Premium. <Link to="/premium" className="text-accent underline">Devenir Premium</Link>
+                </p>
+              )}
+            </div>
+          </label>
+          {premium && currentUser.isPremium && (
+            <div className="mt-3">
+              <Label>Prix ({minPrice}–{maxPrice} €)</Label>
+              <Input
+                type="number"
+                min={minPrice}
+                max={maxPrice}
+                step={1}
+                value={price}
+                onChange={(e) => setPrice(Number(e.target.value))}
+                className="max-w-[120px]"
+              />
+            </div>
+          )}
+        </div>
+
         {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
         <Button type="submit" className="w-full bg-accent-gradient text-accent-foreground hover:opacity-90">
-          Publier
+          <Upload className="mr-2 h-4 w-4" /> Publier
         </Button>
       </form>
     </main>
