@@ -1,23 +1,27 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Moon, Sun, LogOut, Shield, PlusCircle, Mic2, Menu, Pencil } from "lucide-react";
+import { Moon, Sun, LogOut, Shield, PlusCircle, Mic2, Menu, Pencil, CalendarHeart, Disc3, Crown, Wallet, Heart, Users } from "lucide-react";
 import { useSlam } from "@/lib/slamStore";
+import { ALL_CURRENCIES, CURRENCY_SYMBOL } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export function Navbar() {
-  const { currentUser, logout, theme, toggleTheme } = useSlam();
+  const { currentUser, logout, theme, toggleTheme, state, setCurrency } = useSlam();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
-  const link = (to: string, label: string) => (
+  const link = (to: string, label: string, Icon?: typeof Mic2) => (
     <Link
       to={to}
-      className={`text-sm font-medium transition-colors hover:text-accent ${
+      className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-accent ${
         path === to ? "text-accent" : "text-foreground/80"
       }`}
     >
-      {label}
+      {Icon && <Icon className="h-3.5 w-3.5" />} {label}
     </Link>
   );
+
+  const canPublish = currentUser && currentUser.role !== "fan";
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-xl">
@@ -31,18 +35,33 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
-          {link("/", "Scène")}
-          {link("/artists", "Artistes")}
-          {link("/atelier", "Atelier")}
-          {currentUser && link("/publish", "Publier")}
-          {currentUser?.isAdmin && link("/admin", "Admin")}
+        <nav className="hidden items-center gap-5 lg:flex">
+          {link("/", "Scène", Mic2)}
+          {link("/artists", "Artistes", Users)}
+          {link("/atelier", "Atelier", Pencil)}
+          {link("/events", "Événements", CalendarHeart)}
+          {link("/pro", "Pro", Disc3)}
+          {canPublish && link("/earnings", "Gains", Wallet)}
+          {currentUser && link("/premium", "Premium", Crown)}
         </nav>
 
         <div className="flex items-center gap-2">
+          <Select value={state.currency} onValueChange={(v) => setCurrency(v as never)}>
+            <SelectTrigger className="hidden h-8 w-[88px] sm:flex" aria-label="Devise">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ALL_CURRENCIES.map((c) => (
+                <SelectItem key={c} value={c}>
+                  {c} {CURRENCY_SYMBOL[c]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu">
+              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Menu">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -52,15 +71,32 @@ export function Navbar() {
                   <Pencil className="h-5 w-5 text-accent" />
                   <div>
                     <div className="font-semibold">Atelier</div>
-                    <div className="text-xs text-muted-foreground">Prof IA, dico poétique, correcteur</div>
+                    <div className="text-xs text-muted-foreground">Prof IA, dico, correcteur</div>
                   </div>
                 </Link>
                 <div className="h-px bg-border" />
-                <div className="flex flex-col gap-4">
-                  {link("/", "Scène")}
-                  {link("/artists", "Artistes")}
-                  {currentUser && link("/publish", "Publier")}
-                  {currentUser?.isAdmin && link("/admin", "Admin")}
+                <div className="flex flex-col gap-3">
+                  {link("/", "Scène", Mic2)}
+                  {link("/artists", "Artistes", Users)}
+                  {link("/events", "Événements", CalendarHeart)}
+                  {link("/pro", "Pro — Albums", Disc3)}
+                  {currentUser && link("/premium", "Premium", Crown)}
+                  {canPublish && link("/publish", "Publier", PlusCircle)}
+                  {canPublish && link("/earnings", "Mes gains", Wallet)}
+                  {currentUser?.role === "fan" && link("/fans", "Mon espace fan", Heart)}
+                  {currentUser?.isAdmin && link("/admin", "Admin", Shield)}
+                </div>
+                <div className="h-px bg-border" />
+                <div>
+                  <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Devise</div>
+                  <Select value={state.currency} onValueChange={(v) => setCurrency(v as never)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {ALL_CURRENCIES.map((c) => (
+                        <SelectItem key={c} value={c}>{c} {CURRENCY_SYMBOL[c]}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
             </SheetContent>
@@ -77,11 +113,13 @@ export function Navbar() {
 
           {currentUser ? (
             <>
-              <Link to="/publish" className="hidden sm:block">
-                <Button size="sm" className="bg-accent-gradient text-accent-foreground hover:opacity-90">
-                  <PlusCircle className="mr-1 h-4 w-4" /> Publier
-                </Button>
-              </Link>
+              {canPublish && (
+                <Link to="/publish" className="hidden sm:block">
+                  <Button size="sm" className="bg-accent-gradient text-accent-foreground hover:opacity-90">
+                    <PlusCircle className="mr-1 h-4 w-4" /> Publier
+                  </Button>
+                </Link>
+              )}
               {currentUser.isAdmin && (
                 <Link to="/admin">
                   <Button size="icon" variant="outline" aria-label="Admin">
@@ -94,7 +132,11 @@ export function Navbar() {
                 params={{ id: currentUser.id }}
                 className="flex items-center gap-2 rounded-full border border-border bg-card px-2 py-1 text-sm hover:border-accent"
               >
-                <span className="text-base">{currentUser.avatar}</span>
+                {currentUser.avatarUrl ? (
+                  <img src={currentUser.avatarUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
+                ) : (
+                  <span className="text-base">{currentUser.avatar}</span>
+                )}
                 <span className="hidden max-w-[100px] truncate sm:inline">{currentUser.displayName}</span>
               </Link>
               <Button variant="ghost" size="icon" onClick={logout} aria-label="Déconnexion">
