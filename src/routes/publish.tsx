@@ -26,7 +26,8 @@ const types: { id: MediaType; label: string; icon: typeof FileText; placeholder:
 function Publish() {
   const { currentUser, createPost } = useSlam();
   const navigate = useNavigate();
-  const [type, setType] = useState<MediaType>("text");
+  const isSinger = currentUser?.role === "chanteur";
+  const [type, setType] = useState<MediaType>(isSinger ? "audio" : "text");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [premium, setPremium] = useState(false);
@@ -82,8 +83,8 @@ function Publish() {
       <h1 className="text-3xl font-bold">Publier sur <span className="text-gradient">VerSlam</span></h1>
       <p className="mt-2 text-muted-foreground">Choisis le format de ton slam.</p>
 
-      <div className="mt-6 grid grid-cols-3 gap-3">
-        {types.map((t) => {
+      <div className={`mt-6 grid gap-3 ${isSinger ? "grid-cols-2" : "grid-cols-3"}`}>
+        {types.filter((t) => !(isSinger && t.id === "text")).map((t) => {
           const Icon = t.icon;
           const active = type === t.id;
           return (
