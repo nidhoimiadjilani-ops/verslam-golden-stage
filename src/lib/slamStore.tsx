@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { CurrencyCode } from "./currency";
 
 export type MediaType = "text" | "audio" | "video";
-export type Role = "slameur" | "fan";
+export type Role = "slameur" | "chanteur" | "fan";
 export type PaymentMethod = "card" | "mtn" | "orange" | "wave" | "taptapsend" | "paypal" | "moov";
 export type { CurrencyCode } from "./currency";
 
@@ -16,10 +16,13 @@ export interface Artist {
   displayName: string;
   bio: string;
   avatar: string;
+  avatarUrl?: string; // uploaded photo (data URL)
   isAdmin?: boolean;
   role?: Role;
   isPremium?: boolean;
   premiumSince?: number;
+  isPremiumFan?: boolean;
+  premiumFanSince?: number;
   followedArtists?: string[];
   favorites?: string[];
 }
@@ -46,6 +49,33 @@ export interface Post {
   priceEUR?: number;
 }
 
+export interface SlamEvent {
+  id: string;
+  authorId: string;
+  title: string;
+  description: string;
+  posterUrl?: string;
+  location: string;
+  startsAt: number;
+  createdAt: number;
+}
+
+export interface AlbumTrack {
+  title: string;
+  duration?: string;
+}
+
+export interface ProAlbum {
+  id: string;
+  authorId: string;
+  title: string;
+  coverUrl?: string;
+  description: string;
+  priceEUR: number;
+  tracks: AlbumTrack[];
+  createdAt: number;
+}
+
 export interface Transaction {
   id: string;
   kind: "unlock" | "subscription" | "withdraw" | "tip";
@@ -69,6 +99,8 @@ interface State {
   platformWalletEUR: number;                // admin/platform balance
   transactions: Transaction[];
   currency: CurrencyCode;                   // global UI currency
+  events: SlamEvent[];
+  albums: ProAlbum[];
 }
 
 const KEY = "verslam:state:v1";
@@ -276,6 +308,61 @@ const defaultState: State = {
   platformWalletEUR: 40, // 4 premium artists × 10€
   transactions: [],
   currency: "EUR",
+  events: [
+    {
+      id: "ev_seed1",
+      authorId: "u_lila",
+      title: "Scène ouverte — Bitume & Étoiles",
+      description: "Une nuit de slam libre, micro ouvert à tous. Entrée libre, chapeau pour les artistes.",
+      posterUrl: "https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=1200&q=80",
+      location: "Le Sax, Paris 11e",
+      startsAt: Date.now() + 1000 * 60 * 60 * 24 * 7,
+      createdAt: Date.now() - 1000 * 60 * 60 * 24,
+    },
+    {
+      id: "ev_seed2",
+      authorId: "u_kael",
+      title: "Battle de slam — Souffle Court",
+      description: "16 slameurs, 3 manches, un seul roi du verbe. Inscriptions sur place.",
+      posterUrl: "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=1200&q=80",
+      location: "La Bellevilloise, Paris 20e",
+      startsAt: Date.now() + 1000 * 60 * 60 * 24 * 21,
+      createdAt: Date.now() - 1000 * 60 * 60 * 12,
+    },
+  ],
+  albums: [
+    {
+      id: "al_seed1",
+      authorId: "u_lila",
+      title: "Bitume & Étoiles — EP",
+      coverUrl: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=80",
+      description: "5 titres enregistrés en live au Sax. Tirage numérique.",
+      priceEUR: 7,
+      tracks: [
+        { title: "Bitume & étoiles", duration: "3:42" },
+        { title: "Manifeste minuscule", duration: "2:18" },
+        { title: "Néons fatigués", duration: "4:05" },
+        { title: "Sodium", duration: "3:21" },
+        { title: "Étoiles tombées (bonus)", duration: "5:10" },
+      ],
+      createdAt: Date.now() - 1000 * 60 * 60 * 48,
+    },
+    {
+      id: "al_seed2",
+      authorId: "u_yanis",
+      title: "Exil — Album",
+      coverUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&q=80",
+      description: "Premier album studio. 9 titres, voix, percussions, oud.",
+      priceEUR: 12,
+      tracks: [
+        { title: "Valise à trois pays", duration: "3:55" },
+        { title: "Figue", duration: "4:12" },
+        { title: "Cinquième langue", duration: "3:28" },
+        { title: "Olivier du Nord", duration: "4:40" },
+      ],
+      createdAt: Date.now() - 1000 * 60 * 60 * 24 * 3,
+    },
+  ],
 };
 
 function load(): State {
@@ -292,6 +379,8 @@ function load(): State {
       transactions: parsed.transactions ?? [],
       currency: parsed.currency ?? "EUR",
       platformWalletEUR: parsed.platformWalletEUR ?? defaultState.platformWalletEUR,
+      events: parsed.events ?? defaultState.events,
+      albums: parsed.albums ?? defaultState.albums,
     };
   } catch {
     return defaultState;
