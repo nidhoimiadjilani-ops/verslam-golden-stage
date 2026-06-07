@@ -408,6 +408,13 @@ interface Ctx {
   hasUnlocked: (postId: string) => boolean;
   purchaseUnlock: (postId: string, currency: CurrencyCode, amountInCurrency: number, method: PaymentMethod) => boolean;
   subscribePremium: (currency: CurrencyCode, amountInCurrency: number, method: PaymentMethod) => boolean;
+  subscribePremiumFan: (currency: CurrencyCode, amountInCurrency: number, method: PaymentMethod) => boolean;
+  setAvatarUrl: (dataUrl: string) => void;
+  createEvent: (data: Omit<SlamEvent, "id" | "authorId" | "createdAt">) => string | null;
+  deleteEvent: (id: string) => void;
+  createAlbum: (data: Omit<ProAlbum, "id" | "authorId" | "createdAt">) => string | null;
+  deleteAlbum: (id: string) => void;
+  purchaseAlbum: (albumId: string, currency: CurrencyCode, amountInCurrency: number, method: PaymentMethod) => boolean;
   withdraw: (kind: "artist" | "platform", amountEUR: number, currency: CurrencyCode, method: PaymentMethod) => boolean;
   toggleFollow: (artistId: string) => void;
   toggleFavorite: (postId: string) => void;
