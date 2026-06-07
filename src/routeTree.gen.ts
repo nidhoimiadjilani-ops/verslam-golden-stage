@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublishRouteImport } from './routes/publish'
+import { Route as ProRouteImport } from './routes/pro'
 import { Route as PremiumRouteImport } from './routes/premium'
 import { Route as FansRouteImport } from './routes/fans'
 import { Route as EventsRouteImport } from './routes/events'
@@ -25,6 +26,11 @@ import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
 const PublishRoute = PublishRouteImport.update({
   id: '/publish',
   path: '/publish',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProRoute = ProRouteImport.update({
+  id: '/pro',
+  path: '/pro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PremiumRoute = PremiumRouteImport.update({
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/fans': typeof FansRoute
   '/premium': typeof PremiumRoute
+  '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/fans': typeof FansRoute
   '/premium': typeof PremiumRoute
+  '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/fans': typeof FansRoute
   '/premium': typeof PremiumRoute
+  '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/artists/$id': typeof ArtistsIdRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/fans'
     | '/premium'
+    | '/pro'
     | '/publish'
     | '/api/atelier-chat'
     | '/artists/$id'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/fans'
     | '/premium'
+    | '/pro'
     | '/publish'
     | '/api/atelier-chat'
     | '/artists/$id'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/fans'
     | '/premium'
+    | '/pro'
     | '/publish'
     | '/api/atelier-chat'
     | '/artists/$id'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   FansRoute: typeof FansRoute
   PremiumRoute: typeof PremiumRoute
+  ProRoute: typeof ProRoute
   PublishRoute: typeof PublishRoute
   ApiAtelierChatRoute: typeof ApiAtelierChatRoute
   ArtistsIdRoute: typeof ArtistsIdRoute
@@ -193,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: '/publish'
       fullPath: '/publish'
       preLoaderRoute: typeof PublishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pro': {
+      id: '/pro'
+      path: '/pro'
+      fullPath: '/pro'
+      preLoaderRoute: typeof ProRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/premium': {
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   FansRoute: FansRoute,
   PremiumRoute: PremiumRoute,
+  ProRoute: ProRoute,
   PublishRoute: PublishRoute,
   ApiAtelierChatRoute: ApiAtelierChatRoute,
   ArtistsIdRoute: ArtistsIdRoute,
