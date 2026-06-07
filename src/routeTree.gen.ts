@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PublishRouteImport } from './routes/publish'
 import { Route as PremiumRouteImport } from './routes/premium'
 import { Route as FansRouteImport } from './routes/fans'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as EarningsRouteImport } from './routes/earnings'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AtelierRouteImport } from './routes/atelier'
@@ -34,6 +35,11 @@ const PremiumRoute = PremiumRouteImport.update({
 const FansRoute = FansRouteImport.update({
   id: '/fans',
   path: '/fans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EarningsRoute = EarningsRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
+  '/events': typeof EventsRoute
   '/fans': typeof FansRoute
   '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
+  '/events': typeof EventsRoute
   '/fans': typeof FansRoute
   '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
+  '/events': typeof EventsRoute
   '/fans': typeof FansRoute
   '/premium': typeof PremiumRoute
   '/publish': typeof PublishRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/atelier'
     | '/auth'
     | '/earnings'
+    | '/events'
     | '/fans'
     | '/premium'
     | '/publish'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/atelier'
     | '/auth'
     | '/earnings'
+    | '/events'
     | '/fans'
     | '/premium'
     | '/publish'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/atelier'
     | '/auth'
     | '/earnings'
+    | '/events'
     | '/fans'
     | '/premium'
     | '/publish'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   AtelierRoute: typeof AtelierRoute
   AuthRoute: typeof AuthRoute
   EarningsRoute: typeof EarningsRoute
+  EventsRoute: typeof EventsRoute
   FansRoute: typeof FansRoute
   PremiumRoute: typeof PremiumRoute
   PublishRoute: typeof PublishRoute
@@ -194,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/fans'
       fullPath: '/fans'
       preLoaderRoute: typeof FansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/earnings': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   AtelierRoute: AtelierRoute,
   AuthRoute: AuthRoute,
   EarningsRoute: EarningsRoute,
+  EventsRoute: EventsRoute,
   FansRoute: FansRoute,
   PremiumRoute: PremiumRoute,
   PublishRoute: PublishRoute,
@@ -271,3 +292,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
