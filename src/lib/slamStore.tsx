@@ -691,6 +691,90 @@ export function SlamProvider({ children }: { children: ReactNode }) {
       }));
     },
     setCurrency: (c) => setState((s) => ({ ...s, currency: c })),
+    subscribePremiumFan: (currency, amountInCurrency, method) => {
+      if (!state.currentUserId) return false;
+      const me = state.artists.find((a) => a.id === state.currentUserId);
+      if (!me || me.role !== "fan") return false;
+      const tx: Transaction = {
+        id: "t_" + Math.random().toString(36).slice(2, 9),
+        kind: "subscription",
+        payerId: me.id,
+        amountEUR: 5,
+        currency,
+        amountInCurrency,
+        method,
+        createdAt: Date.now(),
+      };
+      setState((s) => ({
+        ...s,
+        artists: s.artists.map((a) =>
+          a.id === me.id ? { ...a, isPremiumFan: true, premiumFanSince: Date.now() } : a,
+        ),
+        platformWalletEUR: s.platformWalletEUR + 5,
+        transactions: [tx, ...s.transactions],
+      }));
+      return true;
+    },
+    setAvatarUrl: (dataUrl) => {
+      if (!state.currentUserId) return;
+      setState((s) => ({
+        ...s,
+        artists: s.artists.map((a) => (a.id === s.currentUserId ? { ...a, avatarUrl: dataUrl } : a)),
+      }));
+    },
+    createEvent: (data) => {
+      if (!state.currentUserId) return null;
+      const me = state.artists.find((a) => a.id === state.currentUserId);
+      if (!me || me.role === "fan") return null;
+      const id = "ev_" + Math.random().toString(36).slice(2, 9);
+      const ev: SlamEvent = { ...data, id, authorId: me.id, createdAt: Date.now() };
+      setState((s) => ({ ...s, events: [ev, ...s.events] }));
+      return id;
+    },
+    deleteEvent: (id) =>
+      setState((s) => ({ ...s, events: s.events.filter((e) => e.id !== id) })),
+    createAlbum: (data) => {
+      if (!state.currentUserId) return null;
+      const me = state.artists.find((a) => a.id === state.currentUserId);
+      if (!me || me.role === "fan") return null;
+      const id = "al_" + Math.random().toString(36).slice(2, 9);
+      const al: ProAlbum = { ...data, id, authorId: me.id, createdAt: Date.now() };
+      setState((s) => ({ ...s, albums: [al, ...s.albums] }));
+      return id;
+    },
+    deleteAlbum: (id) =>
+      setState((s) => ({ ...s, albums: s.albums.filter((a) => a.id !== id) })),
+    purchaseAlbum: (albumId, currency, amountInCurrency, method) => {
+      if (!state.currentUserId) return false;
+      const album = state.albums.find((a) => a.id === albumId);
+      if (!album) return false;
+      const userId = state.currentUserId;
+      const tx: Transaction = {
+        id: "t_" + Math.random().toString(36).slice(2, 9),
+        kind: "unlock",
+        postId: albumId,
+        artistId: album.authorId,
+        payerId: userId,
+        amountEUR: album.priceEUR,
+        currency,
+        amountInCurrency,
+        method,
+        createdAt: Date.now(),
+      };
+      setState((s) => ({
+        ...s,
+        unlocks: {
+          ...s.unlocks,
+          [userId]: Array.from(new Set([...(s.unlocks[userId] ?? []), albumId])),
+        },
+        wallets: {
+          ...s.wallets,
+          [album.authorId]: (s.wallets[album.authorId] ?? 0) + album.priceEUR,
+        },
+        transactions: [tx, ...s.transactions],
+      }));
+      return true;
+    },
   };
 
   return <SlamCtx.Provider value={ctx}>{children}</SlamCtx.Provider>;
