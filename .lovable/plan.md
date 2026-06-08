@@ -1,68 +1,81 @@
 ## Objectif
-Finaliser la Navbar, activer Lovable Cloud (auth + DB + storage + sessions), introduire 3 rôles à l'inscription (Slameur / Chanteur / Fan), premium Fan 5€ avec avantages Atelier, onglets Événements et Pro, et photo de profil.
+Rendre l’Atelier stable et rapide, remplacer l’auth locale par l’auth backend, appliquer la migration SQL réelle avec RLS, et permettre l’envoi image/audio/vidéo sans coller d’URL.
 
-> Note: tu as fourni une URL Supabase manuelle, mais tu as choisi "Activer Lovable Cloud". Lovable Cloud crée et gère son propre projet Supabase — l'URL `snmhiapuhzkqejxumgef` ne sera donc pas utilisée. Si tu veux absolument ce projet précis, dis-le et on bascule sur la connexion manuelle.
+## Plan d’implémentation
 
-## 1. Backend — Lovable Cloud
-- Activer Cloud (auth email/password + Google par défaut).
-- Migration SQL (avec GRANTS + RLS + has_role) :
-  - enum `app_role` = `admin | slameur | chanteur | fan`
-  - `profiles` (id, display_name, username, avatar_url, bio, role, is_premium_fan, premium_until)
-  - `user_roles` (id, user_id, role) + fonction `has_role`
-  - `posts` (kind: text/audio/video, title, body, media_url, price_eur, paywall_after_stanza, author_id)
-  - `events` (title, description, poster_url, location, starts_at, author_id)
-  - `pro_albums` (title, cover_url, price_eur, tracks jsonb, author_id)
-  - `subscriptions` (user_id, plan: fan_premium/artist_premium, status, current_period_end)
-- Storage buckets publics : `avatars`, `event-posters`, `album-covers`, `audio`, `video`.
-- Trigger `handle_new_user` qui crée le profil + assigne le rôle choisi à l'inscription, et le rôle `admin` automatiquement pour `nidhoimiadjilani@gmail.com`.
+1. **Appliquer la migration backend sécurisée**
+   - Créer les types et tables nécessaires : `profiles`, `user_roles`, `posts`, `comments`, `post_likes`, `favorites`, `events`, `albums`, `transactions`, `atelier_messages`, `atelier_media`.
+   - Ajouter les `GRANT` requis pour chaque table publique.
+   - Activer RLS partout.
+   - Ajouter la fonction `has_role()` en `SECURITY DEFINER` pour éviter les récursions RLS.
+   - Ajouter le trigger `handle_new_user()` : création automatique du profil, rôle choisi à l’inscription, admin automatique pour `nidhoimiadjilani@gmail.com`.
+   - Créer les buckets de stockage : avatars, médias de publication, affiches d’événements, pochettes d’albums, médias Atelier.
+   - Activer le temps réel sur les tables utiles : posts, commentaires, likes, events, albums, atelier messages/media.
 
-## 2. Auth & inscription 3 rôles
-- Page `/auth` : sélecteur visuel 3 cartes
-  - **Slameur** (Mic2) : publier textes/audios/vidéos + monétisation
-  - **Chanteur** (Music2) : publier audios/vidéos uniquement (pas de texte)
-  - **Fan** (Heart) : suivre, soutenir, accès premium Atelier
-- Métadonnée `role` passée à `signUp` puis lue par le trigger SQL.
-- `requireSupabaseAuth` côté server functions; `_authenticated/route.tsx` géré par l'intégration.
+2. **Basculer l’auth de `localStorage` vers l’auth backend**
+   - Remplacer `login/signup/logout` locaux par `supabase.auth.signInWithPassword`, `signUp`, `signOut`.
+   - Envoyer pendant l’inscription les métadonnées : rôle `slameur/chanteur/fan`, pseudo, nom d’artiste.
+   - Charger la session avec `onAuthStateChange` et `getUser()`.
+   - Recharger/invalider les données quand l’utilisateur se connecte, se déconnecte ou met à jour son profil.
+   - Retirer l’usage des mots de passe stockés côté client.
 
-## 3. Navbar finalisée
-- Liens publics : Scène, Artistes, Atelier, Événements, Pro
-- Liens authentifiés : Publier (Slameur/Chanteur), Mes gains, Premium
-- Lien admin (Shield)
-- Sélecteur de devise (déjà dans `currency.ts`) dans la Navbar desktop + drawer mobile
-- Icônes Lucide pour chaque entrée
-- Avatar utilisateur cliquable → profil
+3. **Profils et photo de profil**
+   - Remplacer l’avatar en base64 local par un upload réel dans le bucket `avatars`.
+   - Enregistrer `avatar_url` dans `profiles`.
+   - Sécuriser l’upload : utilisateur connecté uniquement, formats image autorisés, taille limitée, chemin propriétaire.
 
-## 4. Premium Fan 5€/mois (démo UI)
-- Page `/premium` : 2 plans (Artiste 10€, Fan 5€)
-- Avantages Fan : Prof IA personnalisé mémorisant niveau + style, déclamation HD avec voix premium + ambiance, dictionnaire/correcteur illimités
-- Paywall démo (PaymentModal existant) crédite `is_premium_fan` + `premium_until` dans `profiles`
-- Atelier détecte `is_premium_fan` :
-  - Prof IA : prompt enrichi (mémoire de session, suggestions personnalisées)
-  - Déclamation : `speakSlam` reçoit `quality: "hd"` (voix lente + ambiance auto)
-  - Dictionnaire : retire le rate-limit local
+4. **Publications sans URL manuelle**
+   - Modifier `/publish` pour proposer un sélecteur de fichier pour audio/vidéo/image au lieu d’un champ URL.
+   - Uploader le fichier dans le stockage backend puis enregistrer la publication avec le chemin généré.
+   - Garder le texte uniquement pour les Slameurs.
+   - Vérifier définitivement la règle : un `chanteur` ne peut jamais publier `type='text'`, ni côté UI ni via RLS.
+   - Autoriser `chanteur` pour audio/vidéo.
+   - Refuser `fan` pour toute publication.
 
-## 5. Événements
-- Route `/events` : feed de cartes (poster, titre, lieu, date, organisateur)
-- Route `/events/new` (Slameur/Chanteur/Admin) : formulaire + upload poster
-- Icône `CalendarHeart`
+5. **Flux temps réel stable**
+   - Ajouter des abonnements Realtime sur posts, commentaires, likes, événements, albums et médias Atelier.
+   - Nettoyer correctement les channels au démontage pour éviter les doublons et la latence.
+   - Mettre à jour le cache local après insert/update/delete sans attendre un refresh manuel.
+   - Ajouter des indexes sur colonnes fréquentes : `author_id`, `created_at`, `post_id`, `user_id`.
 
-## 6. Pro (vente d'albums)
-- Route `/pro` : vitrine albums (cover, titre, prix, artiste)
-- Route `/pro/new` (Slameur/Chanteur) : créer album + tracklist + cover + prix
-- Achat = unlock dans `unlocks` (réutilise PaymentModal)
-- Icône `Disc3`
+6. **Corriger les bugs de latence de l’Atelier**
+   - Limiter l’historique envoyé au prof IA pour réduire les temps de réponse.
+   - Valider strictement la taille des messages côté route `/api/atelier-chat`.
+   - Ajouter une gestion d’erreur propre pour éviter les écrans bloqués.
+   - Garder le streaming IA pour afficher les réponses progressivement.
+   - Ajouter un upload image/audio/vidéo dans l’Atelier : fichier réel, stockage backend, message temps réel, aucun collage d’URL.
+   - Préparer l’intégration ElevenLabs déjà connectée pour la déclamation HD, sans exposer la clé côté navigateur.
 
-## 7. Photo de profil
-- Composant `AvatarUpload` (upload bucket `avatars`, met à jour `profiles.avatar_url`)
-- Présent dans : page d'inscription (optionnel), page profil artiste, page paramètres
+7. **Sécurisation générale**
+   - Configurer les règles RLS par rôle :
+     - `admin` : modération complète.
+     - `slameur` : textes/audio/vidéo, événements, albums.
+     - `chanteur` : audio/vidéo, événements, albums, pas de texte.
+     - `fan` : lecture, likes, favoris, commentaires, achats/abonnements, pas de publication artistique.
+   - Protéger les mutations via server functions authentifiées quand nécessaire.
+   - Utiliser le client admin uniquement côté serveur et uniquement pour opérations de confiance.
+   - Activer les réglages auth de sécurité disponibles, dont protection contre mots de passe compromis si possible.
 
-## Détails techniques
-- Server functions sous `src/lib/*.functions.ts` avec `requireSupabaseAuth`
-- Migration unique horodatée dans `supabase/migrations/`
-- `slamStore.tsx` refactor : remplace localStorage par hooks React Query autour des server fns ; garde une compat pour les pages non encore migrées
-- Pas d'edge functions, pas de Stripe réel (paiements = démo)
+8. **Vérifications finales**
+   - Tester inscription pour Slameur, Chanteur, Fan.
+   - Tester admin auto avec l’email prévu.
+   - Tester login/logout/session persistante.
+   - Tester upload avatar, publication audio/vidéo, interdiction texte chanteur.
+   - Tester temps réel sur deux sessions.
+   - Lancer les contrôles disponibles et corriger les erreurs qui apparaissent.
 
-## Hors scope (à confirmer si tu veux)
-- Vrai paiement Stripe/Paddle
-- Email transactionnel de bienvenue
-- Notifications événements
+## Fichiers principaux à modifier
+- `src/lib/slamStore.tsx` ou remplacement par un store cloud-backed.
+- `src/routes/auth.tsx`
+- `src/routes/publish.tsx`
+- `src/routes/atelier.tsx`
+- `src/routes/api/atelier-chat.ts`
+- `src/components/AvatarUpload.tsx`
+- `src/components/PostCard.tsx`
+- `src/components/Navbar.tsx`
+- `src/routes/__root.tsx`
+- nouveaux fichiers `*.functions.ts` pour les opérations backend authentifiées.
+- migration SQL backend.
+
+## Remarque importante
+Je vais utiliser le backend déjà connecté au projet, car il contient déjà les secrets nécessaires et l’intégration ElevenLabs connectée. Je ne mettrai aucune clé privée dans le code.
