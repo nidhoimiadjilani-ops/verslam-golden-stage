@@ -452,43 +452,116 @@ export function SlamProvider({ children }: { children: ReactNode }) {
 
   const currentUser = state.artists.find((a) => a.id === state.currentUserId) || null;
 
+  // ---- Supabase auth integration ----
+  async function hydrateFromSession(session: Session | null) {
+    if (!session?.user) {
+      setState((s) => ({ ...s, currentUserId: null }));
+      return;
+    }
+    const uid = session.user.id;
+    const email = session.user.email ?? "";
+    const [{ data: profile }, { data: roles }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", uid),
+    ]);
+    const roleList = (roles ?? []).map((r) => r.role as string);
+    const isAdmin = roleList.includes("admin") || email.toLowerCase() === ADMIN_EMAIL;
+    const role: Role = roleList.includes("slameur")
+      ? "slameur"
+      : roleList.includes("chanteur")
+        ? "chanteur"
+        : "fan";
+    const fallbackAvatar = role === "fan" ? "💜" : "🎤";
+    const artist: Artist = {
+      id: uid,
+      username: profile?.username || email.split("@")[0] || uid.slice(0, 8),
+      email,
+      password: "",
+      displayName: profile?.display_name || email.split("@")[0] || "Artiste",
+      bio: profile?.bio || "",
+      avatar: profile?.avatar_emoji || fallbackAvatar,
+      avatarUrl: profile?.avatar_url || undefined,
+      isAdmin: isAdmin || undefined,
+      role,
+      isPremium: !!profile?.is_premium_artist,
+      premiumSince: profile?.premium_artist_since ? new Date(profile.premium_artist_since).getTime() : undefined,
+      isPremiumFan: !!profile?.is_premium_fan,
+      premiumFanSince: profile?.premium_fan_since ? new Date(profile.premium_fan_since).getTime() : undefined,
+      followedArtists: [],
+      favorites: [],
+    };
+    setState((s) => {
+      const others = s.artists.filter((a) => a.id !== uid);
+      return { ...s, artists: [artist, ...others], currentUserId: uid };
+    });
+  }
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        setState((s) => ({ ...s, currentUserId: null }));
+        return;
+      }
+      void hydrateFromSession(session);
+    });
+    void supabase.auth.getSession().then(({ data }) => hydrateFromSession(data.session));
+    return () => sub.subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const ctx: Ctx = {
     state,
     currentUser,
     theme,
     toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")),
-    signup: ({ username, email, password, displayName, role }) => {
-      if (state.artists.some((a) => a.email === email)) return null;
-      const id = "u_" + Math.random().toString(36).slice(2, 9);
-      const slameurAvatars = ["✨", "🎙️", "🌌", "⚡", "🪐", "🕊️", "🎭", "💎"];
-      const fanAvatars = ["💜", "💖", "🌟", "🎧", "🫶", "🎀"];
-      const avatars = role === "fan" ? fanAvatars : slameurAvatars;
-      const isPlatformAdmin = email.trim().toLowerCase() === ADMIN_EMAIL;
-      const newArtist: Artist = {
-        id,
-        username,
+    signup: async ({ username, email, password, displayName, role, avatarUrl }) => {
+      const redirect = typeof window !== "undefined" ? window.location.origin : undefined;
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        displayName,
-        bio: role === "fan"
-          ? "Fan de slam sur VerSlam."
-          : "Nouveau·elle slameur·euse sur VerSlam.",
-        avatar: avatars[Math.floor(Math.random() * avatars.length)],
-        role,
-        isAdmin: isPlatformAdmin ? true : undefined,
-        followedArtists: [],
-        favorites: [],
-      };
-      setState((s) => ({ ...s, artists: [...s.artists, newArtist], currentUserId: id }));
-      return id;
+        options: {
+          emailRedirectTo: redirect,
+          data: { username, display_name: displayName, role, avatar_url: avatarUrl },
+        },
+      });
+      if (error) return { id: null, error: error.message };
+      const uid = data.user?.id ?? null;
+      if (data.session) await hydrateFromSession(data.session);
+      return { id: uid, error: null };
     },
-    login: (email, password) => {
-      const a = state.artists.find((x) => x.email === email && x.password === password);
-      if (!a) return null;
-      setState((s) => ({ ...s, currentUserId: a.id }));
-      return a.id;
+    login: async (email, password) => {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return { id: null, error: error.message };
+      if (data.session) await hydrateFromSession(data.session);
+      return { id: data.user?.id ?? null, error: null };
     },
-    logout: () => setState((s) => ({ ...s, currentUserId: null })),
+    logout: async () => {
+      await supabase.auth.signOut();
+      setState((s) => ({ ...s, currentUserId: null }));
+    },
+    uploadAvatar: async (file) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+      const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("avatars").upload(path, file, {
+        cacheControl: "3600",
+        upsert: true,
+        contentType: file.type,
+      });
+      if (upErr) return null;
+      const { data: signed } = await supabase.storage.from("avatars").createSignedUrl(path, 60 * 60 * 24 * 365);
+      const url = signed?.signedUrl ?? null;
+      if (url) {
+        await supabase.from("profiles").update({ avatar_url: url }).eq("id", user.id);
+        setState((s) => ({
+          ...s,
+          artists: s.artists.map((a) => (a.id === user.id ? { ...a, avatarUrl: url } : a)),
+        }));
+      }
+      return url;
+    },
     createPost: ({ title, type, content, premium, priceEUR }) => {
       if (!state.currentUserId) return null;
       const me = state.artists.find((a) => a.id === state.currentUserId);
