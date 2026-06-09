@@ -5,10 +5,11 @@ interface Props {
   value?: string;
   fallback?: string; // emoji
   onChange: (dataUrl: string) => void;
+  onFile?: (file: File) => void;
   size?: number;
 }
 
-export function AvatarUpload({ value, fallback = "🎤", onChange, size = 96 }: Props) {
+export function AvatarUpload({ value, fallback = "🎤", onChange, onFile, size = 96 }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
 
@@ -16,6 +17,7 @@ export function AvatarUpload({ value, fallback = "🎤", onChange, size = 96 }: 
     setError("");
     if (!file.type.startsWith("image/")) return setError("Format image requis.");
     if (file.size > 2 * 1024 * 1024) return setError("Image max 2 Mo.");
+    onFile?.(file);
     const r = new FileReader();
     r.onload = () => onChange(String(r.result));
     r.readAsDataURL(file);

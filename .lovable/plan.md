@@ -1,81 +1,118 @@
-## Objectif
-Rendre l’Atelier stable et rapide, remplacer l’auth locale par l’auth backend, appliquer la migration SQL réelle avec RLS, et permettre l’envoi image/audio/vidéo sans coller d’URL.
+- Objectif
 
-## Plan d’implémentation
+Stabiliser VerSlam de bout en bout sur Supabase : base, auth, rôles, RLS, stockage, temps réel, IA vocale ElevenLabs, et corriger tous les bugs au passage.
 
-1. **Appliquer la migration backend sécurisée**
-   - Créer les types et tables nécessaires : `profiles`, `user_roles`, `posts`, `comments`, `post_likes`, `favorites`, `events`, `albums`, `transactions`, `atelier_messages`, `atelier_media`.
-   - Ajouter les `GRANT` requis pour chaque table publique.
-   - Activer RLS partout.
-   - Ajouter la fonction `has_role()` en `SECURITY DEFINER` pour éviter les récursions RLS.
-   - Ajouter le trigger `handle_new_user()` : création automatique du profil, rôle choisi à l’inscription, admin automatique pour `nidhoimiadjilani@gmail.com`.
-   - Créer les buckets de stockage : avatars, médias de publication, affiches d’événements, pochettes d’albums, médias Atelier.
-   - Activer le temps réel sur les tables utiles : posts, commentaires, likes, events, albums, atelier messages/media.
+## 1. Base de données et migrations
 
-2. **Basculer l’auth de `localStorage` vers l’auth backend**
-   - Remplacer `login/signup/logout` locaux par `supabase.auth.signInWithPassword`, `signUp`, `signOut`.
-   - Envoyer pendant l’inscription les métadonnées : rôle `slameur/chanteur/fan`, pseudo, nom d’artiste.
-   - Charger la session avec `onAuthStateChange` et `getUser()`.
-   - Recharger/invalider les données quand l’utilisateur se connecte, se déconnecte ou met à jour son profil.
-   - Retirer l’usage des mots de passe stockés côté client.
+Migration unique appliquée et approuvée :
 
-3. **Profils et photo de profil**
-   - Remplacer l’avatar en base64 local par un upload réel dans le bucket `avatars`.
-   - Enregistrer `avatar_url` dans `profiles`.
-   - Sécuriser l’upload : utilisateur connecté uniquement, formats image autorisés, taille limitée, chemin propriétaire.
+- Enum `app_role` (`admin | slameur | chanteur | fan`) et `media_type` (`text | audio | video`).
+- Fonction `set_updated_at()` + triggers.
+- Tables `public.profiles`, `user_roles`, `posts`, `comments`, `post_likes`, `favorites`, `post_unlocks`, `events`, `albums`, `transactions`, `atelier_messages`.
+- Pour chaque table publique : `GRANT` aux rôles concernés, `ENABLE ROW LEVEL SECURITY`, puis policies.
+- Fonctions `has_role(uuid, app_role)` et `get_primary_role(uuid)` en `SECURITY DEFINER` (anti-récursion RLS).
+- Index sur colonnes chaudes : `author_id`, `created_at`, `post_id`, `user_id`, `room`.
+- Realtime activé sur `posts`, `comments`, `post_likes`, `events`, `albums`, `atelier_messages`.
 
-4. **Publications sans URL manuelle**
-   - Modifier `/publish` pour proposer un sélecteur de fichier pour audio/vidéo/image au lieu d’un champ URL.
-   - Uploader le fichier dans le stockage backend puis enregistrer la publication avec le chemin généré.
-   - Garder le texte uniquement pour les Slameurs.
-   - Vérifier définitivement la règle : un `chanteur` ne peut jamais publier `type='text'`, ni côté UI ni via RLS.
-   - Autoriser `chanteur` pour audio/vidéo.
-   - Refuser `fan` pour toute publication.
+## 2. Trigger admin automatique
 
-5. **Flux temps réel stable**
-   - Ajouter des abonnements Realtime sur posts, commentaires, likes, événements, albums et médias Atelier.
-   - Nettoyer correctement les channels au démontage pour éviter les doublons et la latence.
-   - Mettre à jour le cache local après insert/update/delete sans attendre un refresh manuel.
-   - Ajouter des indexes sur colonnes fréquentes : `author_id`, `created_at`, `post_id`, `user_id`.
+- Trigger `handle_new_user()` sur `auth.users` :
+  - crée le profil, avec ajout de photo de profil 
+  - attribue le rôle envoyé en `raw_user_meta_data` (slameur/chanteur/fan),
+  - attribue **admin**  à `nidhoimiadjilani@gmail.com`,
+  - idempotent, n'écrase pas un profil existant.
+  - Ajoute un bouton pour se déconnecter 
 
-6. **Corriger les bugs de latence de l’Atelier**
-   - Limiter l’historique envoyé au prof IA pour réduire les temps de réponse.
-   - Valider strictement la taille des messages côté route `/api/atelier-chat`.
-   - Ajouter une gestion d’erreur propre pour éviter les écrans bloqués.
-   - Garder le streaming IA pour afficher les réponses progressivement.
-   - Ajouter un upload image/audio/vidéo dans l’Atelier : fichier réel, stockage backend, message temps réel, aucun collage d’URL.
-   - Préparer l’intégration ElevenLabs déjà connectée pour la déclamation HD, sans exposer la clé côté navigateur.
+## 3. Auth Supabase (remplace localStorage)
 
-7. **Sécurisation générale**
-   - Configurer les règles RLS par rôle :
-     - `admin` : modération complète.
-     - `slameur` : textes/audio/vidéo, événements, albums.
-     - `chanteur` : audio/vidéo, événements, albums, pas de texte.
-     - `fan` : lecture, likes, favoris, commentaires, achats/abonnements, pas de publication artistique.
-   - Protéger les mutations via server functions authentifiées quand nécessaire.
-   - Utiliser le client admin uniquement côté serveur et uniquement pour opérations de confiance.
-   - Activer les réglages auth de sécurité disponibles, dont protection contre mots de passe compromis si possible.
+- Réécriture de `src/lib/slamStore.tsx` : remplacer `users`/`currentUserId` local par session Supabase + cache en mémoire des profils.
+- `onAuthStateChange` branché dans `__root.tsx`, refetch profil + rôle après `SIGNED_IN/OUT/USER_UPDATED`.
+- `src/routes/auth.tsx` : `supabase.auth.signUp` (avec `data: { username, display_name, role }` + `emailRedirectTo`), `signInWithPassword`, `signOut`. Plus aucun mot de passe stocké côté client.
+- Page `/reset-password` ajoutée.
+- Suppression des "comptes démo" en clair.
+- `supabase--configure_auth` : autoconfirm email activé (UX dev), HIBP activé, signups ouverts, pas d'anon.
 
-8. **Vérifications finales**
-   - Tester inscription pour Slameur, Chanteur, Fan.
-   - Tester admin auto avec l’email prévu.
-   - Tester login/logout/session persistante.
-   - Tester upload avatar, publication audio/vidéo, interdiction texte chanteur.
-   - Tester temps réel sur deux sessions.
-   - Lancer les contrôles disponibles et corriger les erreurs qui apparaissent.
+## 4. Rôles et RLS par rôle
 
-## Fichiers principaux à modifier
-- `src/lib/slamStore.tsx` ou remplacement par un store cloud-backed.
-- `src/routes/auth.tsx`
-- `src/routes/publish.tsx`
-- `src/routes/atelier.tsx`
-- `src/routes/api/atelier-chat.ts`
-- `src/components/AvatarUpload.tsx`
-- `src/components/PostCard.tsx`
-- `src/components/Navbar.tsx`
-- `src/routes/__root.tsx`
-- nouveaux fichiers `*.functions.ts` pour les opérations backend authentifiées.
-- migration SQL backend.
+Policies appliquées :
 
-## Remarque importante
-Je vais utiliser le backend déjà connecté au projet, car il contient déjà les secrets nécessaires et l’intégration ElevenLabs connectée. Je ne mettrai aucune clé privée dans le code.
+- `profiles` : SELECT public ; INSERT/UPDATE par owner ; admin = ALL.
+- `user_roles` : SELECT authentifié pour soi + admin ; mutations admin only via `has_role`.
+- `posts` :
+  - SELECT public si `hidden=false`,
+  - INSERT par owner avec règle rôle : `fan` interdit, `chanteur` interdit si `type='text'`, `slameur` tous types, `admin` ALL,
+  - UPDATE/DELETE par owner ou admin.
+- `comments`, `post_likes`, `favorites`, `post_unlocks` : owner only + admin.
+- `events`, `albums` : SELECT public ; mutations par owner (slameur/chanteur) + admin.
+- `transactions` : SELECT pour payer/artist concerné + admin ; INSERT via server function uniquement.
+- `atelier_messages` : SELECT authentifié dans sa room ; INSERT par soi ; DELETE owner+admin.
+
+Côté UI :
+
+- `publish.tsx` : sélecteur de type filtré selon le rôle, `fan` redirigé, `chanteur` ne voit pas l'option texte.
+- `Navbar` : actions publier/atelier conditionnées au rôle.
+- Toutes mutations passent par `createServerFn` + `requireSupabaseAuth` quand sensible.
+
+## 5. Performance et temps réel
+
+- `defaultPreloadStaleTime` déjà à 0 ; lectures via `ensureQueryData` + `useSuspenseQuery`.
+- Un seul `supabase.channel` par surface (`posts-feed`, `atelier:<room>`, etc.), nettoyage `removeChannel` au démontage.
+- Mise à jour optimiste sur insert/like, puis réconciliation realtime.
+- Index ajoutés (cf. §1) pour réduire la latence des feeds.
+
+## 6. Upload média sécurisé (Supabase Storage)
+
+Buckets privés créés via outil dédié : `avatars`, `post-media`, `event-posters`, `album-covers`, `atelier-media`.
+
+- Policies `storage.objects` : lecture authentifiée, écriture/maj/suppression uniquement dans le dossier `{auth.uid()}/...`.
+- Lecture via URL signée générée côté server function (`createSignedUrl`, TTL court). Aucune URL publique exposée.
+- `AvatarUpload`, `publish.tsx`, Atelier : upload direct du `File` (image/audio/vidéo) → chemin stocké en base, pas de champ URL.
+- Validation taille (ex. images 5 Mo, audio 20 Mo, vidéo 100 Mo) et MIME côté client + server function.
+
+## 7. IA vocale ElevenLabs
+
+- Connecteur ElevenLabs déjà lié → `ELEVENLABS_API_KEY` lu côté serveur uniquement.
+- Nouvelle route serveur `src/routes/api/tts.ts` (POST) :
+  - validation Zod (texte ≤ 2000 chars, voix whitelist, mode `slam|chant`),
+  - choisit `model_id` (`eleven_turbo_v2_5` slam, `eleven_multilingual_v2` chant),
+  - règle `voice_settings` selon mode (stability/style/speed),
+  - stream MP3 (`audio/mpeg`) pour latence minimale.
+- `atelier.tsx` : bouton "Écouter (voix HD)" sur chaque réponse IA → `fetch` direct du stream, `new Audio(blobUrl)`, file d'attente pour éviter chevauchement.
+- Réservé `fan premium` / `slameur` / `chanteur` / `admin` côté UI + vérifié dans la route (`requireSupabaseAuth` + check `profiles.is_premium_fan` ou rôle artiste).
+- Atelier chat : historique tronqué (12 derniers tours) pour réduire la latence du modèle.
+
+## 8. Tests et vérifications
+
+- Lancer `supabase--linter` après migration, corriger les warnings RLS/SECURITY DEFINER.
+- Vérifier build (auto) + parcours manuels :
+  - signup des 3 rôles + admin auto,
+  - login/logout/refresh,
+  - upload avatar et publication audio/vidéo,
+  - interdiction texte pour chanteur (UI + RLS),
+  - realtime feed sur 2 onglets,
+  - TTS ElevenLabs (slam + chant).
+- Lecture des `server-function-logs` en cas d'erreur runtime.
+
+## 9. Fichiers principaux touchés
+
+- Migration SQL (nouvelle).
+- `src/lib/slamStore.tsx` (refonte vers Supabase).
+- `src/routes/auth.tsx`, nouvelle `src/routes/reset-password.tsx`.
+- `src/routes/__root.tsx` (listener auth + invalidation).
+- `src/routes/publish.tsx` (upload + filtre rôle).
+- `src/routes/atelier.tsx` + `src/lib/atelier.functions.ts` (upload média, TTS).
+- `src/routes/api/atelier-chat.ts` (troncature historique).
+- `src/routes/api/tts.ts` (nouveau, stream ElevenLabs).
+- `src/components/AvatarUpload.tsx`, `PostCard.tsx`, `Navbar.tsx`, `Paywall.tsx` (rôles + URLs signées).
+- Nouveaux `*.functions.ts` : `media.functions.ts` (signed URLs + validation upload), `profile.functions.ts`.
+
+## Sécurité globale
+
+- Aucune clé privée dans le bundle client (uniquement `process.env` dans server fns).
+- `supabaseAdmin` jamais importé en haut de module client-reachable (lazy `await import` dans handlers).
+- Toutes les server fns sensibles utilisent `requireSupabaseAuth` ; `attachSupabaseAuth` déjà branché dans `src/start.ts`.
+- HIBP activé, anon désactivé.
+
+## Remarque
+
+Pas de page démo / mots de passe en clair conservés. Si tu veux garder un accès admin de test, je créerai un compte via l'inscription normale avec ton email admin.

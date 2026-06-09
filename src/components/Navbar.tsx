@@ -139,7 +139,7 @@ export function Navbar() {
                 )}
                 <span className="hidden max-w-[100px] truncate sm:inline">{currentUser.displayName}</span>
               </Link>
-              <Button variant="ghost" size="icon" onClick={logout} aria-label="Déconnexion">
+              <Button variant="ghost" size="icon" onClick={() => { void logout(); }} aria-label="Déconnexion">
                 <LogOut className="h-4 w-4" />
               </Button>
             </>

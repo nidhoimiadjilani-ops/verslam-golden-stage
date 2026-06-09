@@ -18,7 +18,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { login, signup, currentUser, setAvatarUrl } = useSlam();
+  const { login, signup, currentUser, uploadAvatar } = useSlam();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [role, setRole] = useState<Role>("slameur");
@@ -26,8 +26,10 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [photo, setPhoto] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   if (currentUser) {
     return (
@@ -38,19 +40,24 @@ function AuthPage() {
     );
   }
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (mode === "login") {
-      const id = login(email, password);
-      if (!id) return setError("Identifiants invalides.");
-    } else {
-      if (!username || !displayName) return setError("Tous les champs sont requis.");
-      const id = signup({ email, password, username, displayName, role });
-      if (!id) return setError("Cet email est déjà utilisé.");
-      if (photo) setAvatarUrl(photo);
+    setBusy(true);
+    try {
+      if (mode === "login") {
+        const r = await login(email, password);
+        if (r.error) return setError(r.error);
+      } else {
+        if (!username || !displayName) return setError("Tous les champs sont requis.");
+        const r = await signup({ email, password, username, displayName, role });
+        if (r.error) return setError(r.error);
+        if (photoFile) await uploadAvatar(photoFile);
+      }
+      navigate({ to: "/" });
+    } finally {
+      setBusy(false);
     }
-    navigate({ to: "/" });
   };
 
   return (
@@ -74,7 +81,12 @@ function AuthPage() {
           {mode === "signup" && (
             <>
               <div className="flex justify-center">
-                <AvatarUpload value={photo} onChange={setPhoto} fallback={role === "fan" ? "💜" : "🎤"} />
+                <AvatarUpload
+                  value={photoPreview}
+                  onChange={(v) => setPhotoPreview(v)}
+                  onFile={(f) => setPhotoFile(f)}
+                  fallback={role === "fan" ? "💜" : "🎤"}
+                />
               </div>
               <div>
                 <Label>Je suis…</Label>
@@ -150,8 +162,8 @@ function AuthPage() {
             <Input id="pwd" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
           {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="w-full bg-accent-gradient text-accent-foreground hover:opacity-90">
-            {mode === "login" ? "Se connecter" : "Créer mon compte"}
+          <Button type="submit" disabled={busy} className="w-full bg-accent-gradient text-accent-foreground hover:opacity-90">
+            {busy ? "…" : mode === "login" ? "Se connecter" : "Créer mon compte"}
           </Button>
         </form>
 
@@ -166,13 +178,6 @@ function AuthPage() {
           </button>
         </p>
 
-        {mode === "login" && (
-          <div className="mt-6 rounded-xl bg-muted p-3 text-xs text-muted-foreground">
-            <p className="font-semibold text-foreground">Comptes démo :</p>
-            <p>admin@verslam.app / admin</p>
-            <p>lila@verslam.app / lila</p>
-          </div>
-        )}
       </div>
     </main>
   );
