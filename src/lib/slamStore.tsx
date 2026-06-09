@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { CurrencyCode } from "./currency";
+import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@supabase/supabase-js";
 
 export type MediaType = "text" | "audio" | "video";
 export type Role = "slameur" | "chanteur" | "fan";
@@ -395,9 +397,10 @@ function save(s: State) {
 interface Ctx {
   state: State;
   currentUser: Artist | null;
-  signup: (data: { username: string; email: string; password: string; displayName: string; role: Role }) => string | null;
-  login: (email: string, password: string) => string | null;
-  logout: () => void;
+  signup: (data: { username: string; email: string; password: string; displayName: string; role: Role; avatarUrl?: string }) => Promise<{ id: string | null; error: string | null }>;
+  login: (email: string, password: string) => Promise<{ id: string | null; error: string | null }>;
+  logout: () => Promise<void>;
+  uploadAvatar: (file: File) => Promise<string | null>;
   createPost: (data: { title: string; type: MediaType; content: string; premium?: boolean; priceEUR?: number }) => string | null;
   toggleLike: (postId: string) => void;
   addComment: (postId: string, text: string) => void;
