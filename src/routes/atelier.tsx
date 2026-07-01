@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { speakSlam, isSpeechSynthesisSupported, type SpeakHandle } from "@/lib/slamSpeech";
+import { speakSlamHD } from "@/lib/hdSpeech";
 import { AMBIENT_TRACKS, playAmbient, type AmbientHandle } from "@/lib/ambientTracks";
 
 export const Route = createFileRoute("/atelier")({
@@ -149,7 +150,8 @@ function SlamLive() {
       const track = AMBIENT_TRACKS.find((x) => x.id === trackId) ?? AMBIENT_TRACKS[0];
       ambientRef.current = playAmbient(track.url, 0.18);
       setPlaying(true);
-      speakRef.current = speakSlam(fullText, {
+      const speakFn = hdVoice ? speakSlamHD : speakSlam;
+      speakRef.current = speakFn(fullText, {
         onEnd: () => {
           ambientRef.current?.stop();
           ambientRef.current = null;
