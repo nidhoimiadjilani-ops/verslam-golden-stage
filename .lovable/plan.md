@@ -1,118 +1,97 @@
-- Objectif
+# Plan — Activation complète de VerSlam (Atelier, Académie, Événements, pages manquantes)
 
-Stabiliser VerSlam de bout en bout sur Supabase : base, auth, rôles, RLS, stockage, temps réel, IA vocale ElevenLabs, et corriger tous les bugs au passage.
+## Objectif
+Activer tout ce qui est déjà en place, ajouter une vraie **Académie** avec cours détaillés, enrichir l'**Atelier** (leçons + IA + voix HD), compléter la page **Événements**, et brancher les pages manquantes pour une app 100% utilisable.
 
-## 1. Base de données et migrations
+---
 
-Migration unique appliquée et approuvée :
+## 1. Atelier — activation complète
 
-- Enum `app_role` (`admin | slameur | chanteur | fan`) et `media_type` (`text | audio | video`).
-- Fonction `set_updated_at()` + triggers.
-- Tables `public.profiles`, `user_roles`, `posts`, `comments`, `post_likes`, `favorites`, `post_unlocks`, `events`, `albums`, `transactions`, `atelier_messages`.
-- Pour chaque table publique : `GRANT` aux rôles concernés, `ENABLE ROW LEVEL SECURITY`, puis policies.
-- Fonctions `has_role(uuid, app_role)` et `get_primary_role(uuid)` en `SECURITY DEFINER` (anti-récursion RLS).
-- Index sur colonnes chaudes : `author_id`, `created_at`, `post_id`, `user_id`, `room`.
-- Realtime activé sur `posts`, `comments`, `post_likes`, `events`, `albums`, `atelier_messages`.
+- Brancher le bouton **"Écouter (voix HD)"** sur `/api/tts` (déjà créé) avec lecture streaming MP3, choix voix `slam` / `chant`, indicateur de chargement, arrêt/reprise.
+- Ajouter un panneau latéral **Leçons rapides** dans `/atelier` : 8 mini-leçons détaillées (rime riche, rime suffisante, allitération, assonance, césure, métaphore filée, respiration, punchline) — texte long, exemples, exercices, bouton "Écouter la leçon".
+- Correcteur, dictionnaire poétique, compositeur : déjà en place — vérifier UX et loading states.
+- Historique de chat conservé en `localStorage` par utilisateur.
 
-## 2. Trigger admin automatique
+## 2. Nouvelle page **Académie** — `/academie`
 
-- Trigger `handle_new_user()` sur `auth.users` :
-  - crée le profil, avec ajout de photo de profil 
-  - attribue le rôle envoyé en `raw_user_meta_data` (slameur/chanteur/fan),
-  - attribue **admin**  à `nidhoimiadjilani@gmail.com`,
-  - idempotent, n'écrase pas un profil existant.
-  - Ajoute un bouton pour se déconnecter 
+Route publique SSR avec index + pages de cours. Cours écrits par un maître de slam (texte long, structuré).
 
-## 3. Auth Supabase (remplace localStorage)
+Structure :
+- `/academie` : sommaire des parcours (Débutant → Confirmé → Scène).
+- `/academie/$slug` : page de cours (contenu MDX-like en TSX statique).
 
-- Réécriture de `src/lib/slamStore.tsx` : remplacer `users`/`currentUserId` local par session Supabase + cache en mémoire des profils.
-- `onAuthStateChange` branché dans `__root.tsx`, refetch profil + rôle après `SIGNED_IN/OUT/USER_UPDATED`.
-- `src/routes/auth.tsx` : `supabase.auth.signUp` (avec `data: { username, display_name, role }` + `emailRedirectTo`), `signInWithPassword`, `signOut`. Plus aucun mot de passe stocké côté client.
-- Page `/reset-password` ajoutée.
-- Suppression des "comptes démo" en clair.
-- `supabase--configure_auth` : autoconfirm email activé (UX dev), HIBP activé, signups ouverts, pas d'anon.
+**8 cours complets** (600–1200 mots chacun) :
+1. Les fondations du slam — histoire, esprit, différence avec rap/poésie
+2. Écrire son premier texte — thème, angle, "je" sincère
+3. Rimes et sonorités — riches, suffisantes, croisées, embrassées, internes
+4. Rythme et scansion — pieds, syllabes, respirations
+5. Figures de style essentielles — métaphore, anaphore, oxymore, hyperbole
+6. Le refrain chanté — mélodie, mémorisation, contraste couplet/refrain
+7. Poser sa voix — diction, débit, silences, émotions
+8. Monter sur scène — trac, regard, micro, connexion public
 
-## 4. Rôles et RLS par rôle
+Chaque cours : intro, sections avec sous-titres, encadrés "À retenir", exemples concrets, exercice final, bouton "Écouter un extrait (voix HD)" via `/api/tts`, lien "S'entraîner dans l'Atelier".
 
-Policies appliquées :
+Ajouter lien **Académie** dans la Navbar (desktop + mobile).
 
-- `profiles` : SELECT public ; INSERT/UPDATE par owner ; admin = ALL.
-- `user_roles` : SELECT authentifié pour soi + admin ; mutations admin only via `has_role`.
-- `posts` :
-  - SELECT public si `hidden=false`,
-  - INSERT par owner avec règle rôle : `fan` interdit, `chanteur` interdit si `type='text'`, `slameur` tous types, `admin` ALL,
-  - UPDATE/DELETE par owner ou admin.
-- `comments`, `post_likes`, `favorites`, `post_unlocks` : owner only + admin.
-- `events`, `albums` : SELECT public ; mutations par owner (slameur/chanteur) + admin.
-- `transactions` : SELECT pour payer/artist concerné + admin ; INSERT via server function uniquement.
-- `atelier_messages` : SELECT authentifié dans sa room ; INSERT par soi ; DELETE owner+admin.
+## 3. Page **Événements** — fonctionnalités complètes
 
-Côté UI :
+- Migrer de l'état local vers Supabase (table `events` déjà créée) : lecture publique, création `authenticated`, suppression owner/admin, realtime.
+- Upload d'**affiche** (bucket `event-posters`, signed URL) au lieu du champ URL.
+- Filtres : à venir / passés, par ville (recherche texte).
+- Détail événement `/events/$id` : affiche pleine, description, date, lieu, bouton "Partager" (Web Share API), bouton "Ajouter au calendrier" (fichier `.ics` généré côté client).
+- Bouton **"J'y serai"** (compteur de participants) — table `event_attendees` (user_id, event_id) avec RLS.
 
-- `publish.tsx` : sélecteur de type filtré selon le rôle, `fan` redirigé, `chanteur` ne voit pas l'option texte.
-- `Navbar` : actions publier/atelier conditionnées au rôle.
-- Toutes mutations passent par `createServerFn` + `requireSupabaseAuth` quand sensible.
+## 4. Publication & Scène — activation Supabase
 
-## 5. Performance et temps réel
+- `/publish` : migrer vers table `posts` + upload direct dans `post-media` (image / audio / vidéo), sans URL manuelle.
+- `/` (Scène) et `/artists` : lecture Supabase via `createServerFn` public read-only + realtime.
+- Likes, commentaires, favoris : brancher sur tables déjà créées, mises à jour optimistes.
+- Reset password : page `/reset-password`.
 
-- `defaultPreloadStaleTime` déjà à 0 ; lectures via `ensureQueryData` + `useSuspenseQuery`.
-- Un seul `supabase.channel` par surface (`posts-feed`, `atelier:<room>`, etc.), nettoyage `removeChannel` au démontage.
-- Mise à jour optimiste sur insert/like, puis réconciliation realtime.
-- Index ajoutés (cf. §1) pour réduire la latence des feeds.
+## 5. Pages manquantes / à finaliser
 
-## 6. Upload média sécurisé (Supabase Storage)
+- `/premium` : offres Artiste / Fan, CTA (paiement Stripe à activer plus tard, placeholder clair pour l'instant).
+- `/earnings` : dashboard gains artiste — lecture `transactions` filtré `artist_id = auth.uid()`.
+- `/fans` : espace fan (favoris + posts débloqués).
+- `/admin` : liste utilisateurs + rôles + modération posts (admin only via `has_role`).
+- `/artists/$id` : profil complet avec posts, albums, événements de l'artiste.
+- `/pro` : albums (table `albums`), upload covers.
 
-Buckets privés créés via outil dédié : `avatars`, `post-media`, `event-posters`, `album-covers`, `atelier-media`.
+## 6. Navigation & UX
 
-- Policies `storage.objects` : lecture authentifiée, écriture/maj/suppression uniquement dans le dossier `{auth.uid()}/...`.
-- Lecture via URL signée générée côté server function (`createSignedUrl`, TTL court). Aucune URL publique exposée.
-- `AvatarUpload`, `publish.tsx`, Atelier : upload direct du `File` (image/audio/vidéo) → chemin stocké en base, pas de champ URL.
-- Validation taille (ex. images 5 Mo, audio 20 Mo, vidéo 100 Mo) et MIME côté client + server function.
+- Navbar : ajouter **Académie**, garder le menu mobile propre.
+- Footer minimal (liens Académie, Événements, Pro, CGU placeholder).
+- Loading states (`Suspense`) et `errorComponent` / `notFoundComponent` sur toutes les routes avec loader.
+- Meta SEO (`head()`) par route : titre + description + og.
 
-## 7. IA vocale ElevenLabs
+## 7. Sécurité & stabilité
 
-- Connecteur ElevenLabs déjà lié → `ELEVENLABS_API_KEY` lu côté serveur uniquement.
-- Nouvelle route serveur `src/routes/api/tts.ts` (POST) :
-  - validation Zod (texte ≤ 2000 chars, voix whitelist, mode `slam|chant`),
-  - choisit `model_id` (`eleven_turbo_v2_5` slam, `eleven_multilingual_v2` chant),
-  - règle `voice_settings` selon mode (stability/style/speed),
-  - stream MP3 (`audio/mpeg`) pour latence minimale.
-- `atelier.tsx` : bouton "Écouter (voix HD)" sur chaque réponse IA → `fetch` direct du stream, `new Audio(blobUrl)`, file d'attente pour éviter chevauchement.
-- Réservé `fan premium` / `slameur` / `chanteur` / `admin` côté UI + vérifié dans la route (`requireSupabaseAuth` + check `profiles.is_premium_fan` ou rôle artiste).
-- Atelier chat : historique tronqué (12 derniers tours) pour réduire la latence du modèle.
+- Vérifier que tous les buckets sont **privés** avec upload restreint au dossier `auth.uid()` (déjà en place).
+- Toutes les fonctions serveur écrivant en DB utilisent `requireSupabaseAuth`.
+- Aucun `supabaseAdmin` importé en top-level d'un `.functions.ts`.
+- Lint Supabase après migration.
 
-## 8. Tests et vérifications
+---
 
-- Lancer `supabase--linter` après migration, corriger les warnings RLS/SECURITY DEFINER.
-- Vérifier build (auto) + parcours manuels :
-  - signup des 3 rôles + admin auto,
-  - login/logout/refresh,
-  - upload avatar et publication audio/vidéo,
-  - interdiction texte pour chanteur (UI + RLS),
-  - realtime feed sur 2 onglets,
-  - TTS ElevenLabs (slam + chant).
-- Lecture des `server-function-logs` en cas d'erreur runtime.
+## Fichiers principaux à créer/éditer
 
-## 9. Fichiers principaux touchés
+**Créés** :
+- `src/routes/academie.index.tsx`, `src/routes/academie.$slug.tsx`
+- `src/lib/academie/lessons.ts` (contenu des 8 cours)
+- `src/routes/events.$id.tsx`
+- `src/routes/reset-password.tsx`
+- `src/lib/events.functions.ts`, `src/lib/posts.functions.ts`, `src/lib/media.functions.ts`
+- Migration SQL : table `event_attendees` + policies + realtime
 
-- Migration SQL (nouvelle).
-- `src/lib/slamStore.tsx` (refonte vers Supabase).
-- `src/routes/auth.tsx`, nouvelle `src/routes/reset-password.tsx`.
-- `src/routes/__root.tsx` (listener auth + invalidation).
-- `src/routes/publish.tsx` (upload + filtre rôle).
-- `src/routes/atelier.tsx` + `src/lib/atelier.functions.ts` (upload média, TTS).
-- `src/routes/api/atelier-chat.ts` (troncature historique).
-- `src/routes/api/tts.ts` (nouveau, stream ElevenLabs).
-- `src/components/AvatarUpload.tsx`, `PostCard.tsx`, `Navbar.tsx`, `Paywall.tsx` (rôles + URLs signées).
-- Nouveaux `*.functions.ts` : `media.functions.ts` (signed URLs + validation upload), `profile.functions.ts`.
+**Édités** :
+- `src/routes/atelier.tsx` (bouton voix HD + panneau leçons)
+- `src/routes/events.tsx` (Supabase + upload affiche + filtres + RSVP)
+- `src/routes/publish.tsx` (upload fichier direct)
+- `src/routes/index.tsx`, `src/routes/artists.index.tsx`, `src/routes/artists.$id.tsx` (lecture Supabase)
+- `src/routes/premium.tsx`, `src/routes/earnings.tsx`, `src/routes/fans.tsx`, `src/routes/admin.tsx`, `src/routes/pro.tsx`
+- `src/components/Navbar.tsx` (lien Académie)
+- `src/lib/slamStore.tsx` (nettoyage état local remplacé par Supabase)
 
-## Sécurité globale
-
-- Aucune clé privée dans le bundle client (uniquement `process.env` dans server fns).
-- `supabaseAdmin` jamais importé en haut de module client-reachable (lazy `await import` dans handlers).
-- Toutes les server fns sensibles utilisent `requireSupabaseAuth` ; `attachSupabaseAuth` déjà branché dans `src/start.ts`.
-- HIBP activé, anon désactivé.
-
-## Remarque
-
-Pas de page démo / mots de passe en clair conservés. Si tu veux garder un accès admin de test, je créerai un compte via l'inscription normale avec ton email admin.
+## Livrable
+App entièrement branchée sur le backend, Académie riche en contenu, Atelier avec voix HD active, Événements complets avec RSVP et partage, toutes les pages navigables et utilisables.

@@ -20,9 +20,12 @@ import { Route as AtelierRouteImport } from './routes/atelier'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
+import { Route as AcademieIndexRouteImport } from './routes/academie.index'
+import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
+import { Route as AcademieSlugRouteImport } from './routes/academie.$slug'
 
 const PublishRoute = PublishRouteImport.update({
   id: '/publish',
@@ -79,6 +82,16 @@ const ArtistsIndexRoute = ArtistsIndexRouteImport.update({
   path: '/artists/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademieIndexRoute = AcademieIndexRouteImport.update({
+  id: '/academie/',
+  path: '/academie/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsIdRoute = EventsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => EventsRoute,
+} as any)
 const ArtistsIdRoute = ArtistsIdRouteImport.update({
   id: '/artists/$id',
   path: '/artists/$id',
@@ -94,6 +107,11 @@ const ApiAtelierChatRoute = ApiAtelierChatRouteImport.update({
   path: '/api/atelier-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademieSlugRoute = AcademieSlugRouteImport.update({
+  id: '/academie/$slug',
+  path: '/academie/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -101,14 +119,17 @@ export interface FileRoutesByFullPath {
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
-  '/events': typeof EventsRoute
+  '/events': typeof EventsRouteWithChildren
   '/fans': typeof FansRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
+  '/academie/$slug': typeof AcademieSlugRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
+  '/events/$id': typeof EventsIdRoute
+  '/academie/': typeof AcademieIndexRoute
   '/artists/': typeof ArtistsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -117,14 +138,17 @@ export interface FileRoutesByTo {
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
-  '/events': typeof EventsRoute
+  '/events': typeof EventsRouteWithChildren
   '/fans': typeof FansRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
+  '/academie/$slug': typeof AcademieSlugRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
+  '/events/$id': typeof EventsIdRoute
+  '/academie': typeof AcademieIndexRoute
   '/artists': typeof ArtistsIndexRoute
 }
 export interface FileRoutesById {
@@ -134,14 +158,17 @@ export interface FileRoutesById {
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
-  '/events': typeof EventsRoute
+  '/events': typeof EventsRouteWithChildren
   '/fans': typeof FansRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
+  '/academie/$slug': typeof AcademieSlugRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
+  '/events/$id': typeof EventsIdRoute
+  '/academie/': typeof AcademieIndexRoute
   '/artists/': typeof ArtistsIndexRoute
 }
 export interface FileRouteTypes {
@@ -157,9 +184,12 @@ export interface FileRouteTypes {
     | '/premium'
     | '/pro'
     | '/publish'
+    | '/academie/$slug'
     | '/api/atelier-chat'
     | '/api/tts'
     | '/artists/$id'
+    | '/events/$id'
+    | '/academie/'
     | '/artists/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -173,9 +203,12 @@ export interface FileRouteTypes {
     | '/premium'
     | '/pro'
     | '/publish'
+    | '/academie/$slug'
     | '/api/atelier-chat'
     | '/api/tts'
     | '/artists/$id'
+    | '/events/$id'
+    | '/academie'
     | '/artists'
   id:
     | '__root__'
@@ -189,9 +222,12 @@ export interface FileRouteTypes {
     | '/premium'
     | '/pro'
     | '/publish'
+    | '/academie/$slug'
     | '/api/atelier-chat'
     | '/api/tts'
     | '/artists/$id'
+    | '/events/$id'
+    | '/academie/'
     | '/artists/'
   fileRoutesById: FileRoutesById
 }
@@ -201,14 +237,16 @@ export interface RootRouteChildren {
   AtelierRoute: typeof AtelierRoute
   AuthRoute: typeof AuthRoute
   EarningsRoute: typeof EarningsRoute
-  EventsRoute: typeof EventsRoute
+  EventsRoute: typeof EventsRouteWithChildren
   FansRoute: typeof FansRoute
   PremiumRoute: typeof PremiumRoute
   ProRoute: typeof ProRoute
   PublishRoute: typeof PublishRoute
+  AcademieSlugRoute: typeof AcademieSlugRoute
   ApiAtelierChatRoute: typeof ApiAtelierChatRoute
   ApiTtsRoute: typeof ApiTtsRoute
   ArtistsIdRoute: typeof ArtistsIdRoute
+  AcademieIndexRoute: typeof AcademieIndexRoute
   ArtistsIndexRoute: typeof ArtistsIndexRoute
 }
 
@@ -291,6 +329,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArtistsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academie/': {
+      id: '/academie/'
+      path: '/academie'
+      fullPath: '/academie/'
+      preLoaderRoute: typeof AcademieIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events/$id': {
+      id: '/events/$id'
+      path: '/$id'
+      fullPath: '/events/$id'
+      preLoaderRoute: typeof EventsIdRouteImport
+      parentRoute: typeof EventsRoute
+    }
     '/artists/$id': {
       id: '/artists/$id'
       path: '/artists/$id'
@@ -312,8 +364,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAtelierChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academie/$slug': {
+      id: '/academie/$slug'
+      path: '/academie/$slug'
+      fullPath: '/academie/$slug'
+      preLoaderRoute: typeof AcademieSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface EventsRouteChildren {
+  EventsIdRoute: typeof EventsIdRoute
+}
+
+const EventsRouteChildren: EventsRouteChildren = {
+  EventsIdRoute: EventsIdRoute,
+}
+
+const EventsRouteWithChildren =
+  EventsRoute._addFileChildren(EventsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -321,26 +391,18 @@ const rootRouteChildren: RootRouteChildren = {
   AtelierRoute: AtelierRoute,
   AuthRoute: AuthRoute,
   EarningsRoute: EarningsRoute,
-  EventsRoute: EventsRoute,
+  EventsRoute: EventsRouteWithChildren,
   FansRoute: FansRoute,
   PremiumRoute: PremiumRoute,
   ProRoute: ProRoute,
   PublishRoute: PublishRoute,
+  AcademieSlugRoute: AcademieSlugRoute,
   ApiAtelierChatRoute: ApiAtelierChatRoute,
   ApiTtsRoute: ApiTtsRoute,
   ArtistsIdRoute: ArtistsIdRoute,
+  AcademieIndexRoute: AcademieIndexRoute,
   ArtistsIndexRoute: ArtistsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
