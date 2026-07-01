@@ -111,6 +111,7 @@ function SlamLive() {
   const [withRefrain, setWithRefrain] = useState(true);
   const [loading, setLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [hdVoice, setHdVoice] = useState(true);
   const [composition, setComposition] = useState<SlamComposition | null>(null);
   const speakRef = useRef<SpeakHandle | null>(null);
   const ambientRef = useRef<AmbientHandle | null>(null);
@@ -130,7 +131,7 @@ function SlamLive() {
 
   const slam = async () => {
     if (playing) { stopAll(); return; }
-    if (!isSpeechSynthesisSupported()) {
+    if (!hdVoice && !isSpeechSynthesisSupported()) {
       toast.error("Ton navigateur ne supporte pas la synthèse vocale.");
       return;
     }
@@ -215,6 +216,16 @@ function SlamLive() {
             className="h-3.5 w-3.5 accent-[hsl(var(--accent))]"
           />
           <Music className="h-3 w-3" /> Refrain chanté
+        </label>
+        <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={hdVoice}
+            onChange={(e) => setHdVoice(e.target.checked)}
+            disabled={playing || loading}
+            className="h-3.5 w-3.5 accent-[hsl(var(--accent))]"
+          />
+          <Volume2 className="h-3 w-3" /> Voix HD
         </label>
       </div>
       <Button
