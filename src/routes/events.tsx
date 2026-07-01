@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CalendarHeart, MapPin, Plus, Trash2 } from "lucide-react";
+import { CalendarHeart, MapPin, Plus, Trash2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/events")({
@@ -92,11 +92,20 @@ function EventsPage() {
                 {ev.description && <p className="mt-3 text-sm text-foreground/80">{ev.description}</p>}
                 <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
                   <span>par {author ? <Link to="/artists/$id" params={{ id: author.id }} className="text-accent hover:underline">{author.displayName}</Link> : "—"}</span>
-                  {isMine && (
-                    <button onClick={() => deleteEvent(ev.id)} className="inline-flex items-center gap-1 text-destructive hover:underline">
-                      <Trash2 className="h-3 w-3" /> Supprimer
-                    </button>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {isMine && (
+                      <button onClick={() => deleteEvent(ev.id)} className="inline-flex items-center gap-1 text-destructive hover:underline">
+                        <Trash2 className="h-3 w-3" /> Supprimer
+                      </button>
+                    )}
+                    <Link
+                      to="/events/$id"
+                      params={{ id: ev.id }}
+                      className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                    >
+                      Détails <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </article>
