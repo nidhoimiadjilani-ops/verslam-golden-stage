@@ -35,6 +35,7 @@ import { toast } from "sonner";
 import { speakSlam, isSpeechSynthesisSupported, type SpeakHandle } from "@/lib/slamSpeech";
 import { speakSlamHD } from "@/lib/hdSpeech";
 import { AMBIENT_TRACKS, playAmbient, type AmbientHandle } from "@/lib/ambientTracks";
+import { AtelierLessons } from "@/components/AtelierLessons";
 
 export const Route = createFileRoute("/atelier")({
   head: () => ({
@@ -66,9 +67,12 @@ function AtelierPage() {
       </header>
 
       <Tabs defaultValue="prof" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
           <TabsTrigger value="prof" className="gap-2">
             <GraduationCap className="h-4 w-4" /> Professeur
+          </TabsTrigger>
+          <TabsTrigger value="lecons" className="gap-2">
+            <BookOpen className="h-4 w-4" /> Leçons
           </TabsTrigger>
           <TabsTrigger value="compose" className="gap-2">
             <Mic2 className="h-4 w-4" /> Composer
@@ -83,6 +87,9 @@ function AtelierPage() {
 
         <TabsContent value="prof" className="mt-6">
           <ProfChat />
+        </TabsContent>
+        <TabsContent value="lecons" className="mt-6">
+          <AtelierLessons />
         </TabsContent>
         <TabsContent value="compose" className="mt-6">
           <Compositeur />

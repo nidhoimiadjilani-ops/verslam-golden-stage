@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { FileText, Music, Video, Crown, Upload } from "lucide-react";
+import { FileText, Music, Video, Crown, Upload, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/publish")({
   head: () => ({
@@ -33,6 +35,8 @@ function Publish() {
   const [premium, setPremium] = useState(false);
   const [price, setPrice] = useState<number>(type === "text" ? 2 : 3);
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [uploadedName, setUploadedName] = useState<string>("");
 
   if (!currentUser) {
     return (
@@ -63,6 +67,51 @@ function Publish() {
   const minPrice = type === "text" ? 2 : 3;
   const maxPrice = type === "text" ? 4 : 6;
   const safePrice = Math.min(maxPrice, Math.max(minPrice, price));
+
+  const uploadFile = async (file: File) => {
+    if (!currentUser) return;
+    const kind = type;
+    const maxMB = kind === "audio" ? 25 : 200;
+    if (file.size > maxMB * 1024 * 1024) {
+      setError(`Fichier trop lourd (max ${maxMB} Mo).`);
+      return;
+    }
+    setError("");
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || (kind === "audio" ? "mp3" : "mp4");
+      const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const bucket = "post-media";
+      const { error: upErr } = await supabase.storage.from(bucket).upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type || undefined,
+      });
+      if (upErr) throw upErr;
+      const { data: pub } = supabase.storage.from(bucket).getPublicUrl(path);
+      let url = pub.publicUrl;
+      // If bucket is private, fall back to signed URL (1 year)
+      try {
+        const head = await fetch(url, { method: "HEAD" });
+        if (!head.ok) {
+          const { data: signed } = await supabase.storage.from(bucket).createSignedUrl(path, 60 * 60 * 24 * 365);
+          if (signed?.signedUrl) url = signed.signedUrl;
+        }
+      } catch {
+        const { data: signed } = await supabase.storage.from(bucket).createSignedUrl(path, 60 * 60 * 24 * 365);
+        if (signed?.signedUrl) url = signed.signedUrl;
+      }
+      setContent(url);
+      setUploadedName(file.name);
+      toast.success("Média envoyé ✔");
+    } catch (e: any) {
+      const msg = e?.message || "Envoi impossible.";
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,17 +171,37 @@ function Publish() {
               className="font-serif"
             />
           ) : (
-            <Input
-              id="content"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder={types.find((t) => t.id === type)!.placeholder}
-            />
-          )}
-          {type !== "text" && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Démo : colle un lien direct vers un fichier média hébergé.
-            </p>
+            <>
+              <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground transition-colors hover:border-accent/60 hover:bg-accent/5">
+                {uploading ? (
+                  <><Loader2 className="h-4 w-4 animate-spin" /> Envoi en cours…</>
+                ) : uploadedName ? (
+                  <><Upload className="h-4 w-4 text-accent" /> {uploadedName} — remplacer</>
+                ) : (
+                  <><Upload className="h-4 w-4" /> Choisir un fichier {type === "audio" ? "audio (.mp3, .wav, .m4a)" : "vidéo (.mp4, .webm, .mov)"}</>
+                )}
+                <input
+                  type="file"
+                  className="hidden"
+                  accept={type === "audio" ? "audio/*" : "video/*"}
+                  disabled={uploading}
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadFile(f); }}
+                />
+              </label>
+              <div className="mt-3 text-xs text-muted-foreground">— ou colle une URL directe —</div>
+              <Input
+                id="content"
+                value={content}
+                onChange={(e) => { setContent(e.target.value); setUploadedName(""); }}
+                placeholder={types.find((t) => t.id === type)!.placeholder}
+                className="mt-1"
+              />
+              {content && (
+                type === "audio"
+                  ? <audio src={content} controls className="mt-3 w-full" />
+                  : <video src={content} controls className="mt-3 w-full max-h-64 rounded-lg" />
+              )}
+            </>
           )}
         </div>
 
@@ -179,7 +248,7 @@ function Publish() {
         </div>
 
         {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
-        <Button type="submit" className="w-full bg-accent-gradient text-accent-foreground hover:opacity-90">
+        <Button type="submit" disabled={uploading} className="w-full bg-accent-gradient text-accent-foreground hover:opacity-90">
           <Upload className="mr-2 h-4 w-4" /> Publier
         </Button>
       </form>
