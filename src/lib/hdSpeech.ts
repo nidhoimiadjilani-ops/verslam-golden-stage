@@ -3,6 +3,13 @@
 // browser TTS <-> HD voice without changing callers.
 import type { SpeakHandle } from "./slamSpeech";
 
+// Curated ElevenLabs voices used across the app.
+// - SLAM_VOICE: warm masculine narrator, ideal for spoken slam (George).
+// - FEMALE_CHANT_VOICE: expressive feminine voice with a beautiful sung timbre
+//   for refrains and hooks (Lily — soft, melodic, breathy).
+export const SLAM_VOICE = "JBFqnCBsd6RMkjVDRZzb"; // George
+export const FEMALE_CHANT_VOICE = "pFZP5JQG7iQjIQuC4Bku"; // Lily
+
 function cleanForTts(text: string): string {
   return text
     // strip performance directives [émotion], [souffle], etc.
@@ -45,7 +52,9 @@ export function speakSlamHD(
         body: JSON.stringify({
           text: cleaned,
           mode: opts.mode ?? "slam",
-          voiceId: opts.voiceId ?? "JBFqnCBsd6RMkjVDRZzb",
+          voiceId:
+            opts.voiceId ??
+            (opts.mode === "chant" ? FEMALE_CHANT_VOICE : SLAM_VOICE),
         }),
       });
       if (!res.ok || !res.body) throw new Error(`TTS ${res.status}`);
@@ -79,4 +88,16 @@ export function speakSlamHD(
       opts.onEnd?.();
     },
   };
+}
+
+/** Sing/declaim a refrain with a beautiful feminine voice. */
+export function speakRefrainFemale(
+  text: string,
+  opts: { onEnd?: () => void; voiceId?: string } = {},
+): SpeakHandle {
+  return speakSlamHD(text, {
+    mode: "chant",
+    voiceId: opts.voiceId ?? FEMALE_CHANT_VOICE,
+    onEnd: opts.onEnd,
+  });
 }
