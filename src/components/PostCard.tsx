@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, MessageCircle, FileText, Music, Video, EyeOff, Trash2, Star } from "lucide-react";
+import { Heart, MessageCircle, FileText, Music, Video, Image as ImageIcon, EyeOff, Trash2, Star } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useSlam, formatTime, type Post } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ const typeMeta = {
   text: { icon: FileText, label: "Texte" },
   audio: { icon: Music, label: "Audio" },
   video: { icon: Video, label: "Vidéo" },
+  image: { icon: ImageIcon, label: "Image" },
 } as const;
 
 export function PostCard({ post }: { post: Post }) {
@@ -113,6 +114,21 @@ export function PostCard({ post }: { post: Post }) {
                 src={post.content}
                 onTimeUpdate={onTimeUpdate}
                 className="aspect-video w-full"
+              />
+            </div>
+          </MediaPaywall>
+        )}
+        {post.type === "image" && (
+          <MediaPaywall
+            post={post}
+            trigger={{ previewSeconds: PREVIEW_SECONDS, reachedPreviewEnd }}
+          >
+            <div className="overflow-hidden rounded-xl bg-black">
+              <img
+                src={post.content}
+                alt={post.title}
+                loading="lazy"
+                className="w-full object-cover"
               />
             </div>
           </MediaPaywall>
