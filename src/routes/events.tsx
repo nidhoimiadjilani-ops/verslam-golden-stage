@@ -26,6 +26,7 @@ function EventsPage() {
   const [location, setLocation] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [posterUrl, setPosterUrl] = useState("");
+  const [priceEUR, setPriceEUR] = useState<string>("");
 
   const canPublish = currentUser && currentUser.role !== "fan";
 
@@ -38,11 +39,12 @@ function EventsPage() {
       location: location.trim(),
       startsAt: new Date(startsAt).getTime(),
       posterUrl: posterUrl.trim() || undefined,
+      priceEUR: priceEUR.trim() ? Math.max(0, Number(priceEUR)) : undefined,
     });
     if (id) {
       toast.success("Événement publié !");
       setOpen(false);
-      setTitle(""); setDescription(""); setLocation(""); setStartsAt(""); setPosterUrl("");
+      setTitle(""); setDescription(""); setLocation(""); setStartsAt(""); setPosterUrl(""); setPriceEUR("");
     }
   };
 
@@ -70,6 +72,17 @@ function EventsPage() {
           <div className="sm:col-span-2"><Label>Titre</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
           <div><Label>Lieu</Label><Input value={location} onChange={(e) => setLocation(e.target.value)} required /></div>
           <div><Label>Date</Label><Input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} required /></div>
+          <div>
+            <Label>Prix du billet (€)</Label>
+            <Input
+              type="number"
+              min={0}
+              step="0.5"
+              value={priceEUR}
+              onChange={(e) => setPriceEUR(e.target.value)}
+              placeholder="0 = gratuit"
+            />
+          </div>
           <div className="sm:col-span-2"><Label>Affiche (URL d'image)</Label><Input value={posterUrl} onChange={(e) => setPosterUrl(e.target.value)} placeholder="https://…" /></div>
           <div className="sm:col-span-2"><Label>Description</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} /></div>
           <div className="sm:col-span-2"><Button type="submit" className="bg-accent-gradient text-accent-foreground">Publier</Button></div>
@@ -88,6 +101,9 @@ function EventsPage() {
                 <div className="mt-1 flex flex-wrap gap-3 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1"><CalendarHeart className="h-3 w-3" />{new Date(ev.startsAt).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}</span>
                   <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{ev.location}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 font-semibold text-accent">
+                    {ev.priceEUR && ev.priceEUR > 0 ? `Billet ${ev.priceEUR} €` : "Entrée libre"}
+                  </span>
                 </div>
                 {ev.description && <p className="mt-3 text-sm text-foreground/80">{ev.description}</p>}
                 <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
