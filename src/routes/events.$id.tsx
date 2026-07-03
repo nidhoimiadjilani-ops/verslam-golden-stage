@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { useSlam } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, CalendarHeart, MapPin, Share2, Download, Check, UserPlus, UserMinus } from "lucide-react";
+import { ArrowLeft, CalendarHeart, MapPin, Share2, Download, Check, UserPlus, UserMinus, Ticket, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { PaymentModal, type PaymentResult } from "@/components/PaymentModal";
+import { format } from "@/lib/currency";
 
 export const Route = createFileRoute("/events/$id")({
   component: EventDetailPage,
@@ -17,19 +19,27 @@ function EventDetailPage() {
   if (!event) throw notFound();
 
   const author = state.artists.find((a) => a.id === event.authorId);
+  const priceEUR = event.priceEUR ?? 0;
+  const isPaid = priceEUR > 0;
 
   // Attendees persist per-event in localStorage
   const storageKey = `verslam:attendees:${event.id}`;
+  const ticketsKey = `verslam:tickets:${event.id}`;
   const [attendees, setAttendees] = useState<string[]>([]);
+  const [tickets, setTickets] = useState<Record<string, number>>({});
+  const [qty, setQty] = useState(1);
+  const [payOpen, setPayOpen] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) setAttendees(JSON.parse(raw));
+      const rawT = localStorage.getItem(ticketsKey);
+      if (rawT) setTickets(JSON.parse(rawT));
     } catch {
       /* ignore */
     }
-  }, [storageKey]);
+  }, [storageKey, ticketsKey]);
 
   const persist = (next: string[]) => {
     setAttendees(next);
@@ -40,7 +50,18 @@ function EventDetailPage() {
     }
   };
 
+  const persistTickets = (next: Record<string, number>) => {
+    setTickets(next);
+    try {
+      localStorage.setItem(ticketsKey, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+
   const isAttending = currentUser ? attendees.includes(currentUser.id) : false;
+  const myTickets = currentUser ? tickets[currentUser.id] ?? 0 : 0;
+
   const toggleAttending = () => {
     if (!currentUser) {
       toast.error("Connecte-toi pour t'inscrire");
@@ -48,11 +69,32 @@ function EventDetailPage() {
     }
     if (isAttending) {
       persist(attendees.filter((a) => a !== currentUser.id));
+      if (isPaid) {
+        const nextT = { ...tickets };
+        delete nextT[currentUser.id];
+        persistTickets(nextT);
+      }
       toast.success("Inscription retirée");
     } else {
+      if (isPaid) {
+        setQty(1);
+        setPayOpen(true);
+        return;
+      }
       persist([...attendees, currentUser.id]);
       toast.success("Tu es inscrit·e ✨");
     }
+  };
+
+  const onPaid = (r: PaymentResult) => {
+    if (!currentUser) return;
+    persist(Array.from(new Set([...attendees, currentUser.id])));
+    persistTickets({ ...tickets, [currentUser.id]: (tickets[currentUser.id] ?? 0) + qty });
+    toast.success(
+      qty > 1
+        ? `${qty} billets réservés — ${format(r.amountInCurrency, r.currency)}`
+        : `Billet réservé — ${format(r.amountInCurrency, r.currency)}`,
+    );
   };
 
   const share = async () => {
@@ -130,6 +172,10 @@ function EventDetailPage() {
           <MapPin className="h-4 w-4 text-accent" />
           {event.location}
         </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 font-semibold text-accent">
+          <Ticket className="h-3.5 w-3.5" />
+          {isPaid ? `${priceEUR} € / billet` : "Entrée libre"}
+        </span>
       </div>
 
       {author && (
@@ -152,6 +198,27 @@ function EventDetailPage() {
       )}
 
       <div className="mt-8 flex flex-wrap gap-2">
+        {isPaid && !isAttending && currentUser && (
+          <div className="flex items-center gap-2 rounded-md border border-border bg-card px-2 py-1">
+            <button
+              type="button"
+              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              className="grid h-7 w-7 place-items-center rounded hover:bg-accent/10"
+              aria-label="Moins"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <span className="min-w-[1.5rem] text-center text-sm font-semibold">{qty}</span>
+            <button
+              type="button"
+              onClick={() => setQty((q) => Math.min(10, q + 1))}
+              className="grid h-7 w-7 place-items-center rounded hover:bg-accent/10"
+              aria-label="Plus"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
         <Button
           onClick={toggleAttending}
           className={isAttending ? "" : "bg-accent-gradient text-accent-foreground"}
@@ -160,6 +227,10 @@ function EventDetailPage() {
           {isAttending ? (
             <>
               <UserMinus className="mr-2 h-4 w-4" /> Se désinscrire
+            </>
+          ) : isPaid ? (
+            <>
+              <Ticket className="mr-2 h-4 w-4" /> Acheter {qty > 1 ? `${qty} billets` : "1 billet"} · {priceEUR * qty} €
             </>
           ) : (
             <>
@@ -182,6 +253,12 @@ function EventDetailPage() {
           <MapPin className="mr-2 h-4 w-4" /> Itinéraire
         </a>
       </div>
+
+      {isPaid && isAttending && myTickets > 0 && (
+        <p className="mt-3 inline-flex items-center gap-2 rounded-md bg-emerald-500/10 px-3 py-1.5 text-sm text-emerald-600 dark:text-emerald-400">
+          <Ticket className="h-4 w-4" /> Tu as {myTickets} billet{myTickets > 1 ? "s" : ""} pour cet événement.
+        </p>
+      )}
 
       <Card className="mt-8 p-5">
         <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -211,6 +288,18 @@ function EventDetailPage() {
           </div>
         )}
       </Card>
+
+      {isPaid && (
+        <PaymentModal
+          open={payOpen}
+          onOpenChange={setPayOpen}
+          title={`Billet — ${event.title}`}
+          description={`${qty} × ${priceEUR} € · ${event.location}`}
+          amountEUR={priceEUR * qty}
+          ctaLabel={qty > 1 ? `Payer ${qty} billets` : "Payer mon billet"}
+          onSuccess={onPaid}
+        />
+      )}
     </main>
   );
 }
