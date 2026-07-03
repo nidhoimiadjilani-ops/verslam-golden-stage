@@ -59,6 +59,8 @@ export interface SlamEvent {
   posterUrl?: string;
   location: string;
   startsAt: number;
+  /** Ticket price per person in EUR. 0 or undefined = free event. */
+  priceEUR?: number;
   createdAt: number;
 }
 
