@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, CalendarHeart, MapPin, Share2, Download, Check, UserPlus, UserMinus, Ticket, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { PaymentModal } from "@/components/PaymentModal";
+import { PaymentModal, type PaymentResult } from "@/components/PaymentModal";
 import { format } from "@/lib/currency";
 
 export const Route = createFileRoute("/events/$id")({
@@ -86,14 +86,14 @@ function EventDetailPage() {
     }
   };
 
-  const onPaid = (r: { amountInCurrency: number; currency: string }) => {
+  const onPaid = (r: PaymentResult) => {
     if (!currentUser) return;
     persist(Array.from(new Set([...attendees, currentUser.id])));
     persistTickets({ ...tickets, [currentUser.id]: (tickets[currentUser.id] ?? 0) + qty });
     toast.success(
       qty > 1
-        ? `${qty} billets réservés — ${format(r.amountInCurrency, r.currency as any)}`
-        : `Billet réservé — ${format(r.amountInCurrency, r.currency as any)}`,
+        ? `${qty} billets réservés — ${format(r.amountInCurrency, r.currency)}`
+        : `Billet réservé — ${format(r.amountInCurrency, r.currency)}`,
     );
   };
 
