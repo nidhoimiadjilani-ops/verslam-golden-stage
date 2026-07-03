@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { speakSlam, isSpeechSynthesisSupported, type SpeakHandle } from "@/lib/slamSpeech";
-import { speakSlamHD } from "@/lib/hdSpeech";
+import { speakSlamHD, speakRefrainFemale } from "@/lib/hdSpeech";
 import { AMBIENT_TRACKS, playAmbient, type AmbientHandle } from "@/lib/ambientTracks";
 import { AtelierLessons } from "@/components/AtelierLessons";
 
@@ -147,23 +147,34 @@ function SlamLive() {
       const t = theme.trim() || "la nuit, la voix, le verbe qui se lève";
       const res = await fn({ data: { theme: t, mood, withRefrain } });
       setComposition(res);
-      const fullText = [
+      const hasFemaleRefrain = hdVoice && res.hasRefrain && !!res.refrain;
+      // In HD mode we sing the refrain with a feminine voice, so keep it
+      // out of the spoken block and play it separately at the end.
+      const spokenText = [
         res.title,
-        ...res.verses.flatMap((v, i) => [
-          v,
-          res.hasRefrain && res.refrain ? (i === res.verses.length - 1 ? res.refrain : res.refrain) : "",
-        ]),
+        ...res.verses.flatMap((v, i) =>
+          !hasFemaleRefrain && res.hasRefrain && res.refrain
+            ? [v, i === res.verses.length - 1 ? res.refrain : res.refrain]
+            : [v],
+        ),
       ].filter(Boolean).join("\n\n");
 
       const track = AMBIENT_TRACKS.find((x) => x.id === trackId) ?? AMBIENT_TRACKS[0];
       ambientRef.current = playAmbient(track.url, 0.18);
       setPlaying(true);
+      const finish = () => {
+        ambientRef.current?.stop();
+        ambientRef.current = null;
+        setPlaying(false);
+      };
       const speakFn = hdVoice ? speakSlamHD : speakSlam;
-      speakRef.current = speakFn(fullText, {
+      speakRef.current = speakFn(spokenText, {
         onEnd: () => {
-          ambientRef.current?.stop();
-          ambientRef.current = null;
-          setPlaying(false);
+          if (hasFemaleRefrain && res.refrain) {
+            speakRef.current = speakRefrainFemale(res.refrain, { onEnd: finish });
+          } else {
+            finish();
+          }
         },
       });
     } catch (err) {
