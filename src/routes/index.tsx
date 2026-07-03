@@ -31,6 +31,7 @@ function Index() {
     { id: "text", label: "Textes" },
     { id: "audio", label: "Audios" },
     { id: "video", label: "Vidéos" },
+    { id: "image", label: "Images" },
   ];
 
   return (

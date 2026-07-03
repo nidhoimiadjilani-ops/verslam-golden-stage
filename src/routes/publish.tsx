@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { FileText, Music, Video, Crown, Upload, Loader2 } from "lucide-react";
+import { FileText, Music, Video, Image as ImageIcon, Crown, Upload, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -23,6 +23,7 @@ const types: { id: MediaType; label: string; icon: typeof FileText; placeholder:
   { id: "text", label: "Texte", icon: FileText, placeholder: "Écris ton slam ici…" },
   { id: "audio", label: "Audio", icon: Music, placeholder: "URL d'un fichier audio (.mp3, .wav)" },
   { id: "video", label: "Vidéo", icon: Video, placeholder: "URL d'un fichier vidéo (.mp4, .webm)" },
+  { id: "image", label: "Image", icon: ImageIcon, placeholder: "URL d'une image (.jpg, .png, .webp)" },
 ];
 
 function Publish() {
@@ -71,7 +72,7 @@ function Publish() {
   const uploadFile = async (file: File) => {
     if (!currentUser) return;
     const kind = type;
-    const maxMB = kind === "audio" ? 25 : 200;
+    const maxMB = kind === "audio" ? 25 : kind === "image" ? 10 : 200;
     if (file.size > maxMB * 1024 * 1024) {
       setError(`Fichier trop lourd (max ${maxMB} Mo).`);
       return;
@@ -79,7 +80,8 @@ function Publish() {
     setError("");
     setUploading(true);
     try {
-      const ext = file.name.split(".").pop() || (kind === "audio" ? "mp3" : "mp4");
+      const defaultExt = kind === "audio" ? "mp3" : kind === "image" ? "jpg" : "mp4";
+      const ext = file.name.split(".").pop() || defaultExt;
       const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const bucket = "post-media";
       const { error: upErr } = await supabase.storage.from(bucket).upload(path, file, {
@@ -132,7 +134,7 @@ function Publish() {
       <h1 className="text-3xl font-bold">Publier sur <span className="text-gradient">VerSlam</span></h1>
       <p className="mt-2 text-muted-foreground">Choisis le format de ton slam.</p>
 
-      <div className={`mt-6 grid gap-3 ${isSinger ? "grid-cols-2" : "grid-cols-3"}`}>
+      <div className={`mt-6 grid gap-3 ${isSinger ? "grid-cols-3" : "grid-cols-4"}`}>
         {types.filter((t) => !(isSinger && t.id === "text")).map((t) => {
           const Icon = t.icon;
           const active = type === t.id;
@@ -178,12 +180,12 @@ function Publish() {
                 ) : uploadedName ? (
                   <><Upload className="h-4 w-4 text-accent" /> {uploadedName} — remplacer</>
                 ) : (
-                  <><Upload className="h-4 w-4" /> Choisir un fichier {type === "audio" ? "audio (.mp3, .wav, .m4a)" : "vidéo (.mp4, .webm, .mov)"}</>
+                  <><Upload className="h-4 w-4" /> Choisir un fichier {type === "audio" ? "audio (.mp3, .wav, .m4a)" : type === "image" ? "image (.jpg, .png, .webp)" : "vidéo (.mp4, .webm, .mov)"}</>
                 )}
                 <input
                   type="file"
                   className="hidden"
-                  accept={type === "audio" ? "audio/*" : "video/*"}
+                  accept={type === "audio" ? "audio/*" : type === "image" ? "image/*" : "video/*"}
                   disabled={uploading}
                   onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadFile(f); }}
                 />
@@ -199,7 +201,9 @@ function Publish() {
               {content && (
                 type === "audio"
                   ? <audio src={content} controls className="mt-3 w-full" />
-                  : <video src={content} controls className="mt-3 w-full max-h-64 rounded-lg" />
+                  : type === "image"
+                    ? <img src={content} alt="Aperçu" className="mt-3 max-h-64 w-full rounded-lg object-cover" />
+                    : <video src={content} controls className="mt-3 w-full max-h-64 rounded-lg" />
               )}
             </>
           )}

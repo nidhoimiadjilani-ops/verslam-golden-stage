@@ -3,7 +3,7 @@ import type { CurrencyCode } from "./currency";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
 
-export type MediaType = "text" | "audio" | "video";
+export type MediaType = "text" | "audio" | "video" | "image";
 export type Role = "slameur" | "chanteur" | "fan";
 export type PaymentMethod = "card" | "mtn" | "orange" | "wave" | "taptapsend" | "paypal" | "moov";
 export type { CurrencyCode } from "./currency";
