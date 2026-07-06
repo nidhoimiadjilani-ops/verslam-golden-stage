@@ -26,6 +26,7 @@ import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
 import { Route as AcademieSlugRouteImport } from './routes/academie.$slug'
+import { Route as EventsIdValidateRouteImport } from './routes/events.$id.validate'
 
 const PublishRoute = PublishRouteImport.update({
   id: '/publish',
@@ -112,6 +113,11 @@ const AcademieSlugRoute = AcademieSlugRouteImport.update({
   path: '/academie/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsIdValidateRoute = EventsIdValidateRouteImport.update({
+  id: '/validate',
+  path: '/validate',
+  getParentRoute: () => EventsIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -128,9 +134,10 @@ export interface FileRoutesByFullPath {
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
-  '/events/$id': typeof EventsIdRoute
+  '/events/$id': typeof EventsIdRouteWithChildren
   '/academie/': typeof AcademieIndexRoute
   '/artists/': typeof ArtistsIndexRoute
+  '/events/$id/validate': typeof EventsIdValidateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -147,9 +154,10 @@ export interface FileRoutesByTo {
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
-  '/events/$id': typeof EventsIdRoute
+  '/events/$id': typeof EventsIdRouteWithChildren
   '/academie': typeof AcademieIndexRoute
   '/artists': typeof ArtistsIndexRoute
+  '/events/$id/validate': typeof EventsIdValidateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -167,9 +175,10 @@ export interface FileRoutesById {
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
-  '/events/$id': typeof EventsIdRoute
+  '/events/$id': typeof EventsIdRouteWithChildren
   '/academie/': typeof AcademieIndexRoute
   '/artists/': typeof ArtistsIndexRoute
+  '/events/$id/validate': typeof EventsIdValidateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/events/$id'
     | '/academie/'
     | '/artists/'
+    | '/events/$id/validate'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/events/$id'
     | '/academie'
     | '/artists'
+    | '/events/$id/validate'
   id:
     | '__root__'
     | '/'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/events/$id'
     | '/academie/'
     | '/artists/'
+    | '/events/$id/validate'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -371,15 +383,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademieSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events/$id/validate': {
+      id: '/events/$id/validate'
+      path: '/validate'
+      fullPath: '/events/$id/validate'
+      preLoaderRoute: typeof EventsIdValidateRouteImport
+      parentRoute: typeof EventsIdRoute
+    }
   }
 }
 
+interface EventsIdRouteChildren {
+  EventsIdValidateRoute: typeof EventsIdValidateRoute
+}
+
+const EventsIdRouteChildren: EventsIdRouteChildren = {
+  EventsIdValidateRoute: EventsIdValidateRoute,
+}
+
+const EventsIdRouteWithChildren = EventsIdRoute._addFileChildren(
+  EventsIdRouteChildren,
+)
+
 interface EventsRouteChildren {
-  EventsIdRoute: typeof EventsIdRoute
+  EventsIdRoute: typeof EventsIdRouteWithChildren
 }
 
 const EventsRouteChildren: EventsRouteChildren = {
-  EventsIdRoute: EventsIdRoute,
+  EventsIdRoute: EventsIdRouteWithChildren,
 }
 
 const EventsRouteWithChildren =
