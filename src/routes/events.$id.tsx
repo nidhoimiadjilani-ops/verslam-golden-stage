@@ -3,10 +3,12 @@ import { useEffect, useState } from "react";
 import { useSlam } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, CalendarHeart, MapPin, Share2, Download, Check, UserPlus, UserMinus, Ticket, Minus, Plus } from "lucide-react";
+import { ArrowLeft, CalendarHeart, MapPin, Share2, Download, Check, UserPlus, UserMinus, Ticket, Minus, Plus, QrCode, ScanLine } from "lucide-react";
 import { toast } from "sonner";
 import { PaymentModal, type PaymentResult } from "@/components/PaymentModal";
 import { format } from "@/lib/currency";
+import { issueTickets, userTickets, ticketStats, type Ticket as TicketT } from "@/lib/tickets";
+import { TicketQR } from "@/components/TicketQR";
 
 export const Route = createFileRoute("/events/$id")({
   component: EventDetailPage,
@@ -24,22 +26,23 @@ function EventDetailPage() {
 
   // Attendees persist per-event in localStorage
   const storageKey = `verslam:attendees:${event.id}`;
-  const ticketsKey = `verslam:tickets:${event.id}`;
   const [attendees, setAttendees] = useState<string[]>([]);
-  const [tickets, setTickets] = useState<Record<string, number>>({});
+  const [myTicketList, setMyTicketList] = useState<TicketT[]>([]);
+  const [stats, setStats] = useState(() => ticketStats(event.id));
   const [qty, setQty] = useState(1);
   const [payOpen, setPayOpen] = useState(false);
+  const [showQR, setShowQR] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) setAttendees(JSON.parse(raw));
-      const rawT = localStorage.getItem(ticketsKey);
-      if (rawT) setTickets(JSON.parse(rawT));
     } catch {
       /* ignore */
     }
-  }, [storageKey, ticketsKey]);
+    if (currentUser) setMyTicketList(userTickets(event.id, currentUser.id));
+    setStats(ticketStats(event.id));
+  }, [storageKey, event.id, currentUser?.id]);
 
   const persist = (next: string[]) => {
     setAttendees(next);
@@ -50,17 +53,10 @@ function EventDetailPage() {
     }
   };
 
-  const persistTickets = (next: Record<string, number>) => {
-    setTickets(next);
-    try {
-      localStorage.setItem(ticketsKey, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
-
   const isAttending = currentUser ? attendees.includes(currentUser.id) : false;
-  const myTickets = currentUser ? tickets[currentUser.id] ?? 0 : 0;
+  const activeTickets = myTicketList.filter((t) => !t.used);
+  const myTicketsCount = activeTickets.length;
+  const isOrganizer = !!currentUser && (currentUser.id === event.authorId || currentUser.isAdmin);
 
   const toggleAttending = () => {
     if (!currentUser) {
@@ -69,11 +65,6 @@ function EventDetailPage() {
     }
     if (isAttending) {
       persist(attendees.filter((a) => a !== currentUser.id));
-      if (isPaid) {
-        const nextT = { ...tickets };
-        delete nextT[currentUser.id];
-        persistTickets(nextT);
-      }
       toast.success("Inscription retirée");
     } else {
       if (isPaid) {
@@ -88,8 +79,13 @@ function EventDetailPage() {
 
   const onPaid = (r: PaymentResult) => {
     if (!currentUser) return;
+    // Idempotent issuance — a retried "webhook" with the same txId never doubles.
+    const txId = `tx_${event.id}_${currentUser.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    issueTickets({ eventId: event.id, userId: currentUser.id, qty, priceEUR, txId });
     persist(Array.from(new Set([...attendees, currentUser.id])));
-    persistTickets({ ...tickets, [currentUser.id]: (tickets[currentUser.id] ?? 0) + qty });
+    setMyTicketList(userTickets(event.id, currentUser.id));
+    setStats(ticketStats(event.id));
+    setShowQR(true);
     toast.success(
       qty > 1
         ? `${qty} billets réservés — ${format(r.amountInCurrency, r.currency)}`
@@ -254,10 +250,45 @@ function EventDetailPage() {
         </a>
       </div>
 
-      {isPaid && isAttending && myTickets > 0 && (
-        <p className="mt-3 inline-flex items-center gap-2 rounded-md bg-emerald-500/10 px-3 py-1.5 text-sm text-emerald-600 dark:text-emerald-400">
-          <Ticket className="h-4 w-4" /> Tu as {myTickets} billet{myTickets > 1 ? "s" : ""} pour cet événement.
-        </p>
+      {isOrganizer && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
+          <ScanLine className="h-5 w-5 text-accent" />
+          <div className="flex-1 text-sm">
+            <div className="font-semibold">Espace organisateur</div>
+            <div className="text-xs text-muted-foreground">
+              {stats.used}/{stats.total} billets validés · {stats.remaining} restants
+            </div>
+          </div>
+          <Link
+            to="/events/$id/validate"
+            params={{ id: event.id }}
+            className="inline-flex items-center rounded-md bg-accent-gradient px-3 py-2 text-sm font-semibold text-accent-foreground shadow-glow"
+          >
+            Scanner à l'entrée
+          </Link>
+        </div>
+      )}
+
+      {isPaid && myTicketList.length > 0 && (
+        <Card className="mt-4 p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              <Ticket className="h-3.5 w-3.5" /> Mes billets ({myTicketsCount} valide{myTicketsCount > 1 ? "s" : ""})
+            </h3>
+            <Button size="sm" variant="outline" onClick={() => setShowQR((v) => !v)}>
+              <QrCode className="mr-2 h-4 w-4" /> {showQR ? "Masquer" : "Afficher"} les QR
+            </Button>
+          </div>
+          {showQR ? (
+            <div className="flex flex-wrap justify-center gap-3">
+              {myTicketList.map((t) => <TicketQR key={t.id} ticket={t} />)}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Présente le QR ou communique le code à 6 caractères à l'organisateur pour entrer.
+            </p>
+          )}
+        </Card>
       )}
 
       <Card className="mt-8 p-5">
