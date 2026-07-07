@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { AvatarUpload } from "@/components/AvatarUpload";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/artists/$id")({
   component: ArtistPage,
@@ -13,12 +15,14 @@ export const Route = createFileRoute("/artists/$id")({
 
 function ArtistPage() {
   const { id } = Route.useParams();
-  const { state, currentUser, updateProfile } = useSlam();
+  const { state, currentUser, updateProfile, uploadAvatar } = useSlam();
   const artist = state.artists.find((a) => a.id === id);
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState(artist?.displayName ?? "");
   const [bio, setBio] = useState(artist?.bio ?? "");
   const [avatar, setAvatar] = useState(artist?.avatar ?? "");
+  const [avatarPreview, setAvatarPreview] = useState(artist?.avatarUrl ?? "");
+  const [uploading, setUploading] = useState(false);
 
   if (!artist) {
     return (
@@ -39,8 +43,12 @@ function ArtistPage() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-hero opacity-90" />
         <div className="relative mx-auto flex max-w-5xl flex-col gap-6 px-4 py-16 md:flex-row md:items-end">
-          <div className="grid h-28 w-28 place-items-center rounded-3xl border-4 border-white/30 bg-white/10 text-5xl backdrop-blur">
-            {artist.avatar}
+          <div className="grid h-28 w-28 place-items-center overflow-hidden rounded-3xl border-4 border-white/30 bg-white/10 text-5xl backdrop-blur">
+            {artist.avatarUrl ? (
+              <img src={artist.avatarUrl} alt={artist.displayName} className="h-full w-full object-cover" />
+            ) : (
+              artist.avatar
+            )}
           </div>
           <div className="flex-1 text-white">
             <div className="text-sm uppercase tracking-widest text-white/70">@{artist.username}</div>
@@ -68,12 +76,29 @@ function ArtistPage() {
           <div className="mb-8 rounded-2xl border border-border bg-card p-6 shadow-card-soft">
             <h2 className="mb-4 text-lg font-bold">Mon profil</h2>
             <div className="space-y-3">
+              <div className="flex items-center gap-4">
+                <AvatarUpload
+                  value={avatarPreview}
+                  fallback={avatar || "🎤"}
+                  onChange={(v) => setAvatarPreview(v)}
+                  onFile={async (f) => {
+                    setUploading(true);
+                    const url = await uploadAvatar(f);
+                    setUploading(false);
+                    if (url) toast.success("Photo de profil mise à jour ✔");
+                    else toast.error("Envoi impossible.");
+                  }}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {uploading ? "Envoi en cours…" : "Clique pour changer ta photo (max 2 Mo)."}
+                </p>
+              </div>
               <div>
                 <Label>Nom d'artiste</Label>
                 <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
               </div>
               <div>
-                <Label>Avatar (emoji)</Label>
+                <Label>Avatar (emoji de secours)</Label>
                 <Input value={avatar} onChange={(e) => setAvatar(e.target.value)} maxLength={4} />
               </div>
               <div>
