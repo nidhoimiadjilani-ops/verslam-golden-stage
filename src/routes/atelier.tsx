@@ -62,14 +62,14 @@ function AtelierPage() {
           L'<span className="text-gradient">atelier</span> du slameur
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Un professeur IA, un dictionnaire poétique et un correcteur pour aiguiser tes mots.
+          Lyra, ta professeure IA, un dictionnaire poétique et un correcteur pour aiguiser tes mots.
         </p>
       </header>
 
       <Tabs defaultValue="prof" className="w-full">
         <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
           <TabsTrigger value="prof" className="gap-2">
-            <GraduationCap className="h-4 w-4" /> Professeur
+            <GraduationCap className="h-4 w-4" /> Lyra
           </TabsTrigger>
           <TabsTrigger value="lecons" className="gap-2">
             <BookOpen className="h-4 w-4" /> Leçons
@@ -92,7 +92,10 @@ function AtelierPage() {
           <AtelierLessons />
         </TabsContent>
         <TabsContent value="compose" className="mt-6">
-          <Compositeur />
+          <div className="space-y-6">
+            <Compositeur />
+            <SlamLive />
+          </div>
         </TabsContent>
         <TabsContent value="dico" className="mt-6">
           <Dictionnaire />
@@ -101,9 +104,6 @@ function AtelierPage() {
           <Correcteur />
         </TabsContent>
       </Tabs>
-      <div className="mt-6">
-        <SlamLive />
-      </div>
     </main>
   );
 }
@@ -188,10 +188,10 @@ function SlamLive() {
   return (
     <Card className="border-accent/40 p-5 shadow-glow">
       <div className="flex items-center gap-2 text-sm font-semibold">
-        <Mic2 className="h-4 w-4 text-accent" /> Slam live du Prof — avec mélodie
+        <Mic2 className="h-4 w-4 text-accent" /> Slam live de Lyra — avec mélodie
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Le prof improvise un slam complet et le déclame sur une piste d'ambiance.
+        Lyra improvise un slam complet et le déclame sur une piste d'ambiance.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Input
@@ -252,11 +252,11 @@ function SlamLive() {
         className="mt-4 w-full bg-accent-gradient text-accent-foreground"
       >
         {loading ? (
-          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Le prof écrit…</>
+          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Lyra écrit…</>
         ) : playing ? (
           <><Square className="mr-2 h-4 w-4" /> Arrêter</>
         ) : (
-          <><Volume2 className="mr-2 h-4 w-4" /> Faire slamer le Prof</>
+          <><Volume2 className="mr-2 h-4 w-4" /> Faire slamer Lyra</>
         )}
       </Button>
       {composition && (
