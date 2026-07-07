@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CalendarHeart, MapPin, Plus, Trash2, ArrowRight } from "lucide-react";
+import { CalendarHeart, MapPin, Plus, Trash2, ArrowRight, Upload, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/events")({
@@ -27,6 +28,33 @@ function EventsPage() {
   const [startsAt, setStartsAt] = useState("");
   const [posterUrl, setPosterUrl] = useState("");
   const [priceEUR, setPriceEUR] = useState<string>("");
+  const [uploading, setUploading] = useState(false);
+
+  const uploadPoster = async (file: File) => {
+    if (!currentUser) return;
+    if (!file.type.startsWith("image/")) return toast.error("Format image requis.");
+    if (file.size > 8 * 1024 * 1024) return toast.error("Image max 8 Mo.");
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("event-posters").upload(path, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type,
+      });
+      if (upErr) throw upErr;
+      const { data: signed } = await supabase.storage.from("event-posters").createSignedUrl(path, 60 * 60 * 24 * 365);
+      if (signed?.signedUrl) {
+        setPosterUrl(signed.signedUrl);
+        toast.success("Affiche envoyée ✔");
+      }
+    } catch (e: any) {
+      toast.error(e?.message || "Envoi impossible.");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const canPublish = currentUser && currentUser.role !== "fan";
 
@@ -83,7 +111,28 @@ function EventsPage() {
               placeholder="0 = gratuit"
             />
           </div>
-          <div className="sm:col-span-2"><Label>Affiche (URL d'image)</Label><Input value={posterUrl} onChange={(e) => setPosterUrl(e.target.value)} placeholder="https://…" /></div>
+          <div className="sm:col-span-2">
+            <Label>Affiche</Label>
+            <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground transition-colors hover:border-accent/60 hover:bg-accent/5">
+              {uploading ? (
+                <><Loader2 className="h-4 w-4 animate-spin" /> Envoi en cours…</>
+              ) : posterUrl ? (
+                <><Upload className="h-4 w-4 text-accent" /> Remplacer l'affiche</>
+              ) : (
+                <><Upload className="h-4 w-4" /> Choisir une image d'affiche (.jpg, .png, .webp)</>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={uploading}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadPoster(f); }}
+              />
+            </label>
+            <div className="mt-2 text-xs text-muted-foreground">— ou colle une URL —</div>
+            <Input value={posterUrl} onChange={(e) => setPosterUrl(e.target.value)} placeholder="https://…" className="mt-1" />
+            {posterUrl && <img src={posterUrl} alt="Aperçu affiche" className="mt-3 max-h-48 w-full rounded-lg object-cover" />}
+          </div>
           <div className="sm:col-span-2"><Label>Description</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} /></div>
           <div className="sm:col-span-2"><Button type="submit" className="bg-accent-gradient text-accent-foreground">Publier</Button></div>
         </form>
