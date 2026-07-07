@@ -62,14 +62,14 @@ function AtelierPage() {
           L'<span className="text-gradient">atelier</span> du slameur
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Un professeur IA, un dictionnaire poétique et un correcteur pour aiguiser tes mots.
+          Lyra, ta professeure IA, un dictionnaire poétique et un correcteur pour aiguiser tes mots.
         </p>
       </header>
 
       <Tabs defaultValue="prof" className="w-full">
         <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
           <TabsTrigger value="prof" className="gap-2">
-            <GraduationCap className="h-4 w-4" /> Professeur
+            <GraduationCap className="h-4 w-4" /> Lyra
           </TabsTrigger>
           <TabsTrigger value="lecons" className="gap-2">
             <BookOpen className="h-4 w-4" /> Leçons
@@ -92,7 +92,10 @@ function AtelierPage() {
           <AtelierLessons />
         </TabsContent>
         <TabsContent value="compose" className="mt-6">
-          <Compositeur />
+          <div className="space-y-6">
+            <Compositeur />
+            <SlamLive />
+          </div>
         </TabsContent>
         <TabsContent value="dico" className="mt-6">
           <Dictionnaire />
@@ -101,9 +104,6 @@ function AtelierPage() {
           <Correcteur />
         </TabsContent>
       </Tabs>
-      <div className="mt-6">
-        <SlamLive />
-      </div>
     </main>
   );
 }
@@ -188,10 +188,10 @@ function SlamLive() {
   return (
     <Card className="border-accent/40 p-5 shadow-glow">
       <div className="flex items-center gap-2 text-sm font-semibold">
-        <Mic2 className="h-4 w-4 text-accent" /> Slam live du Prof — avec mélodie
+        <Mic2 className="h-4 w-4 text-accent" /> Slam live de Lyra — avec mélodie
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Le prof improvise un slam complet et le déclame sur une piste d'ambiance.
+        Lyra improvise un slam complet et le déclame sur une piste d'ambiance.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Input
@@ -252,11 +252,11 @@ function SlamLive() {
         className="mt-4 w-full bg-accent-gradient text-accent-foreground"
       >
         {loading ? (
-          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Le prof écrit…</>
+          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Lyra écrit…</>
         ) : playing ? (
           <><Square className="mr-2 h-4 w-4" /> Arrêter</>
         ) : (
-          <><Volume2 className="mr-2 h-4 w-4" /> Faire slamer le Prof</>
+          <><Volume2 className="mr-2 h-4 w-4" /> Faire slamer Lyra</>
         )}
       </Button>
       {composition && (
@@ -336,7 +336,7 @@ function ProfChat() {
         {messages.length === 0 && (
           <div className="mx-auto max-w-md py-8 text-center text-sm text-muted-foreground">
             <GraduationCap className="mx-auto mb-3 h-8 w-8 text-accent" />
-            Pose une question à ton prof de slam, colle un texte pour avis, ou demande un exercice.
+            Pose une question à Lyra, ta prof de slam, colle un texte pour avis, ou demande un exercice.
           </div>
         )}
         {messages.map((m) => {
@@ -384,23 +384,31 @@ function ProfChat() {
         {status === "submitted" && (
           <div className="flex justify-start">
             <div className="rounded-2xl bg-muted px-4 py-2 text-sm text-muted-foreground">
-              <Loader2 className="inline h-4 w-4 animate-spin" /> Le prof réfléchit…
+              <Loader2 className="inline h-4 w-4 animate-spin" /> Lyra réfléchit…
             </div>
           </div>
         )}
       </div>
-      <form onSubmit={submit} className="flex gap-2 border-t border-border p-3">
-        <Input
+      <form onSubmit={submit} className="flex items-end gap-2 border-t border-border p-3">
+        <Textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Écris ta question…"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              submit(e as unknown as React.FormEvent);
+            }
+          }}
+          placeholder="Écris ta question à Lyra… (Maj+Entrée pour un saut de ligne)"
           disabled={isLoading}
           autoFocus
+          rows={3}
+          className="min-h-[72px] resize-y flex-1"
         />
         <Button
           type="submit"
           disabled={isLoading || !input.trim()}
-          className="bg-accent-gradient text-accent-foreground"
+          className="bg-accent-gradient text-accent-foreground self-stretch"
         >
           <Send className="h-4 w-4" />
         </Button>

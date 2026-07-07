@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Mic2, Heart, Crown, Check, Music2 } from "lucide-react";
 import { AvatarUpload } from "@/components/AvatarUpload";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
@@ -38,18 +39,15 @@ function AuthPage() {
     setOauthBusy(provider);
     setError("");
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: `${window.location.origin}/`,
-        },
+      const result = await lovable.auth.signInWithOAuth(provider, {
+        redirect_uri: window.location.origin,
       });
-      if (error) {
-        const msg = /provider is not enabled/i.test(error.message)
-          ? `Connexion ${provider} pas encore activée. Réessaie bientôt.`
-          : error.message;
+      if (result.error) {
+        const msg = (result.error as Error).message || "Connexion impossible.";
         setError(msg);
         toast.error(msg);
+      } else if (!result.redirected) {
+        navigate({ to: "/" });
       }
     } catch (e: any) {
       setError(e?.message || "Connexion impossible.");
