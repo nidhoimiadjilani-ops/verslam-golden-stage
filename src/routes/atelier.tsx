@@ -336,7 +336,7 @@ function ProfChat() {
         {messages.length === 0 && (
           <div className="mx-auto max-w-md py-8 text-center text-sm text-muted-foreground">
             <GraduationCap className="mx-auto mb-3 h-8 w-8 text-accent" />
-            Pose une question à ton prof de slam, colle un texte pour avis, ou demande un exercice.
+            Pose une question à Lyra, ta prof de slam, colle un texte pour avis, ou demande un exercice.
           </div>
         )}
         {messages.map((m) => {
@@ -384,23 +384,31 @@ function ProfChat() {
         {status === "submitted" && (
           <div className="flex justify-start">
             <div className="rounded-2xl bg-muted px-4 py-2 text-sm text-muted-foreground">
-              <Loader2 className="inline h-4 w-4 animate-spin" /> Le prof réfléchit…
+              <Loader2 className="inline h-4 w-4 animate-spin" /> Lyra réfléchit…
             </div>
           </div>
         )}
       </div>
-      <form onSubmit={submit} className="flex gap-2 border-t border-border p-3">
-        <Input
+      <form onSubmit={submit} className="flex items-end gap-2 border-t border-border p-3">
+        <Textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Écris ta question…"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              submit(e as unknown as React.FormEvent);
+            }
+          }}
+          placeholder="Écris ta question à Lyra… (Maj+Entrée pour un saut de ligne)"
           disabled={isLoading}
           autoFocus
+          rows={3}
+          className="min-h-[72px] resize-y flex-1"
         />
         <Button
           type="submit"
           disabled={isLoading || !input.trim()}
-          className="bg-accent-gradient text-accent-foreground"
+          className="bg-accent-gradient text-accent-foreground self-stretch"
         >
           <Send className="h-4 w-4" />
         </Button>
