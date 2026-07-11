@@ -138,7 +138,7 @@ function ReelsPage() {
               key={r.id}
               reel={r}
               artist={artistOf(r.user_id)}
-              canDelete={!!currentUser && (currentUser.id === r.user_id || currentUser.isAdmin)}
+              canDelete={!!currentUser && (currentUser.id === r.user_id || !!currentUser.isAdmin)}
               onLike={() => toggleLike(r)}
               onDelete={() => deleteReel(r)}
             />
