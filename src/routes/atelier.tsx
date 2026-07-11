@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { speakSlam, isSpeechSynthesisSupported, type SpeakHandle } from "@/lib/slamSpeech";
-import { speakSlamHD, speakRefrainFemale, speakSlamComposition } from "@/lib/hdSpeech";
+import { speakSlamHD, speakSlamComposition } from "@/lib/hdSpeech";
 import { AMBIENT_TRACKS, playAmbient, type AmbientHandle } from "@/lib/ambientTracks";
 import { AtelierLessons } from "@/components/AtelierLessons";
 
