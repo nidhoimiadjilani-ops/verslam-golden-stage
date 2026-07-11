@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { speakSlam, isSpeechSynthesisSupported, type SpeakHandle } from "@/lib/slamSpeech";
-import { speakSlamHD, speakRefrainFemale } from "@/lib/hdSpeech";
+import { speakSlamComposition } from "@/lib/hdSpeech";
 import { AMBIENT_TRACKS, playAmbient, type AmbientHandle } from "@/lib/ambientTracks";
 import { AtelierLessons } from "@/components/AtelierLessons";
 
@@ -147,15 +147,22 @@ function SlamLive() {
       const t = theme.trim() || "la nuit, la voix, le verbe qui se lève";
       const res = await fn({ data: { theme: t, mood, withRefrain } });
       setComposition(res);
-      const hasFemaleRefrain = hdVoice && res.hasRefrain && !!res.refrain;
-      // In HD mode we sing the refrain with a feminine voice, so keep it
-      // out of the spoken block and play it separately at the end.
-      const spokenText = [
+      // Build a full composition (verse — refrain — verse — refrain …).
+      // When HD voice is on, speakSlamComposition alternates the slam voice
+      // for verses and the feminine chanted voice for refrains while
+      // honoring [souffle]/[silence] pauses between blocks.
+      const chorusLines = res.refrain
+        ? res.refrain
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .map((l) => (l.startsWith("♪") ? l : `♪ ${l}`))
+            .join("\n")
+        : "";
+      const compositionText = [
         res.title,
-        ...res.verses.flatMap((v, i) =>
-          !hasFemaleRefrain && res.hasRefrain && res.refrain
-            ? [v, i === res.verses.length - 1 ? res.refrain : res.refrain]
-            : [v],
+        ...res.verses.flatMap((v) =>
+          res.hasRefrain && chorusLines ? [v, chorusLines] : [v],
         ),
       ].filter(Boolean).join("\n\n");
 
@@ -167,16 +174,11 @@ function SlamLive() {
         ambientRef.current = null;
         setPlaying(false);
       };
-      const speakFn = hdVoice ? speakSlamHD : speakSlam;
-      speakRef.current = speakFn(spokenText, {
-        onEnd: () => {
-          if (hasFemaleRefrain && res.refrain) {
-            speakRef.current = speakRefrainFemale(res.refrain, { onEnd: finish });
-          } else {
-            finish();
-          }
-        },
-      });
+      if (hdVoice) {
+        speakRef.current = speakSlamComposition(compositionText, { onEnd: finish });
+      } else {
+        speakRef.current = speakSlam(compositionText, { onEnd: finish });
+      }
     } catch (err) {
       toast.error((err as Error).message || "Erreur du slam live");
       stopAll();

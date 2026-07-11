@@ -21,10 +21,15 @@ export const Route = createFileRoute("/api/tts")({
         const { text, voiceId, mode } = parsed.data;
 
         const isChant = mode === "chant";
-        const model_id = isChant ? "eleven_multilingual_v2" : "eleven_turbo_v2_5";
+        // Multilingual v2 respects punctuation-based pauses ("…", "—") and
+        // produces a more musical, sustained tone for chanted refrains.
+        const model_id = isChant ? "eleven_multilingual_v2" : "eleven_multilingual_v2";
         const voice_settings = isChant
-          ? { stability: 0.45, similarity_boost: 0.8, style: 0.55, use_speaker_boost: true, speed: 1.0 }
-          : { stability: 0.4,  similarity_boost: 0.75, style: 0.35, use_speaker_boost: true, speed: 1.0 };
+          // Chant: softer stability + higher style = more melodic, sustained
+          // vowels; slower speed = natural sung breath.
+          ? { stability: 0.35, similarity_boost: 0.85, style: 0.75, use_speaker_boost: true, speed: 0.9 }
+          // Slam: slightly expressive, honors ellipses and dashes for silences.
+          : { stability: 0.45, similarity_boost: 0.8, style: 0.55, use_speaker_boost: true, speed: 0.95 };
 
         const upstream = await fetch(
           `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream?output_format=mp3_44100_128`,

@@ -319,6 +319,65 @@ export type Database = {
         }
         Relationships: []
       }
+      reel_likes: {
+        Row: {
+          created_at: string
+          reel_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          reel_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          reel_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reel_likes_reel_id_fkey"
+            columns: ["reel_id"]
+            isOneToOne: false
+            referencedRelation: "reels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reels: {
+        Row: {
+          caption: string | null
+          created_at: string
+          duration_seconds: number
+          id: string
+          likes_count: number
+          updated_at: string
+          user_id: string
+          video_path: string
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          duration_seconds: number
+          id?: string
+          likes_count?: number
+          updated_at?: string
+          user_id: string
+          video_path: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          likes_count?: number
+          updated_at?: string
+          user_id?: string
+          video_path?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount_eur: number

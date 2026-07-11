@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Moon, Sun, LogOut, Shield, PlusCircle, Mic2, Menu, Pencil, CalendarHeart, Disc3, Crown, Wallet, Heart, Users, GraduationCap } from "lucide-react";
+import { Moon, Sun, LogOut, Shield, PlusCircle, Mic2, Menu, Pencil, CalendarHeart, Disc3, Crown, Wallet, Heart, Users, GraduationCap, Film } from "lucide-react";
 import { useSlam } from "@/lib/slamStore";
 import { ALL_CURRENCIES, CURRENCY_SYMBOL } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,7 @@ export function Navbar() {
         <nav className="hidden items-center gap-5 lg:flex">
           {link("/", "Scène", Mic2)}
           {link("/artists", "Artistes", Users)}
+          {link("/reels", "Réels", Film)}
           {link("/atelier", "Atelier", Pencil)}
           {link("/academie", "Académie", GraduationCap)}
           {link("/events", "Événements", CalendarHeart)}
@@ -79,6 +80,7 @@ export function Navbar() {
                 <div className="flex flex-col gap-3">
                   {link("/", "Scène", Mic2)}
                   {link("/artists", "Artistes", Users)}
+                  {link("/reels", "Réels", Film)}
                   {link("/academie", "Académie", GraduationCap)}
                   {link("/events", "Événements", CalendarHeart)}
                   {link("/pro", "Pro — Albums", Disc3)}
