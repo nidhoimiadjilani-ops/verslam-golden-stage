@@ -46,12 +46,28 @@ export const Route = createFileRoute("/atelier")({
         content:
           "Atelier VerSlam : un prof IA, un dictionnaire poétique et un correcteur pour écrire ton slam.",
       },
+      { property: "og:title", content: "Atelier — VerSlam" },
+      {
+        property: "og:description",
+        content: "Lyra, ta professeure IA, un dictionnaire poétique et un correcteur de slam.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AtelierPage,
 });
 
+const ATELIER_TABS = [
+  { id: "prof", label: "Lyra", Icon: GraduationCap },
+  { id: "lecons", label: "Leçons", Icon: BookOpen },
+  { id: "compose", label: "Composer", Icon: Mic2 },
+  { id: "dico", label: "Dictionnaire", Icon: Search },
+  { id: "correct", label: "Correcteur", Icon: SpellCheck },
+] as const;
+
 function AtelierPage() {
+  const [tab, setTab] = useState<string>("prof");
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
       <header className="mb-8">
