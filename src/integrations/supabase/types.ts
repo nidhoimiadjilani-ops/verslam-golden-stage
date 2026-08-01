@@ -480,7 +480,7 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      delete_own_account: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "slameur" | "chanteur" | "fan"
