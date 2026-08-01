@@ -565,7 +565,10 @@ export function SlamProvider({ children }: { children: ReactNode }) {
           /* bucket may not exist for this user — ignore */
         }
       }
-      const { error } = await supabase.rpc("delete_own_account");
+      const rpc = supabase.rpc as unknown as (
+        fn: string,
+      ) => Promise<{ error: { message: string } | null }>;
+      const { error } = await rpc("delete_own_account");
       if (error) return error.message;
       await supabase.auth.signOut();
       setState((s) => ({
