@@ -46,12 +46,28 @@ export const Route = createFileRoute("/atelier")({
         content:
           "Atelier VerSlam : un prof IA, un dictionnaire poétique et un correcteur pour écrire ton slam.",
       },
+      { property: "og:title", content: "Atelier — VerSlam" },
+      {
+        property: "og:description",
+        content: "Lyra, ta professeure IA, un dictionnaire poétique et un correcteur de slam.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AtelierPage,
 });
 
+const ATELIER_TABS = [
+  { id: "prof", label: "Lyra", Icon: GraduationCap },
+  { id: "lecons", label: "Leçons", Icon: BookOpen },
+  { id: "compose", label: "Composer", Icon: Mic2 },
+  { id: "dico", label: "Dictionnaire", Icon: Search },
+  { id: "correct", label: "Correcteur", Icon: SpellCheck },
+] as const;
+
 function AtelierPage() {
+  const [tab, setTab] = useState<string>("prof");
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
       <header className="mb-8">
@@ -66,24 +82,20 @@ function AtelierPage() {
         </p>
       </header>
 
-      <Tabs defaultValue="prof" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
-          <TabsTrigger value="prof" className="gap-2">
-            <GraduationCap className="h-4 w-4" /> Lyra
-          </TabsTrigger>
-          <TabsTrigger value="lecons" className="gap-2">
-            <BookOpen className="h-4 w-4" /> Leçons
-          </TabsTrigger>
-          <TabsTrigger value="compose" className="gap-2">
-            <Mic2 className="h-4 w-4" /> Composer
-          </TabsTrigger>
-          <TabsTrigger value="dico" className="gap-2">
-            <BookOpen className="h-4 w-4" /> Dictionnaire
-          </TabsTrigger>
-          <TabsTrigger value="correct" className="gap-2">
-            <SpellCheck className="h-4 w-4" /> Correcteur
-          </TabsTrigger>
-        </TabsList>
+      <Tabs value={tab} onValueChange={setTab} className="w-full">
+        <div className="sticky top-16 z-30 -mx-4 mb-2 border-b border-border/60 bg-background/85 px-4 py-2 backdrop-blur-xl">
+          <TabsList className="flex h-auto w-full gap-1 overflow-x-auto rounded-xl p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {ATELIER_TABS.map(({ id, label, Icon }) => (
+              <TabsTrigger
+                key={id}
+                value={id}
+                className="flex-1 shrink-0 gap-2 whitespace-nowrap px-3 py-2 text-sm data-[state=active]:bg-accent-gradient data-[state=active]:text-accent-foreground"
+              >
+                <Icon className="h-4 w-4" /> {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
         <TabsContent value="prof" className="mt-6">
           <ProfChat />

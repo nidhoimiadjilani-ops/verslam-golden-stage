@@ -9,6 +9,7 @@ export type PaymentMethod = "card" | "mtn" | "orange" | "wave" | "taptapsend" | 
 export type { CurrencyCode } from "./currency";
 
 export const ADMIN_EMAIL = "nidhoimiadjilani@gmail.com";
+export const ADMIN_EMAILS = ["nidhoimiadjilani@gmail.com", "verslam11@gmail.com"];
 
 export interface Artist {
   id: string;
@@ -402,6 +403,7 @@ interface Ctx {
   signup: (data: { username: string; email: string; password: string; displayName: string; role: Role; avatarUrl?: string }) => Promise<{ id: string | null; error: string | null }>;
   login: (email: string, password: string) => Promise<{ id: string | null; error: string | null }>;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<string | null>;
   uploadAvatar: (file: File) => Promise<string | null>;
   createPost: (data: { title: string; type: MediaType; content: string; premium?: boolean; priceEUR?: number }) => string | null;
   toggleLike: (postId: string) => void;
@@ -467,7 +469,7 @@ export function SlamProvider({ children }: { children: ReactNode }) {
       supabase.from("user_roles").select("role").eq("user_id", uid),
     ]);
     const roleList = (roles ?? []).map((r) => r.role as string);
-    const isAdmin = roleList.includes("admin") || email.toLowerCase() === ADMIN_EMAIL;
+    const isAdmin = roleList.includes("admin") || ADMIN_EMAILS.includes(email.toLowerCase());
     const role: Role = roleList.includes("slameur")
       ? "slameur"
       : roleList.includes("chanteur")
@@ -489,12 +491,16 @@ export function SlamProvider({ children }: { children: ReactNode }) {
       premiumSince: profile?.premium_artist_since ? new Date(profile.premium_artist_since).getTime() : undefined,
       isPremiumFan: !!profile?.is_premium_fan,
       premiumFanSince: profile?.premium_fan_since ? new Date(profile.premium_fan_since).getTime() : undefined,
-      followedArtists: [],
-      favorites: [],
     };
     setState((s) => {
+      const previous = s.artists.find((a) => a.id === uid);
       const others = s.artists.filter((a) => a.id !== uid);
-      return { ...s, artists: [artist, ...others], currentUserId: uid };
+      const merged: Artist = {
+        ...artist,
+        followedArtists: previous?.followedArtists ?? [],
+        favorites: previous?.favorites ?? [],
+      };
+      return { ...s, artists: [merged, ...others], currentUserId: uid };
     });
   }
 
@@ -541,6 +547,40 @@ export function SlamProvider({ children }: { children: ReactNode }) {
     logout: async () => {
       await supabase.auth.signOut();
       setState((s) => ({ ...s, currentUserId: null }));
+    },
+    deleteAccount: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return "Aucun compte connecté.";
+      const uid = user.id;
+      // Best-effort cleanup of stored media before the account is removed.
+      for (const bucket of ["avatars", "post-media", "reels", "event-posters"]) {
+        try {
+          const { data: files } = await supabase.storage.from(bucket).list(uid);
+          if (files?.length) {
+            await supabase.storage
+              .from(bucket)
+              .remove(files.map((f) => `${uid}/${f.name}`));
+          }
+        } catch {
+          /* bucket may not exist for this user — ignore */
+        }
+      }
+      const rpc = supabase.rpc as unknown as (
+        fn: string,
+      ) => Promise<{ error: { message: string } | null }>;
+      const { error } = await rpc("delete_own_account");
+      if (error) return error.message;
+      await supabase.auth.signOut();
+      setState((s) => ({
+        ...s,
+        currentUserId: null,
+        artists: s.artists.filter((a) => a.id !== uid),
+        posts: s.posts.filter((p) => p.authorId !== uid),
+        comments: s.comments.filter((c) => c.authorId !== uid),
+        events: s.events.filter((e) => e.authorId !== uid),
+        albums: s.albums.filter((a) => a.authorId !== uid),
+      }));
+      return null;
     },
     uploadAvatar: async (file) => {
       const { data: { user } } = await supabase.auth.getUser();

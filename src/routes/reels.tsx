@@ -7,8 +7,23 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Heart, Upload, Loader2, Play, Pause, Trash2, Film } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { ShareButton } from "@/components/ShareButton";
+import { FollowButton } from "@/components/FollowButton";
+import { RoleBadges } from "@/components/RoleBadge";
 
-export const Route = createFileRoute("/reels")({ component: ReelsPage });
+export const Route = createFileRoute("/reels")({
+  head: () => ({
+    meta: [
+      { title: "Réels — VerSlam" },
+      { name: "description", content: "Slams verticaux de 5 ou 50 secondes : le flux court de la communauté VerSlam." },
+      { property: "og:title", content: "Réels — VerSlam" },
+      { property: "og:description", content: "Slams verticaux de 5 ou 50 secondes, en continu." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: ReelsPage,
+});
 
 type Reel = {
   id: string;
@@ -232,6 +247,14 @@ function ReelCard({
           <Heart className={`h-6 w-6 ${reel.liked ? "fill-red-500 text-red-500" : "text-white"}`} />
         </button>
         <span className="text-xs font-semibold">{reel.likes_count}</span>
+        <ShareButton
+          path={`/reels?r=${reel.id}`}
+          title="Un réel sur VerSlam"
+          text={reel.caption ?? "Regarde ce réel sur VerSlam"}
+          variant="ghost"
+          size="icon"
+          className="rounded-full bg-black/40 text-white backdrop-blur hover:bg-black/60 hover:text-white"
+        />
         {canDelete && (
           <button onClick={onDelete} className="grid place-items-center rounded-full bg-black/40 p-3 backdrop-blur">
             <Trash2 className="h-5 w-5 text-white" />
@@ -241,18 +264,22 @@ function ReelCard({
 
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 pb-6">
         {artist && (
-          <Link
-            to="/artists/$id"
-            params={{ id: artist.id }}
-            className="inline-flex items-center gap-2 text-sm font-semibold hover:text-accent"
-          >
-            {artist.avatarUrl ? (
-              <img src={artist.avatarUrl} alt="" className="h-7 w-7 rounded-full object-cover" />
-            ) : (
-              <span className="text-lg">{artist.avatar}</span>
-            )}
-            @{artist.username || artist.displayName}
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/artists/$id"
+              params={{ id: artist.id }}
+              className="inline-flex items-center gap-2 text-sm font-semibold hover:text-accent"
+            >
+              {artist.avatarUrl ? (
+                <img src={artist.avatarUrl} alt="" className="h-7 w-7 rounded-full object-cover" />
+              ) : (
+                <span className="text-lg">{artist.avatar}</span>
+              )}
+              @{artist.username || artist.displayName}
+            </Link>
+            <RoleBadges artist={artist} size="sm" />
+            <FollowButton artistId={artist.id} />
+          </div>
         )}
         {reel.caption && <p className="mt-2 line-clamp-3 text-sm text-white/90">{reel.caption}</p>}
         <p className="mt-1 text-[10px] uppercase tracking-wider text-white/50">{reel.duration_seconds}s</p>

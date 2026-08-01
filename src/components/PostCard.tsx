@@ -5,6 +5,8 @@ import { useSlam, formatTime, type Post } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { RoleBadges } from "@/components/RoleBadge";
+import { ShareButton } from "@/components/ShareButton";
+import { FollowButton } from "@/components/FollowButton";
 import { TextPaywall, MediaPaywall } from "@/components/Paywall";
 
 const PREVIEW_SECONDS = 30;
@@ -75,9 +77,12 @@ export function PostCard({ post }: { post: Post }) {
             </div>
           </div>
         </Link>
-        <div className="flex items-center gap-1 rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-medium">
-          <Icon className="h-3.5 w-3.5 text-accent" />
-          {typeMeta[post.type].label}
+        <div className="flex items-center gap-2">
+          <FollowButton artistId={post.authorId} />
+          <div className="hidden items-center gap-1 rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-medium sm:flex">
+            <Icon className="h-3.5 w-3.5 text-accent" />
+            {typeMeta[post.type].label}
+          </div>
         </div>
       </header>
 
@@ -162,6 +167,11 @@ export function PostCard({ post }: { post: Post }) {
               <Star className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`} />
             </Button>
           )}
+          <ShareButton
+            path={`/post/${post.id}`}
+            title={`${post.title} — VerSlam`}
+            text={`${post.title} par ${author?.displayName ?? "un artiste"} sur VerSlam`}
+          />
         </div>
         <div className="flex items-center gap-1">
           {post.hidden && (

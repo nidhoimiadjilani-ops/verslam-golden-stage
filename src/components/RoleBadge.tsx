@@ -1,4 +1,4 @@
-import { Mic2, Heart, Crown, Shield } from "lucide-react";
+import { Mic2, Heart, Crown, Shield, Music4 } from "lucide-react";
 import type { Artist } from "@/lib/slamStore";
 
 export function RoleBadges({ artist, size = "md" }: { artist: Artist; size?: "sm" | "md" }) {
@@ -11,11 +11,17 @@ export function RoleBadges({ artist, size = "md" }: { artist: Artist; size?: "sm
           <Shield className={cls} /> Admin
         </span>
       )}
-      {artist.role === "fan" ? (
+      {artist.role === "fan" && (
         <span className={`inline-flex items-center gap-1 rounded-full bg-pink-500/15 text-pink-500 ${pad}`}>
           <Heart className={cls} /> Fan
         </span>
-      ) : (
+      )}
+      {artist.role === "chanteur" && (
+        <span className={`inline-flex items-center gap-1 rounded-full bg-violet-500/15 text-violet-500 ${pad}`}>
+          <Music4 className={cls} /> Chanteur
+        </span>
+      )}
+      {(artist.role === "slameur" || !artist.role) && (
         <span className={`inline-flex items-center gap-1 rounded-full bg-accent/15 text-accent ${pad}`}>
           <Mic2 className={cls} /> Slameur
         </span>

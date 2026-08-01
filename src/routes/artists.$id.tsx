@@ -7,6 +7,21 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { AvatarUpload } from "@/components/AvatarUpload";
+import { RoleBadges } from "@/components/RoleBadge";
+import { FollowButton } from "@/components/FollowButton";
+import { ShareButton } from "@/components/ShareButton";
+import { LogOut, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/artists/$id")({
@@ -15,7 +30,7 @@ export const Route = createFileRoute("/artists/$id")({
 
 function ArtistPage() {
   const { id } = Route.useParams();
-  const { state, currentUser, updateProfile, uploadAvatar } = useSlam();
+  const { state, currentUser, updateProfile, uploadAvatar, logout, deleteAccount } = useSlam();
   const artist = state.artists.find((a) => a.id === id);
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState(artist?.displayName ?? "");
@@ -23,6 +38,8 @@ function ArtistPage() {
   const [avatar, setAvatar] = useState(artist?.avatar ?? "");
   const [avatarPreview, setAvatarPreview] = useState(artist?.avatarUrl ?? "");
   const [uploading, setUploading] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   if (!artist) {
     return (
@@ -37,6 +54,7 @@ function ArtistPage() {
     .filter((p) => p.authorId === artist.id)
     .sort((a, b) => b.createdAt - a.createdAt);
   const isMe = currentUser?.id === artist.id;
+  const followers = state.artists.filter((a) => (a.followedArtists ?? []).includes(artist.id)).length;
 
   return (
     <main>
@@ -53,21 +71,35 @@ function ArtistPage() {
           <div className="flex-1 text-white">
             <div className="text-sm uppercase tracking-widest text-white/70">@{artist.username}</div>
             <h1 className="text-4xl font-bold md:text-5xl">{artist.displayName}</h1>
+            <div className="mt-2"><RoleBadges artist={artist} /></div>
             <p className="mt-2 max-w-2xl text-white/85">{artist.bio}</p>
             <div className="mt-4 flex gap-4 text-sm text-white/80">
               <span><b className="text-white">{posts.length}</b> publications</span>
               <span><b className="text-white">{posts.reduce((a, p) => a + p.likes.length, 0)}</b> cœurs</span>
+              <span><b className="text-white">{followers}</b> abonné{followers > 1 ? "s" : ""}</span>
             </div>
           </div>
-          {isMe && (
-            <Button
+          <div className="flex flex-wrap items-center gap-2">
+            <FollowButton artistId={artist.id} size="default" />
+            <ShareButton
+              path={`/artists/${artist.id}`}
+              title={`${artist.displayName} sur VerSlam`}
+              text={`Découvre ${artist.displayName} sur VerSlam`}
+              label="Partager"
               variant="outline"
+              size="default"
               className="border-white/30 bg-white/10 text-white hover:bg-white/20"
-              onClick={() => setEditing((e) => !e)}
-            >
-              {editing ? "Annuler" : "Modifier mon profil"}
-            </Button>
-          )}
+            />
+            {isMe && (
+              <Button
+                variant="outline"
+                className="border-white/30 bg-white/10 text-white hover:bg-white/20"
+                onClick={() => setEditing((e) => !e)}
+              >
+                {editing ? "Annuler" : "Modifier mon profil"}
+              </Button>
+            )}
+          </div>
         </div>
       </section>
 
@@ -114,6 +146,62 @@ function ArtistPage() {
               >
                 Enregistrer
               </Button>
+            </div>
+          </div>
+        )}
+
+        {isMe && (
+          <div className="mb-8 rounded-2xl border border-border bg-card p-6 shadow-card-soft">
+            <h2 className="mb-1 text-lg font-bold">Mon compte</h2>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Déconnexion ou suppression définitive de toutes tes données.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" onClick={() => { void logout(); }}>
+                <LogOut className="mr-2 h-4 w-4" /> Se déconnecter
+              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive">
+                    <Trash2 className="mr-2 h-4 w-4" /> Supprimer mon compte
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Supprimer définitivement ton compte ?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Toutes tes données seront effacées sans retour possible : profil, publications,
+                      réels, commentaires, likes, favoris, achats, événements et albums.
+                      Écris <b>SUPPRIMER</b> pour confirmer.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <Input
+                    value={confirmText}
+                    onChange={(e) => setConfirmText(e.target.value)}
+                    placeholder="SUPPRIMER"
+                  />
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setConfirmText("")}>Annuler</AlertDialogCancel>
+                    <AlertDialogAction
+                      disabled={confirmText.trim().toUpperCase() !== "SUPPRIMER" || deleting}
+                      onClick={async (e) => {
+                        e.preventDefault();
+                        setDeleting(true);
+                        const err = await deleteAccount();
+                        setDeleting(false);
+                        setConfirmText("");
+                        if (err) toast.error(`Suppression impossible : ${err}`);
+                        else {
+                          toast.success("Compte supprimé définitivement.");
+                          window.location.href = "/";
+                        }
+                      }}
+                    >
+                      {deleting ? "Suppression…" : "Supprimer définitivement"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
         )}
