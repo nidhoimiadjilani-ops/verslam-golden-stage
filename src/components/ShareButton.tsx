@@ -35,8 +35,11 @@ export function ShareButton({
   const url = buildShareUrl(path);
   const shareText = text ?? title;
 
+  const canNativeShare = () =>
+    typeof navigator !== "undefined" && typeof navigator.share === "function";
+
   const nativeShare = async () => {
-    if (typeof navigator !== "undefined" && navigator.share) {
+    if (canNativeShare()) {
       try {
         await navigator.share({ title, text: shareText, url });
         return true;
@@ -75,7 +78,7 @@ export function ShareButton({
           className={className}
           aria-label="Partager"
           onPointerDown={(e) => {
-            if (typeof navigator !== "undefined" && navigator.share) {
+            if (canNativeShare()) {
               e.preventDefault();
               void nativeShare();
             }
