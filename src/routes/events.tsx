@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSlam } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { CalendarHeart, MapPin, Plus, Trash2, ArrowRight, Upload, Loader2 } from "lucide-react";
+import { CalendarHeart, MapPin, Plus, Trash2, ArrowRight, Upload, Loader2, Search, Ticket } from "lucide-react";
+import { ShareButton } from "@/components/ShareButton";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -14,6 +15,10 @@ export const Route = createFileRoute("/events")({
     meta: [
       { title: "Événements — VerSlam" },
       { name: "description", content: "Affiches, scènes ouvertes et battles de slam. Publie ton événement." },
+      { property: "og:title", content: "Événements — VerSlam" },
+      { property: "og:description", content: "Scènes ouvertes, battles et festivals de slam près de chez toi." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: EventsPage,
@@ -29,6 +34,8 @@ function EventsPage() {
   const [posterUrl, setPosterUrl] = useState("");
   const [priceEUR, setPriceEUR] = useState<string>("");
   const [uploading, setUploading] = useState(false);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"upcoming" | "past" | "mine" | "all">("upcoming");
 
   const uploadPoster = async (file: File) => {
     if (!currentUser) return;
@@ -76,7 +83,19 @@ function EventsPage() {
     }
   };
 
-  const sorted = [...state.events].sort((a, b) => a.startsAt - b.startsAt);
+  const sorted = useMemo(() => {
+    const now = Date.now();
+    const q = query.trim().toLowerCase();
+    return state.events
+      .filter((ev) => {
+        if (filter === "upcoming" && ev.startsAt < now) return false;
+        if (filter === "past" && ev.startsAt >= now) return false;
+        if (filter === "mine" && ev.authorId !== currentUser?.id) return false;
+        if (!q) return true;
+        return [ev.title, ev.location, ev.description].some((f) => (f ?? "").toLowerCase().includes(q));
+      })
+      .sort((a, b) => (filter === "past" ? b.startsAt - a.startsAt : a.startsAt - b.startsAt));
+  }, [state.events, query, filter, currentUser?.id]);
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
@@ -94,6 +113,36 @@ function EventsPage() {
           </Button>
         )}
       </header>
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Rechercher un événement, une ville…"
+            className="pl-9"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {([
+            ["upcoming", "À venir"],
+            ["past", "Passés"],
+            ...(currentUser ? [["mine", "Les miens"] as const] : []),
+            ["all", "Tous"],
+          ] as const).map(([key, label]) => (
+            <Button
+              key={key}
+              size="sm"
+              variant={filter === key ? "default" : "outline"}
+              className={filter === key ? "bg-accent-gradient text-accent-foreground" : ""}
+              onClick={() => setFilter(key)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      </div>
 
       {open && canPublish && (
         <form onSubmit={submit} className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-5 shadow-card-soft sm:grid-cols-2">
@@ -139,6 +188,9 @@ function EventsPage() {
       )}
 
       <div className="mt-8 grid gap-5 md:grid-cols-2">
+        {sorted.length === 0 && (
+          <p className="text-sm text-muted-foreground md:col-span-2">Aucun événement ne correspond à ta recherche.</p>
+        )}
         {sorted.map((ev) => {
           const author = state.artists.find((a) => a.id === ev.authorId);
           const isMine = currentUser?.id === ev.authorId || currentUser?.isAdmin;
@@ -157,18 +209,25 @@ function EventsPage() {
                 {ev.description && <p className="mt-3 text-sm text-foreground/80">{ev.description}</p>}
                 <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
                   <span>par {author ? <Link to="/artists/$id" params={{ id: author.id }} className="text-accent hover:underline">{author.displayName}</Link> : "—"}</span>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <ShareButton
+                      path={`/events/${ev.id}`}
+                      title={`${ev.title} — VerSlam`}
+                      text={`${ev.title} · ${ev.location}`}
+                      variant="ghost"
+                      size="sm"
+                    />
                     {isMine && (
                       <button onClick={() => deleteEvent(ev.id)} className="inline-flex items-center gap-1 text-destructive hover:underline">
                         <Trash2 className="h-3 w-3" /> Supprimer
                       </button>
                     )}
-                    <Link
-                      to="/events/$id"
-                      params={{ id: ev.id }}
-                      className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
-                    >
-                      Détails <ArrowRight className="h-3 w-3" />
+                    <Link to="/events/$id" params={{ id: ev.id }}>
+                      <Button size="sm" className="bg-accent-gradient text-accent-foreground">
+                        {ev.priceEUR && ev.priceEUR > 0 ? <Ticket className="mr-1 h-3.5 w-3.5" /> : null}
+                        {ev.priceEUR && ev.priceEUR > 0 ? "Billets" : "Détails"}
+                        <ArrowRight className="ml-1 h-3 w-3" />
+                      </Button>
                     </Link>
                   </div>
                 </div>
