@@ -1,97 +1,56 @@
-# Plan — Activation complète de VerSlam (Atelier, Académie, Événements, pages manquantes)
+# Plan — Finalisation VerSlam
 
-## Objectif
-Activer tout ce qui est déjà en place, ajouter une vraie **Académie** avec cours détaillés, enrichir l'**Atelier** (leçons + IA + voix HD), compléter la page **Événements**, et brancher les pages manquantes pour une app 100% utilisable.
+## 1. Partage et abonnement
 
----
+**Bouton « Partager »** sur chaque publication (`PostCard`), chaque réel et chaque album Pro :
+- Menu déroulant : Copier le lien, WhatsApp, Facebook, X, Telegram, Email.
+- Utilise `navigator.share` sur mobile quand disponible, sinon le menu.
+- Chaque post reçoit une URL partageable `/post/$id` (nouvelle route de détail avec `head()` + balises Open Graph pour un bel aperçu sur les réseaux).
 
-## 1. Atelier — activation complète
+**Bouton « S'abonner / Abonné »** sur chaque compte :
+- La logique `toggleFollow` existe déjà dans le store mais n'est branchée sur aucun bouton — je l'expose sur la fiche artiste (`/artists/$id`), la liste des artistes, l'en-tête des publications et les réels.
+- Compteur d'abonnés affiché sur le profil ; la page `/fans` liste déjà les artistes suivis.
 
-- Brancher le bouton **"Écouter (voix HD)"** sur `/api/tts` (déjà créé) avec lecture streaming MP3, choix voix `slam` / `chant`, indicateur de chargement, arrêt/reprise.
-- Ajouter un panneau latéral **Leçons rapides** dans `/atelier` : 8 mini-leçons détaillées (rime riche, rime suffisante, allitération, assonance, césure, métaphore filée, respiration, punchline) — texte long, exemples, exercices, bouton "Écouter la leçon".
-- Correcteur, dictionnaire poétique, compositeur : déjà en place — vérifier UX et loading states.
-- Historique de chat conservé en `localStorage` par utilisateur.
+## 2. Badges artistiques
 
-## 2. Nouvelle page **Académie** — `/academie`
+Le badge actuel affiche « Slameur » pour tout non-fan. Ajout d'un badge distinct **Chanteur** (icône micro-chant, couleur dédiée) en plus de Slameur, Fan, Certifié et Admin, appliqué partout (profils, posts, réels, liste artistes, événements).
 
-Route publique SSR avec index + pages de cours. Cours écrits par un maître de slam (texte long, structuré).
+## 3. Réels connectés à la Scène
 
-Structure :
-- `/academie` : sommaire des parcours (Débutant → Confirmé → Scène).
-- `/academie/$slug` : page de cours (contenu MDX-like en TSX statique).
+- Les réels remontent dans le flux de la Scène avec un filtre « Réels » supplémentaire, et un carrousel horizontal « Réels du moment » en haut du feed qui ouvre `/reels`.
+- Inversement, chaque réel affiche l'auteur avec lien vers son profil + boutons S'abonner / Partager.
 
-**8 cours complets** (600–1200 mots chacun) :
-1. Les fondations du slam — histoire, esprit, différence avec rap/poésie
-2. Écrire son premier texte — thème, angle, "je" sincère
-3. Rimes et sonorités — riches, suffisantes, croisées, embrassées, internes
-4. Rythme et scansion — pieds, syllabes, respirations
-5. Figures de style essentielles — métaphore, anaphore, oxymore, hyperbole
-6. Le refrain chanté — mélodie, mémorisation, contraste couplet/refrain
-7. Poser sa voix — diction, débit, silences, émotions
-8. Monter sur scène — trac, regard, micro, connexion public
+## 4. Comptes et administration
 
-Chaque cours : intro, sections avec sous-titres, encadrés "À retenir", exemples concrets, exercice final, bouton "Écouter un extrait (voix HD)" via `/api/tts`, lien "S'entraîner dans l'Atelier".
+- **Accès admin pour `verslam11@gmail.com`** : mise à jour du déclencheur d'inscription en base (aujourd'hui codé uniquement pour `nidhoimiadjilani@gmail.com`) pour accepter les deux adresses, + attribution du rôle admin si le compte existe déjà.
+- **Bouton « Se déconnecter »** visible dans le menu mobile et sur la page profil (aujourd'hui seulement une icône dans la barre du haut).
+- **Bouton « Supprimer mon compte »** sur le profil : double confirmation, puis suppression complète (profil, rôles, publications, réels, likes, commentaires, billets, fichiers stockés, puis compte d'authentification) via une fonction serveur sécurisée.
+- **Purge des comptes existants** : suppression définitive de tous les comptes réellement inscrits et de leurs données, afin que chacun puisse se réinscrire librement. Les slameurs de démonstration du flux restent en place. Cette opération est irréversible.
 
-Ajouter lien **Académie** dans la Navbar (desktop + mobile).
+## 5. Lot 2 — Atelier fluide
 
-## 3. Page **Événements** — fonctionnalités complètes
+- Refonte de la disposition : barre d'onglets sticky, scrollable horizontalement sur mobile, icônes + libellés, zone de contenu à hauteur stable (plus de saut de page).
+- **Ouverture directe et rapide à l'appui** partout dans VerSlam : les onglets et panneaux s'affichent instantanément (état local, plus d'attente réseau avant affichage), squelettes de chargement au lieu d'écrans vides, préchargement des routes au survol/toucher, et retour visuel immédiat sur chaque bouton.
+- Boutons d'action de l'Atelier (Déclamer, Composer, Corriger, Rimes) regroupés en barre d'action compacte et cohérente.
 
-- Migrer de l'état local vers Supabase (table `events` déjà créée) : lecture publique, création `authenticated`, suppression owner/admin, realtime.
-- Upload d'**affiche** (bucket `event-posters`, signed URL) au lieu du champ URL.
-- Filtres : à venir / passés, par ville (recherche texte).
-- Détail événement `/events/$id` : affiche pleine, description, date, lieu, bouton "Partager" (Web Share API), bouton "Ajouter au calendrier" (fichier `.ics` généré côté client).
-- Bouton **"J'y serai"** (compteur de participants) — table `event_attendees` (user_id, event_id) avec RLS.
+## 6. Lot 2 — Événements complets
 
-## 4. Publication & Scène — activation Supabase
+- Filtres (à venir / passés / ma ville / gratuits-payants) et recherche.
+- Édition et suppression d'un événement par l'organisateur.
+- Liste des participants et compteur de places restantes (jauge de capacité).
+- Mes billets regroupés dans un espace dédié avec QR, plus rappel « ajouter au calendrier ».
+- Statistiques organisateur : billets vendus, recettes, taux de validation à l'entrée.
 
-- `/publish` : migrer vers table `posts` + upload direct dans `post-media` (image / audio / vidéo), sans URL manuelle.
-- `/` (Scène) et `/artists` : lecture Supabase via `createServerFn` public read-only + realtime.
-- Likes, commentaires, favoris : brancher sur tables déjà créées, mises à jour optimistes.
-- Reset password : page `/reset-password`.
+## 7. ElevenLabs et corrections
 
-## 5. Pages manquantes / à finaliser
+- Vérification de bout en bout : clé du connecteur, route `/api/tts`, voix slam (George) et voix chantée féminine (Lily), lecture par composition couplet/refrain, gestion d'erreur claire si le service répond en échec.
+- Bouton stop fiable, pas de lecture fantôme lors d'un changement de page.
+- Passage général sur les erreurs console/runtime et correction des bugs relevés.
 
-- `/premium` : offres Artiste / Fan, CTA (paiement Stripe à activer plus tard, placeholder clair pour l'instant).
-- `/earnings` : dashboard gains artiste — lecture `transactions` filtré `artist_id = auth.uid()`.
-- `/fans` : espace fan (favoris + posts débloqués).
-- `/admin` : liste utilisateurs + rôles + modération posts (admin only via `has_role`).
-- `/artists/$id` : profil complet avec posts, albums, événements de l'artiste.
-- `/pro` : albums (table `albums`), upload covers.
+## Détails techniques
 
-## 6. Navigation & UX
-
-- Navbar : ajouter **Académie**, garder le menu mobile propre.
-- Footer minimal (liens Académie, Événements, Pro, CGU placeholder).
-- Loading states (`Suspense`) et `errorComponent` / `notFoundComponent` sur toutes les routes avec loader.
-- Meta SEO (`head()`) par route : titre + description + og.
-
-## 7. Sécurité & stabilité
-
-- Vérifier que tous les buckets sont **privés** avec upload restreint au dossier `auth.uid()` (déjà en place).
-- Toutes les fonctions serveur écrivant en DB utilisent `requireSupabaseAuth`.
-- Aucun `supabaseAdmin` importé en top-level d'un `.functions.ts`.
-- Lint Supabase après migration.
-
----
-
-## Fichiers principaux à créer/éditer
-
-**Créés** :
-- `src/routes/academie.index.tsx`, `src/routes/academie.$slug.tsx`
-- `src/lib/academie/lessons.ts` (contenu des 8 cours)
-- `src/routes/events.$id.tsx`
-- `src/routes/reset-password.tsx`
-- `src/lib/events.functions.ts`, `src/lib/posts.functions.ts`, `src/lib/media.functions.ts`
-- Migration SQL : table `event_attendees` + policies + realtime
-
-**Édités** :
-- `src/routes/atelier.tsx` (bouton voix HD + panneau leçons)
-- `src/routes/events.tsx` (Supabase + upload affiche + filtres + RSVP)
-- `src/routes/publish.tsx` (upload fichier direct)
-- `src/routes/index.tsx`, `src/routes/artists.index.tsx`, `src/routes/artists.$id.tsx` (lecture Supabase)
-- `src/routes/premium.tsx`, `src/routes/earnings.tsx`, `src/routes/fans.tsx`, `src/routes/admin.tsx`, `src/routes/pro.tsx`
-- `src/components/Navbar.tsx` (lien Académie)
-- `src/lib/slamStore.tsx` (nettoyage état local remplacé par Supabase)
-
-## Livrable
-App entièrement branchée sur le backend, Académie riche en contenu, Atelier avec voix HD active, Événements complets avec RSVP et partage, toutes les pages navigables et utilisables.
+- Nouvelle route `src/routes/post.$id.tsx` avec `head()` dynamique (og:title, og:description, og:image quand le média est une image).
+- Nouveau composant `ShareButton` et `FollowButton` réutilisables ; `RoleBadge` étendu au rôle `chanteur`.
+- Migration SQL : mise à jour de `handle_new_user` (liste d'e-mails admin), insertion du rôle admin pour `verslam11@gmail.com`, fonction `delete_own_account` en SECURITY DEFINER + fonction serveur TanStack utilisant la clé privilégiée pour supprimer l'utilisateur d'authentification.
+- Purge des comptes via l'API d'administration côté serveur, avec nettoyage des buckets `avatars`, `post-media`, `reels`, `event-posters`.
+- Préchargement de routes activé au niveau du routeur (`defaultPreload: "intent"`) et transitions non bloquantes pour l'ouverture instantanée des onglets.
