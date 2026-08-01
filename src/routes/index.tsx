@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Mic2, Sparkles, Users } from "lucide-react";
+import { Mic2, Sparkles, Users, Film } from "lucide-react";
 import { useSlam, type MediaType } from "@/lib/slamStore";
 import { PostCard } from "@/components/PostCard";
 import { ReelsStrip } from "@/components/ReelsStrip";
