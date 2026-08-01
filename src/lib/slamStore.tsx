@@ -548,6 +548,37 @@ export function SlamProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut();
       setState((s) => ({ ...s, currentUserId: null }));
     },
+    deleteAccount: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return "Aucun compte connecté.";
+      const uid = user.id;
+      // Best-effort cleanup of stored media before the account is removed.
+      for (const bucket of ["avatars", "post-media", "reels", "event-posters"]) {
+        try {
+          const { data: files } = await supabase.storage.from(bucket).list(uid);
+          if (files?.length) {
+            await supabase.storage
+              .from(bucket)
+              .remove(files.map((f) => `${uid}/${f.name}`));
+          }
+        } catch {
+          /* bucket may not exist for this user — ignore */
+        }
+      }
+      const { error } = await supabase.rpc("delete_own_account");
+      if (error) return error.message;
+      await supabase.auth.signOut();
+      setState((s) => ({
+        ...s,
+        currentUserId: null,
+        artists: s.artists.filter((a) => a.id !== uid),
+        posts: s.posts.filter((p) => p.authorId !== uid),
+        comments: s.comments.filter((c) => c.authorId !== uid),
+        events: s.events.filter((e) => e.authorId !== uid),
+        albums: s.albums.filter((a) => a.authorId !== uid),
+      }));
+      return null;
+    },
     uploadAvatar: async (file) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return null;
