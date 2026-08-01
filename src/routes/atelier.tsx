@@ -66,24 +66,20 @@ function AtelierPage() {
         </p>
       </header>
 
-      <Tabs defaultValue="prof" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
-          <TabsTrigger value="prof" className="gap-2">
-            <GraduationCap className="h-4 w-4" /> Lyra
-          </TabsTrigger>
-          <TabsTrigger value="lecons" className="gap-2">
-            <BookOpen className="h-4 w-4" /> Leçons
-          </TabsTrigger>
-          <TabsTrigger value="compose" className="gap-2">
-            <Mic2 className="h-4 w-4" /> Composer
-          </TabsTrigger>
-          <TabsTrigger value="dico" className="gap-2">
-            <BookOpen className="h-4 w-4" /> Dictionnaire
-          </TabsTrigger>
-          <TabsTrigger value="correct" className="gap-2">
-            <SpellCheck className="h-4 w-4" /> Correcteur
-          </TabsTrigger>
-        </TabsList>
+      <Tabs value={tab} onValueChange={setTab} className="w-full">
+        <div className="sticky top-16 z-30 -mx-4 mb-2 border-b border-border/60 bg-background/85 px-4 py-2 backdrop-blur-xl">
+          <TabsList className="flex h-auto w-full gap-1 overflow-x-auto rounded-xl p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {ATELIER_TABS.map(({ id, label, Icon }) => (
+              <TabsTrigger
+                key={id}
+                value={id}
+                className="flex-1 shrink-0 gap-2 whitespace-nowrap px-3 py-2 text-sm data-[state=active]:bg-accent-gradient data-[state=active]:text-accent-foreground"
+              >
+                <Icon className="h-4 w-4" /> {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
         <TabsContent value="prof" className="mt-6">
           <ProfChat />
