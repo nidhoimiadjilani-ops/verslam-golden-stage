@@ -9,6 +9,7 @@ export type PaymentMethod = "card" | "mtn" | "orange" | "wave" | "taptapsend" | 
 export type { CurrencyCode } from "./currency";
 
 export const ADMIN_EMAIL = "nidhoimiadjilani@gmail.com";
+export const ADMIN_EMAILS = ["nidhoimiadjilani@gmail.com", "verslam11@gmail.com"];
 
 export interface Artist {
   id: string;
@@ -467,7 +468,7 @@ export function SlamProvider({ children }: { children: ReactNode }) {
       supabase.from("user_roles").select("role").eq("user_id", uid),
     ]);
     const roleList = (roles ?? []).map((r) => r.role as string);
-    const isAdmin = roleList.includes("admin") || email.toLowerCase() === ADMIN_EMAIL;
+    const isAdmin = roleList.includes("admin") || ADMIN_EMAILS.includes(email.toLowerCase());
     const role: Role = roleList.includes("slameur")
       ? "slameur"
       : roleList.includes("chanteur")
@@ -489,12 +490,16 @@ export function SlamProvider({ children }: { children: ReactNode }) {
       premiumSince: profile?.premium_artist_since ? new Date(profile.premium_artist_since).getTime() : undefined,
       isPremiumFan: !!profile?.is_premium_fan,
       premiumFanSince: profile?.premium_fan_since ? new Date(profile.premium_fan_since).getTime() : undefined,
-      followedArtists: [],
-      favorites: [],
     };
     setState((s) => {
+      const previous = s.artists.find((a) => a.id === uid);
       const others = s.artists.filter((a) => a.id !== uid);
-      return { ...s, artists: [artist, ...others], currentUserId: uid };
+      const merged: Artist = {
+        ...artist,
+        followedArtists: previous?.followedArtists ?? [],
+        favorites: previous?.favorites ?? [],
+      };
+      return { ...s, artists: [merged, ...others], currentUserId: uid };
     });
   }
 
