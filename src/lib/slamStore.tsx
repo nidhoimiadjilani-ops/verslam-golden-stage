@@ -403,6 +403,7 @@ interface Ctx {
   signup: (data: { username: string; email: string; password: string; displayName: string; role: Role; avatarUrl?: string }) => Promise<{ id: string | null; error: string | null }>;
   login: (email: string, password: string) => Promise<{ id: string | null; error: string | null }>;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<string | null>;
   uploadAvatar: (file: File) => Promise<string | null>;
   createPost: (data: { title: string; type: MediaType; content: string; premium?: boolean; priceEUR?: number }) => string | null;
   toggleLike: (postId: string) => void;
