@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Mic2, Sparkles, Users } from "lucide-react";
 import { useSlam, type MediaType } from "@/lib/slamStore";
 import { PostCard } from "@/components/PostCard";
+import { ReelsStrip } from "@/components/ReelsStrip";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -11,6 +12,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "VerSlam — Scène du slam" },
       { name: "description", content: "Découvre les derniers textes, audios et vidéos de la communauté VerSlam." },
+      { property: "og:title", content: "VerSlam — Scène du slam" },
+      { property: "og:description", content: "Textes, audios, vidéos et réels : la scène ouverte du slam." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -70,6 +75,11 @@ function Index() {
                 <Users className="mr-2 h-5 w-5" /> Voir les artistes
               </Button>
             </Link>
+            <Link to="/reels">
+              <Button size="lg" variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20">
+                <Film className="mr-2 h-5 w-5" /> Réels
+              </Button>
+            </Link>
           </div>
 
           <div className="mt-12 grid max-w-2xl grid-cols-3 gap-6 text-white">
@@ -82,6 +92,7 @@ function Index() {
 
       {/* Feed */}
       <section className="mx-auto max-w-3xl px-4 py-12">
+        <ReelsStrip />
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-bold">Sur la scène</h2>
           <div className="flex flex-wrap gap-1 rounded-full border border-border bg-card p-1">
