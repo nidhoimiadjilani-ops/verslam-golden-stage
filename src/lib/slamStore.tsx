@@ -441,6 +441,31 @@ const defaultState: State = {
       createdAt: Date.now() - 1000 * 60 * 60 * 24 * 3,
     },
   ],
+  reports: [],
+  notifications: [],
+  messages: [],
+  fanClubs: [
+    {
+      id: "fc_seed1",
+      ownerId: "u_lila",
+      name: "Le Cercle de Lila",
+      description: "Coulisses d'écriture, brouillons inédits et lives privés chaque mois.",
+      bannerUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200&q=80",
+      priceEUR: 4,
+      members: [],
+      createdAt: Date.now() - 1000 * 60 * 60 * 24 * 6,
+    },
+  ],
+  fanClubPosts: [
+    {
+      id: "fcp_seed1",
+      clubId: "fc_seed1",
+      authorId: "u_lila",
+      text: "Bienvenue dans le Cercle 🌙 Ici je poste mes brouillons avant tout le monde.",
+      createdAt: Date.now() - 1000 * 60 * 60 * 24 * 5,
+    },
+  ],
+  books: [],
 };
 
 function load(): State {
@@ -459,6 +484,12 @@ function load(): State {
       platformWalletEUR: parsed.platformWalletEUR ?? defaultState.platformWalletEUR,
       events: parsed.events ?? defaultState.events,
       albums: parsed.albums ?? defaultState.albums,
+      reports: parsed.reports ?? [],
+      notifications: parsed.notifications ?? [],
+      messages: parsed.messages ?? [],
+      fanClubs: parsed.fanClubs ?? defaultState.fanClubs,
+      fanClubPosts: parsed.fanClubPosts ?? defaultState.fanClubPosts,
+      books: parsed.books ?? [],
     };
   } catch {
     return defaultState;
