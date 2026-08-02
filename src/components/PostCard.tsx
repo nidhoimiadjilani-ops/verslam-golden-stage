@@ -175,6 +175,7 @@ export function PostCard({ post }: { post: Post }) {
             title={`${post.title} — VerSlam`}
             text={`${post.title} par ${author?.displayName ?? "un artiste"} sur VerSlam`}
           />
+          <ReportButton targetType="post" targetId={post.id} />
         </div>
         <div className="flex items-center gap-1">
           {post.hidden && (
