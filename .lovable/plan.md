@@ -1,56 +1,50 @@
-# Plan — Finalisation VerSlam
 
-## 1. Partage et abonnement
+# Plan — VerSlam : modération, notifications, messagerie, fan-clubs, livres
 
-**Bouton « Partager »** sur chaque publication (`PostCard`), chaque réel et chaque album Pro :
-- Menu déroulant : Copier le lien, WhatsApp, Facebook, X, Telegram, Email.
-- Utilise `navigator.share` sur mobile quand disponible, sinon le menu.
-- Chaque post reçoit une URL partageable `/post/$id` (nouvelle route de détail avec `head()` + balises Open Graph pour un bel aperçu sur les réseaux).
+## 1. Modération admin
+- Panneau Admin enrichi : onglet **Commentaires** (liste globale, recherche, suppression, masquage — un commentaire masqué reste en base mais affiche « Commentaire masqué par la modération »).
+- Onglet **Signalements** : bouton « Signaler » sur chaque publication, réel et commentaire (motif : spam, haine, contenu sexuel, plagiat, autre). Les signalements arrivent dans l'admin avec statut (en attente / traité / rejeté), action rapide : masquer le contenu, supprimer, avertir ou suspendre le compte.
+- Suspension de compte : un compte suspendu ne peut plus publier ni commenter.
 
-**Bouton « S'abonner / Abonné »** sur chaque compte :
-- La logique `toggleFollow` existe déjà dans le store mais n'est branchée sur aucun bouton — je l'expose sur la fiche artiste (`/artists/$id`), la liste des artistes, l'en-tête des publications et les réels.
-- Compteur d'abonnés affiché sur le profil ; la page `/fans` liste déjà les artistes suivis.
+## 2. Notifications in-app
+- Cloche dans la navbar avec pastille de compteur non-lus.
+- Déclencheurs : like, commentaire, nouvel abonné, nouveau message, réponse de modération, nouvelle publication d'un artiste suivi.
+- Panneau déroulant : liste, marquer comme lu, tout marquer, lien direct vers le contenu concerné.
+- Temps réel via le backend (mise à jour instantanée sans rechargement).
 
-## 2. Badges artistiques
+## 3. Messagerie entre utilisateurs
+- Nouvel onglet **Messages** : liste des conversations, recherche d'utilisateur, fil de discussion, envoi texte + image, accusé de lecture, compteur non-lus.
+- Bouton « Message » sur chaque profil artiste.
+- Temps réel, avec règles d'accès strictes (seuls les deux participants voient la conversation).
 
-Le badge actuel affiche « Slameur » pour tout non-fan. Ajout d'un badge distinct **Chanteur** (icône micro-chant, couleur dédiée) en plus de Slameur, Fan, Certifié et Admin, appliqué partout (profils, posts, réels, liste artistes, événements).
+## 4. Fan-clubs (privilège artiste)
+- Un artiste (Slameur / Chanteur) peut créer **un fan-club** : nom, bannière, description, adhésion gratuite ou payante (prix mensuel).
+- Page `/fanclubs` (annuaire) et `/fanclubs/$id` : mur de publications réservé aux membres, liste des membres, badge « Membre » sur le profil.
+- Les non-artistes peuvent **rejoindre** les fan-clubs, commenter le mur et recevoir les annonces ; ils ne peuvent pas en créer.
 
-## 3. Réels connectés à la Scène
+## 5. Pro — vente de livres PDF
+- Dans `/pro`, bascule **Album / Livre**. Pour un livre : upload PDF (max 30 Mo), couverture, nombre de pages, extrait gratuit (X premières pages), prix.
+- Après achat : lecteur PDF intégré dans le site + téléchargement, accès contrôlé par lien signé.
+- Ouvert aussi aux **non-artistes** : tout compte peut vendre un livre (les albums restent réservés aux artistes).
 
-- Les réels remontent dans le flux de la Scène avec un filtre « Réels » supplémentaire, et un carrousel horizontal « Réels du moment » en haut du feed qui ouvre `/reels`.
-- Inversement, chaque réel affiche l'auteur avec lien vers son profil + boutons S'abonner / Partager.
+## 6. Vitesse, fluidité, design
+- Ouverture instantanée des onglets : état local immédiat, préchargement des routes, squelettes de chargement, transitions non bloquantes, retour tactile sur chaque bouton.
+- Listes virtuelles/paginées pour la Scène et les Réels, images en `lazy` + tailles fixes (plus de saut de mise en page).
+- Passe de design : hiérarchie typographique, cohérence des cartes et boutons, états vides soignés, animations douces, meilleur rendu mobile.
 
-## 4. Comptes et administration
+## 7. ElevenLabs
+- Vérification bout en bout : clé du connecteur, route `/api/tts`, voix slam (George) et voix chantée (Lily), composition couplet/refrain, bouton stop fiable, message d'erreur clair, plus de lecture fantôme au changement de page.
 
-- **Accès admin pour `verslam11@gmail.com`** : mise à jour du déclencheur d'inscription en base (aujourd'hui codé uniquement pour `nidhoimiadjilani@gmail.com`) pour accepter les deux adresses, + attribution du rôle admin si le compte existe déjà.
-- **Bouton « Se déconnecter »** visible dans le menu mobile et sur la page profil (aujourd'hui seulement une icône dans la barre du haut).
-- **Bouton « Supprimer mon compte »** sur le profil : double confirmation, puis suppression complète (profil, rôles, publications, réels, likes, commentaires, billets, fichiers stockés, puis compte d'authentification) via une fonction serveur sécurisée.
-- **Purge des comptes existants** : suppression définitive de tous les comptes réellement inscrits et de leurs données, afin que chacun puisse se réinscrire librement. Les slameurs de démonstration du flux restent en place. Cette opération est irréversible.
-
-## 5. Lot 2 — Atelier fluide
-
-- Refonte de la disposition : barre d'onglets sticky, scrollable horizontalement sur mobile, icônes + libellés, zone de contenu à hauteur stable (plus de saut de page).
-- **Ouverture directe et rapide à l'appui** partout dans VerSlam : les onglets et panneaux s'affichent instantanément (état local, plus d'attente réseau avant affichage), squelettes de chargement au lieu d'écrans vides, préchargement des routes au survol/toucher, et retour visuel immédiat sur chaque bouton.
-- Boutons d'action de l'Atelier (Déclamer, Composer, Corriger, Rimes) regroupés en barre d'action compacte et cohérente.
-
-## 6. Lot 2 — Événements complets
-
-- Filtres (à venir / passés / ma ville / gratuits-payants) et recherche.
-- Édition et suppression d'un événement par l'organisateur.
-- Liste des participants et compteur de places restantes (jauge de capacité).
-- Mes billets regroupés dans un espace dédié avec QR, plus rappel « ajouter au calendrier ».
-- Statistiques organisateur : billets vendus, recettes, taux de validation à l'entrée.
-
-## 7. ElevenLabs et corrections
-
-- Vérification de bout en bout : clé du connecteur, route `/api/tts`, voix slam (George) et voix chantée féminine (Lily), lecture par composition couplet/refrain, gestion d'erreur claire si le service répond en échec.
-- Bouton stop fiable, pas de lecture fantôme lors d'un changement de page.
-- Passage général sur les erreurs console/runtime et correction des bugs relevés.
+## 8. Sécurité
+- RLS strictes sur toutes les nouvelles tables (notifications, messages, signalements, fan-clubs, livres), GRANTs explicites.
+- Contrôles serveur pour la modération et les rôles admin (jamais côté client seul).
+- Validation Zod de toutes les entrées, limites de taille de fichiers, liens signés à durée courte pour les médias payants.
+- Nouveau passage du scanner de sécurité en fin de lot.
 
 ## Détails techniques
+- Migration SQL : tables `comments`, `reports`, `notifications`, `conversations`, `messages`, `fan_clubs`, `fan_club_members`, `fan_club_posts`, `books`, `book_purchases`, `account_status` ; policies + GRANTs ; triggers de notification sur like/commentaire/abonnement.
+- Bucket `books` (privé, liens signés) ; extraits générés côté client.
+- Realtime activé sur `notifications` et `messages` uniquement.
+- Nouveaux composants : `NotificationBell`, `ReportButton`, `ModerationPanel`, `MessageThread`, `FanClubCard`, `BookCard`, `PdfReader`.
 
-- Nouvelle route `src/routes/post.$id.tsx` avec `head()` dynamique (og:title, og:description, og:image quand le média est une image).
-- Nouveau composant `ShareButton` et `FollowButton` réutilisables ; `RoleBadge` étendu au rôle `chanteur`.
-- Migration SQL : mise à jour de `handle_new_user` (liste d'e-mails admin), insertion du rôle admin pour `verslam11@gmail.com`, fonction `delete_own_account` en SECURITY DEFINER + fonction serveur TanStack utilisant la clé privilégiée pour supprimer l'utilisateur d'authentification.
-- Purge des comptes via l'API d'administration côté serveur, avec nettoyage des buckets `avatars`, `post-media`, `reels`, `event-posters`.
-- Préchargement de routes activé au niveau du routeur (`defaultPreload: "intent"`) et transitions non bloquantes pour l'ouverture instantanée des onglets.
+Vu l'ampleur, je livrerai en 3 vagues : (1) modération + notifications + sécurité, (2) messagerie + fan-clubs, (3) livres PDF + perf/design + vérif ElevenLabs.
