@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RoleBadges } from "@/components/RoleBadge";
 import { ShareButton } from "@/components/ShareButton";
 import { FollowButton } from "@/components/FollowButton";
+import { ReportButton } from "@/components/ReportButton";
 import { TextPaywall, MediaPaywall } from "@/components/Paywall";
 
 const PREVIEW_SECONDS = 30;
@@ -24,7 +25,9 @@ export function PostCard({ post }: { post: Post }) {
   const [text, setText] = useState("");
 
   const author = state.artists.find((a) => a.id === post.authorId);
-  const comments = state.comments.filter((c) => c.postId === post.id);
+  const comments = state.comments.filter(
+    (c) => c.postId === post.id && (!c.hidden || currentUser?.isAdmin),
+  );
   const liked = currentUser ? post.likes.includes(currentUser.id) : false;
   const isFavorite = currentUser?.favorites?.includes(post.id) ?? false;
   const Icon = typeMeta[post.type].icon;
@@ -202,8 +205,11 @@ export function PostCard({ post }: { post: Post }) {
                 <div className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-sm">
                   {a?.avatar ?? "·"}
                 </div>
-                <div className="flex-1 rounded-xl bg-card px-3 py-2">
-                  <div className="text-xs font-semibold">{a?.displayName ?? "Inconnu"}</div>
+                <div className={`flex-1 rounded-xl bg-card px-3 py-2 ${c.hidden ? "opacity-50" : ""}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-xs font-semibold">{a?.displayName ?? "Inconnu"}</div>
+                    <ReportButton targetType="comment" targetId={c.id} variant="text" />
+                  </div>
                   <div className="text-sm">{c.text}</div>
                 </div>
               </div>
