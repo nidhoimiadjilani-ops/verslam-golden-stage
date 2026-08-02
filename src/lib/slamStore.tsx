@@ -28,6 +28,7 @@ export interface Artist {
   premiumFanSince?: number;
   followedArtists?: string[];
   favorites?: string[];
+  suspended?: boolean;
 }
 
 export interface Comment {
