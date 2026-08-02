@@ -1,13 +1,14 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Moon, Sun, LogOut, Shield, PlusCircle, Mic2, Menu, Pencil, CalendarHeart, Disc3, Crown, Wallet, Heart, Users, GraduationCap, Film } from "lucide-react";
+import { Moon, Sun, LogOut, Shield, PlusCircle, Mic2, Menu, Pencil, CalendarHeart, Disc3, Crown, Wallet, Heart, Users, GraduationCap, Film, MessageCircle, UsersRound } from "lucide-react";
 import { useSlam } from "@/lib/slamStore";
+import { NotificationBell } from "@/components/NotificationBell";
 import { ALL_CURRENCIES, CURRENCY_SYMBOL } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export function Navbar() {
-  const { currentUser, logout, theme, toggleTheme, state, setCurrency } = useSlam();
+  const { currentUser, logout, theme, toggleTheme, state, setCurrency, unreadMessages } = useSlam();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
   const link = (to: string, label: string, Icon?: typeof Mic2) => (
@@ -42,9 +43,9 @@ export function Navbar() {
           {link("/atelier", "Atelier", Pencil)}
           {link("/academie", "Académie", GraduationCap)}
           {link("/events", "Événements", CalendarHeart)}
+          {link("/fanclubs", "Fan-clubs", UsersRound)}
           {link("/pro", "Pro", Disc3)}
           {canPublish && link("/earnings", "Gains", Wallet)}
-          {currentUser && link("/premium", "Premium", Crown)}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -83,7 +84,9 @@ export function Navbar() {
                   {link("/reels", "Réels", Film)}
                   {link("/academie", "Académie", GraduationCap)}
                   {link("/events", "Événements", CalendarHeart)}
+                  {link("/fanclubs", "Fan-clubs", UsersRound)}
                   {link("/pro", "Pro — Albums", Disc3)}
+                  {currentUser && link("/messages", "Messages", MessageCircle)}
                   {currentUser && link("/premium", "Premium", Crown)}
                   {canPublish && link("/publish", "Publier", PlusCircle)}
                   {canPublish && link("/earnings", "Mes gains", Wallet)}
@@ -117,6 +120,17 @@ export function Navbar() {
 
           {currentUser ? (
             <>
+              <Link to="/messages" className="relative hidden sm:block">
+                <Button variant="ghost" size="icon" aria-label="Messages">
+                  <MessageCircle className="h-4 w-4" />
+                  {unreadMessages > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground">
+                      {unreadMessages > 9 ? "9+" : unreadMessages}
+                    </span>
+                  )}
+                </Button>
+              </Link>
+              <NotificationBell />
               {canPublish && (
                 <Link to="/publish" className="hidden sm:block">
                   <Button size="sm" className="bg-accent-gradient text-accent-foreground hover:opacity-90">

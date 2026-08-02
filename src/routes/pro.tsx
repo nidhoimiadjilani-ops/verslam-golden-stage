@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSlam } from "@/lib/slamStore";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PaymentModal } from "@/components/PaymentModal";
-import { Disc3, Plus, Trash2, ShoppingBag, Check } from "lucide-react";
+import { Disc3, Plus, Trash2, ShoppingBag, Check, BookOpen, Upload, Loader2 } from "lucide-react";
 import { format } from "@/lib/currency";
 import { convert } from "@/lib/currency";
 import { toast } from "sonner";
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/pro")({
 });
 
 function ProPage() {
-  const { state, currentUser, createAlbum, deleteAlbum, purchaseAlbum, hasUnlocked } = useSlam();
+  const { state, currentUser, createAlbum, deleteAlbum, purchaseAlbum, hasUnlocked, createBook, deleteBook, purchaseBook } = useSlam();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
@@ -31,8 +33,53 @@ function ProPage() {
   const [tracksText, setTracksText] = useState("");
   const [buyAlbum, setBuyAlbum] = useState<string | null>(null);
 
+  // --- Books (PDF) ---
+  const [bookOpen, setBookOpen] = useState(false);
+  const [bTitle, setBTitle] = useState("");
+  const [bCover, setBCover] = useState("");
+  const [bDesc, setBDesc] = useState("");
+  const [bPrice, setBPrice] = useState(5);
+  const [bPages, setBPages] = useState<number | "">("");
+  const [bFile, setBFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [buyBook, setBuyBook] = useState<string | null>(null);
+
   const canPublish = currentUser && currentUser.role !== "fan";
   const buyTarget = state.albums.find((a) => a.id === buyAlbum) || null;
+  const bookTarget = state.books.find((b) => b.id === buyBook) || null;
+
+  const submitBook = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bTitle.trim() || !bFile || !currentUser) return;
+    setUploading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { toast.error("Connecte-toi pour publier un livre."); return; }
+      const path = `${user.id}/${Date.now()}-${bFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const { error: upErr } = await supabase.storage
+        .from("books")
+        .upload(path, bFile, { contentType: "application/pdf", upsert: false });
+      if (upErr) { toast.error("Envoi du PDF impossible : " + upErr.message); return; }
+      const { data: signed } = await supabase.storage
+        .from("books")
+        .createSignedUrl(path, 60 * 60 * 24 * 365);
+      const pdfUrl = signed?.signedUrl;
+      if (!pdfUrl) { toast.error("Lien du PDF indisponible."); return; }
+      createBook({
+        title: bTitle.trim(),
+        coverUrl: bCover.trim() || undefined,
+        description: bDesc.trim(),
+        priceEUR: Math.max(1, Math.min(199, bPrice)),
+        pdfUrl,
+        pages: typeof bPages === "number" ? bPages : undefined,
+      });
+      toast.success("Livre mis en vente 📘");
+      setBookOpen(false);
+      setBTitle(""); setBCover(""); setBDesc(""); setBPrice(5); setBPages(""); setBFile(null);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,7 +127,14 @@ function ProPage() {
         </form>
       )}
 
-      <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <Tabs defaultValue="albums" className="mt-8">
+        <TabsList>
+          <TabsTrigger value="albums"><Disc3 className="mr-1.5 h-4 w-4" /> Albums</TabsTrigger>
+          <TabsTrigger value="books"><BookOpen className="mr-1.5 h-4 w-4" /> Livres PDF</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="albums">
+      <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {state.albums.map((al) => {
           const author = state.artists.find((a) => a.id === al.authorId);
           const isMine = currentUser?.id === al.authorId || currentUser?.isAdmin;
@@ -119,6 +173,112 @@ function ProPage() {
           );
         })}
       </div>
+        </TabsContent>
+
+        <TabsContent value="books">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              Recueils, essais, carnets d'écriture — ouvert à tout le monde, artistes comme non-artistes.
+            </p>
+            {currentUser && (
+              <Button onClick={() => setBookOpen((o) => !o)} variant="outline">
+                <BookOpen className="mr-2 h-4 w-4" /> Vendre un livre PDF
+              </Button>
+            )}
+          </div>
+
+          {bookOpen && currentUser && (
+            <form onSubmit={submitBook} className="mt-5 grid gap-3 rounded-2xl border border-border bg-card p-5 shadow-card-soft sm:grid-cols-2">
+              <div><Label>Titre du livre</Label><Input value={bTitle} onChange={(e) => setBTitle(e.target.value)} required /></div>
+              <div><Label>Prix (€)</Label><Input type="number" min={1} max={199} value={bPrice} onChange={(e) => setBPrice(Number(e.target.value))} /></div>
+              <div><Label>Couverture (URL)</Label><Input value={bCover} onChange={(e) => setBCover(e.target.value)} placeholder="https://…" /></div>
+              <div><Label>Nombre de pages</Label><Input type="number" min={1} value={bPages} onChange={(e) => setBPages(e.target.value ? Number(e.target.value) : "")} /></div>
+              <div className="sm:col-span-2"><Label>Description</Label><Textarea rows={3} value={bDesc} onChange={(e) => setBDesc(e.target.value)} /></div>
+              <div className="sm:col-span-2">
+                <Label>Fichier PDF (max 30 Mo)</Label>
+                <Input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] ?? null;
+                    if (f && f.size > 30 * 1024 * 1024) { toast.error("PDF trop lourd (max 30 Mo)."); return; }
+                    setBFile(f);
+                  }}
+                  required
+                />
+                {bFile && <p className="mt-1 text-xs text-muted-foreground">{bFile.name} — {(bFile.size / 1024 / 1024).toFixed(1)} Mo</p>}
+              </div>
+              <div className="sm:col-span-2">
+                <Button type="submit" disabled={uploading || !bFile} className="bg-accent-gradient text-accent-foreground">
+                  {uploading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Envoi…</> : <><Upload className="mr-2 h-4 w-4" /> Publier le livre</>}
+                </Button>
+              </div>
+            </form>
+          )}
+
+          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {state.books.length === 0 && (
+              <p className="text-sm text-muted-foreground">Aucun livre en vente pour l'instant.</p>
+            )}
+            {state.books.map((b) => {
+              const author = state.artists.find((a) => a.id === b.authorId);
+              const isMine = currentUser?.id === b.authorId || currentUser?.isAdmin;
+              const owned = hasUnlocked(b.id);
+              const displayed = convert(b.priceEUR, "EUR", state.currency);
+              return (
+                <article key={b.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-card-soft">
+                  {b.coverUrl ? (
+                    <img src={b.coverUrl} alt={b.title} className="aspect-[3/4] w-full object-cover" loading="lazy" />
+                  ) : (
+                    <div className="grid aspect-[3/4] w-full place-items-center bg-secondary/60"><BookOpen className="h-10 w-10 text-muted-foreground" /></div>
+                  )}
+                  <div className="p-5">
+                    <h2 className="text-lg font-bold">{b.title}</h2>
+                    <p className="text-xs text-muted-foreground">
+                      par {author ? <Link to="/artists/$id" params={{ id: author.id }} className="text-accent hover:underline">{author.displayName}</Link> : "—"}
+                      {b.pages ? ` · ${b.pages} pages` : ""}
+                    </p>
+                    {b.description && <p className="mt-2 line-clamp-3 text-sm text-foreground/80">{b.description}</p>}
+                    <div className="mt-4 flex items-center justify-between">
+                      <span className="text-lg font-bold text-gradient">{format(displayed, state.currency)}</span>
+                      {owned ? (
+                        <a href={b.pdfUrl} target="_blank" rel="noopener noreferrer">
+                          <Button size="sm" variant="outline"><Check className="mr-1 h-4 w-4" /> Lire</Button>
+                        </a>
+                      ) : (
+                        <Button size="sm" onClick={() => setBuyBook(b.id)} disabled={!currentUser} className="bg-accent-gradient text-accent-foreground">
+                          <ShoppingBag className="mr-1 h-4 w-4" /> Acheter
+                        </Button>
+                      )}
+                    </div>
+                    {isMine && (
+                      <button onClick={() => deleteBook(b.id)} className="mt-3 inline-flex items-center gap-1 text-xs text-destructive hover:underline">
+                        <Trash2 className="h-3 w-3" /> Retirer
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      <PaymentModal
+        open={!!bookTarget}
+        onOpenChange={(o) => !o && setBuyBook(null)}
+        title={bookTarget ? `Acheter "${bookTarget.title}"` : ""}
+        description="Livre numérique PDF — lecture immédiate après paiement."
+        amountEUR={bookTarget?.priceEUR ?? 0}
+        ctaLabel="Payer"
+        onSuccess={(r) => {
+          if (bookTarget) {
+            purchaseBook(bookTarget.id, r.currency, r.amountInCurrency, r.method);
+            toast.success("Livre débloqué 📘");
+            setBuyBook(null);
+          }
+        }}
+      />
 
       <PaymentModal
         open={!!buyTarget}

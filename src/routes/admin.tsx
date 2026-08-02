@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSlam, formatTime, type PaymentMethod } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
-import { Shield, Trash2, EyeOff, Eye, Wallet, ArrowDownToLine, Crown } from "lucide-react";
+import { Shield, Trash2, EyeOff, Eye, ArrowDownToLine, Crown, Flag, MessageSquare, Ban, CheckCircle2, XCircle } from "lucide-react";
 import { format, convert, ALL_CURRENCIES, CURRENCY_LABELS, type CurrencyCode } from "@/lib/currency";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
@@ -21,7 +21,10 @@ export const Route = createFileRoute("/admin")({
 });
 
 function Admin() {
-  const { state, currentUser, deletePost, deleteArtist, toggleHidePost, withdraw } = useSlam();
+  const {
+    state, currentUser, deletePost, deleteArtist, toggleHidePost, withdraw,
+    toggleHideComment, deleteComment, resolveReport, toggleSuspendArtist,
+  } = useSlam();
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState<number>(10);
   const [currency, setCurrency] = useState<CurrencyCode>(state.currency);
@@ -42,6 +45,7 @@ function Admin() {
   }
 
   const subTx = state.transactions.filter((t) => t.kind === "subscription");
+  const pendingReports = state.reports.filter((r) => r.status === "pending");
 
   const submit = () => {
     const eur = convert(amount, currency, "EUR");
@@ -91,8 +95,133 @@ function Admin() {
         <Stat label="Artistes" value={state.artists.length} />
         <Stat label="Publications" value={state.posts.length} />
         <Stat label="Commentaires" value={state.comments.length} />
-        <Stat label="Likes" value={state.posts.reduce((a, p) => a + p.likes.length, 0)} />
+        <Stat label="Signalements ouverts" value={pendingReports.length} />
       </div>
+
+      <section className="mt-10">
+        <h2 className="mb-4 flex items-center gap-2 text-xl font-bold">
+          <Flag className="h-5 w-5 text-accent" /> Signalements
+        </h2>
+        {state.reports.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border bg-card/60 p-6 text-sm text-muted-foreground">
+            Aucun signalement. La scène est calme.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {state.reports.map((r) => {
+              const reporter = state.artists.find((a) => a.id === r.reporterId);
+              const targetPost = r.targetType === "post" ? state.posts.find((p) => p.id === r.targetId) : undefined;
+              const targetComment = r.targetType === "comment" ? state.comments.find((c) => c.id === r.targetId) : undefined;
+              const targetUser = r.targetType === "user" ? state.artists.find((a) => a.id === r.targetId) : undefined;
+              return (
+                <li key={r.id} className="rounded-2xl border border-border bg-card p-4">
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                      r.status === "pending" ? "bg-amber-500/15 text-amber-500"
+                      : r.status === "resolved" ? "bg-emerald-500/15 text-emerald-500"
+                      : "bg-muted text-muted-foreground"}`}>
+                      {r.status === "pending" ? "En attente" : r.status === "resolved" ? "Traité" : "Rejeté"}
+                    </span>
+                    <span className="rounded-full bg-secondary px-2 py-0.5 text-xs">{r.targetType}</span>
+                    <span className="font-medium">{r.reason}</span>
+                    <span className="text-xs text-muted-foreground">
+                      signalé par {reporter?.displayName ?? "—"} · {formatTime(r.createdAt)}
+                    </span>
+                  </div>
+                  {r.details && <p className="mt-2 text-sm text-foreground/80">« {r.details} »</p>}
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Cible :{" "}
+                    {targetPost?.title ?? targetComment?.text ?? targetUser?.displayName ?? r.targetId}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {targetPost && (
+                      <>
+                        <Button size="sm" variant="outline" onClick={() => toggleHidePost(targetPost.id)}>
+                          {targetPost.hidden ? <Eye className="mr-1 h-3.5 w-3.5" /> : <EyeOff className="mr-1 h-3.5 w-3.5" />}
+                          {targetPost.hidden ? "Réafficher" : "Masquer"}
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => { deletePost(targetPost.id); toast.success("Publication supprimée"); }}>
+                          <Trash2 className="mr-1 h-3.5 w-3.5 text-destructive" /> Supprimer
+                        </Button>
+                      </>
+                    )}
+                    {targetComment && (
+                      <>
+                        <Button size="sm" variant="outline" onClick={() => toggleHideComment(targetComment.id)}>
+                          {targetComment.hidden ? <Eye className="mr-1 h-3.5 w-3.5" /> : <EyeOff className="mr-1 h-3.5 w-3.5" />}
+                          {targetComment.hidden ? "Réafficher" : "Masquer"}
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => { deleteComment(targetComment.id); toast.success("Commentaire supprimé"); }}>
+                          <Trash2 className="mr-1 h-3.5 w-3.5 text-destructive" /> Supprimer
+                        </Button>
+                      </>
+                    )}
+                    {targetUser && !targetUser.isAdmin && (
+                      <Button size="sm" variant="outline" onClick={() => { toggleSuspendArtist(targetUser.id); toast.success(targetUser.suspended ? "Compte réactivé" : "Compte suspendu"); }}>
+                        <Ban className="mr-1 h-3.5 w-3.5" /> {targetUser.suspended ? "Réactiver" : "Suspendre"}
+                      </Button>
+                    )}
+                    {r.status === "pending" && (
+                      <>
+                        <Button size="sm" onClick={() => { resolveReport(r.id, "resolved"); toast.success("Signalement traité"); }} className="bg-accent-gradient text-accent-foreground">
+                          <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Marquer traité
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => resolveReport(r.id, "rejected")}>
+                          <XCircle className="mr-1 h-3.5 w-3.5" /> Rejeter
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="mb-4 flex items-center gap-2 text-xl font-bold">
+          <MessageSquare className="h-5 w-5 text-accent" /> Commentaires
+        </h2>
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-4 py-3">Commentaire</th>
+                <th className="px-4 py-3">Auteur</th>
+                <th className="px-4 py-3">Publication</th>
+                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.comments.length === 0 && (
+                <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">Aucun commentaire.</td></tr>
+              )}
+              {[...state.comments].sort((a, b) => b.createdAt - a.createdAt).map((c) => {
+                const a = state.artists.find((x) => x.id === c.authorId);
+                const p = state.posts.find((x) => x.id === c.postId);
+                return (
+                  <tr key={c.id} className={`border-t border-border ${c.hidden ? "opacity-50" : ""}`}>
+                    <td className="max-w-[280px] px-4 py-3">{c.text}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{a?.displayName ?? "—"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{p?.title ?? "—"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{formatTime(c.createdAt)}</td>
+                    <td className="px-4 py-3 text-right">
+                      <Button variant="ghost" size="icon" aria-label="Masquer" onClick={() => toggleHideComment(c.id)}>
+                        {c.hidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                      </Button>
+                      <Button variant="ghost" size="icon" aria-label="Supprimer" onClick={() => deleteComment(c.id)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section className="mt-10">
         <h2 className="mb-4 text-xl font-bold">Publications</h2>
@@ -158,9 +287,20 @@ function Admin() {
                   <td className="px-4 py-3">{state.posts.filter((p) => p.authorId === a.id).length}</td>
                   <td className="px-4 py-3 text-right">
                     {!a.isAdmin && (
-                      <Button variant="ghost" size="icon" onClick={() => deleteArtist(a.id)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      <>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={a.suspended ? "Réactiver" : "Suspendre"}
+                          title={a.suspended ? "Réactiver" : "Suspendre"}
+                          onClick={() => toggleSuspendArtist(a.id)}
+                        >
+                          <Ban className={`h-4 w-4 ${a.suspended ? "text-amber-500" : ""}`} />
+                        </Button>
+                        <Button variant="ghost" size="icon" aria-label="Supprimer" onClick={() => deleteArtist(a.id)}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </>
                     )}
                   </td>
                 </tr>

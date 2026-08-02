@@ -28,6 +28,7 @@ export interface Artist {
   premiumFanSince?: number;
   followedArtists?: string[];
   favorites?: string[];
+  suspended?: boolean;
 }
 
 export interface Comment {
@@ -36,6 +37,7 @@ export interface Comment {
   authorId: string;
   text: string;
   createdAt: number;
+  hidden?: boolean;
 }
 
 export interface Post {
@@ -94,6 +96,71 @@ export interface Transaction {
   createdAt: number;
 }
 
+export type ReportTarget = "post" | "comment" | "reel" | "user";
+export interface Report {
+  id: string;
+  targetType: ReportTarget;
+  targetId: string;
+  reporterId: string;
+  reason: string;
+  details?: string;
+  status: "pending" | "resolved" | "rejected";
+  createdAt: number;
+}
+
+export type NotificationKind =
+  | "like" | "comment" | "follow" | "message" | "moderation" | "fanclub";
+export interface AppNotification {
+  id: string;
+  userId: string;      // recipient
+  kind: NotificationKind;
+  actorId?: string;
+  text: string;
+  link?: string;
+  read?: boolean;
+  createdAt: number;
+}
+
+export interface DirectMessage {
+  id: string;
+  from: string;
+  to: string;
+  text: string;
+  createdAt: number;
+  readAt?: number;
+}
+
+export interface FanClub {
+  id: string;
+  ownerId: string;
+  name: string;
+  description: string;
+  bannerUrl?: string;
+  priceEUR: number;      // 0 = free club
+  members: string[];
+  createdAt: number;
+}
+
+export interface FanClubPost {
+  id: string;
+  clubId: string;
+  authorId: string;
+  text: string;
+  createdAt: number;
+}
+
+export interface ProBook {
+  id: string;
+  authorId: string;
+  title: string;
+  coverUrl?: string;
+  description: string;
+  priceEUR: number;
+  pdfUrl: string;
+  pages?: number;
+  createdAt: number;
+}
+
 interface State {
   artists: Artist[];
   posts: Post[];
@@ -106,6 +173,12 @@ interface State {
   currency: CurrencyCode;                   // global UI currency
   events: SlamEvent[];
   albums: ProAlbum[];
+  reports: Report[];
+  notifications: AppNotification[];
+  messages: DirectMessage[];
+  fanClubs: FanClub[];
+  fanClubPosts: FanClubPost[];
+  books: ProBook[];
 }
 
 const KEY = "verslam:state:v1";
@@ -368,6 +441,31 @@ const defaultState: State = {
       createdAt: Date.now() - 1000 * 60 * 60 * 24 * 3,
     },
   ],
+  reports: [],
+  notifications: [],
+  messages: [],
+  fanClubs: [
+    {
+      id: "fc_seed1",
+      ownerId: "u_lila",
+      name: "Le Cercle de Lila",
+      description: "Coulisses d'écriture, brouillons inédits et lives privés chaque mois.",
+      bannerUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200&q=80",
+      priceEUR: 4,
+      members: [],
+      createdAt: Date.now() - 1000 * 60 * 60 * 24 * 6,
+    },
+  ],
+  fanClubPosts: [
+    {
+      id: "fcp_seed1",
+      clubId: "fc_seed1",
+      authorId: "u_lila",
+      text: "Bienvenue dans le Cercle 🌙 Ici je poste mes brouillons avant tout le monde.",
+      createdAt: Date.now() - 1000 * 60 * 60 * 24 * 5,
+    },
+  ],
+  books: [],
 };
 
 function load(): State {
@@ -386,6 +484,12 @@ function load(): State {
       platformWalletEUR: parsed.platformWalletEUR ?? defaultState.platformWalletEUR,
       events: parsed.events ?? defaultState.events,
       albums: parsed.albums ?? defaultState.albums,
+      reports: parsed.reports ?? [],
+      notifications: parsed.notifications ?? [],
+      messages: parsed.messages ?? [],
+      fanClubs: parsed.fanClubs ?? defaultState.fanClubs,
+      fanClubPosts: parsed.fanClubPosts ?? defaultState.fanClubPosts,
+      books: parsed.books ?? [],
     };
   } catch {
     return defaultState;
@@ -426,6 +530,32 @@ interface Ctx {
   toggleFollow: (artistId: string) => void;
   toggleFavorite: (postId: string) => void;
   setCurrency: (c: CurrencyCode) => void;
+  // --- moderation ---
+  reportContent: (targetType: ReportTarget, targetId: string, reason: string, details?: string) => boolean;
+  resolveReport: (id: string, status: "resolved" | "rejected") => void;
+  toggleHideComment: (commentId: string) => void;
+  deleteComment: (commentId: string) => void;
+  toggleSuspendArtist: (artistId: string) => void;
+  // --- notifications ---
+  unreadNotifications: number;
+  myNotifications: AppNotification[];
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  // --- messaging ---
+  sendMessage: (toUserId: string, text: string) => boolean;
+  markThreadRead: (otherUserId: string) => void;
+  unreadMessages: number;
+  // --- fan clubs ---
+  createFanClub: (data: { name: string; description: string; bannerUrl?: string; priceEUR: number }) => string | null;
+  deleteFanClub: (id: string) => void;
+  joinFanClub: (id: string) => boolean;
+  leaveFanClub: (id: string) => void;
+  postToFanClub: (clubId: string, text: string) => void;
+  isClubMember: (clubId: string) => boolean;
+  // --- books ---
+  createBook: (data: Omit<ProBook, "id" | "authorId" | "createdAt">) => string | null;
+  deleteBook: (id: string) => void;
+  purchaseBook: (bookId: string, currency: CurrencyCode, amountInCurrency: number, method: PaymentMethod) => boolean;
   theme: "light" | "dark";
   toggleTheme: () => void;
 }
@@ -455,6 +585,22 @@ export function SlamProvider({ children }: { children: ReactNode }) {
   }, [theme, hydrated]);
 
   const currentUser = state.artists.find((a) => a.id === state.currentUserId) || null;
+
+  const mkId = (p: string) => p + "_" + Math.random().toString(36).slice(2, 9);
+
+  /** Push an in-app notification for a recipient (never notify yourself). */
+  const pushNotification = (
+    n: Omit<AppNotification, "id" | "createdAt" | "read">,
+  ) => {
+    if (!n.userId || n.userId === n.actorId) return;
+    setState((s) => ({
+      ...s,
+      notifications: [
+        { ...n, id: mkId("n"), createdAt: Date.now(), read: false },
+        ...s.notifications,
+      ].slice(0, 200),
+    }));
+  };
 
   // ---- Supabase auth integration ----
   async function hydrateFromSession(session: Session | null) {
@@ -625,6 +771,17 @@ export function SlamProvider({ children }: { children: ReactNode }) {
     },
     toggleLike: (postId) => {
       if (!state.currentUserId) return;
+      const post = state.posts.find((p) => p.id === postId);
+      const me = currentUser;
+      if (post && me && !post.likes.includes(me.id)) {
+        pushNotification({
+          userId: post.authorId,
+          kind: "like",
+          actorId: me.id,
+          text: `${me.displayName} a aimé « ${post.title} »`,
+          link: `/post/${post.id}`,
+        });
+      }
       setState((s) => ({
         ...s,
         posts: s.posts.map((p) =>
@@ -649,6 +806,16 @@ export function SlamProvider({ children }: { children: ReactNode }) {
         createdAt: Date.now(),
       };
       setState((s) => ({ ...s, comments: [...s.comments, c] }));
+      const post = state.posts.find((p) => p.id === postId);
+      if (post && currentUser) {
+        pushNotification({
+          userId: post.authorId,
+          kind: "comment",
+          actorId: currentUser.id,
+          text: `${currentUser.displayName} a commenté « ${post.title} »`,
+          link: `/post/${post.id}`,
+        });
+      }
     },
     deletePost: (postId) =>
       setState((s) => ({
@@ -778,6 +945,16 @@ export function SlamProvider({ children }: { children: ReactNode }) {
     },
     toggleFollow: (artistId) => {
       if (!state.currentUserId || state.currentUserId === artistId) return;
+      const alreadyFollowing = (currentUser?.followedArtists ?? []).includes(artistId);
+      if (!alreadyFollowing && currentUser) {
+        pushNotification({
+          userId: artistId,
+          kind: "follow",
+          actorId: currentUser.id,
+          text: `${currentUser.displayName} s'est abonné·e à toi`,
+          link: `/artists/${currentUser.id}`,
+        });
+      }
       setState((s) => ({
         ...s,
         artists: s.artists.map((a) => {
@@ -888,6 +1065,220 @@ export function SlamProvider({ children }: { children: ReactNode }) {
         wallets: {
           ...s.wallets,
           [album.authorId]: (s.wallets[album.authorId] ?? 0) + album.priceEUR,
+        },
+        transactions: [tx, ...s.transactions],
+      }));
+      return true;
+    },
+
+    // ---------------- Moderation ----------------
+    reportContent: (targetType, targetId, reason, details) => {
+      if (!state.currentUserId || !reason.trim()) return false;
+      const r: Report = {
+        id: mkId("r"),
+        targetType,
+        targetId,
+        reporterId: state.currentUserId,
+        reason: reason.trim(),
+        details: details?.trim() || undefined,
+        status: "pending",
+        createdAt: Date.now(),
+      };
+      setState((s) => ({ ...s, reports: [r, ...s.reports] }));
+      return true;
+    },
+    resolveReport: (id, status) =>
+      setState((s) => ({
+        ...s,
+        reports: s.reports.map((r) => (r.id === id ? { ...r, status } : r)),
+      })),
+    toggleHideComment: (commentId) =>
+      setState((s) => ({
+        ...s,
+        comments: s.comments.map((c) =>
+          c.id === commentId ? { ...c, hidden: !c.hidden } : c,
+        ),
+      })),
+    deleteComment: (commentId) =>
+      setState((s) => ({ ...s, comments: s.comments.filter((c) => c.id !== commentId) })),
+    toggleSuspendArtist: (artistId) => {
+      const target = state.artists.find((a) => a.id === artistId);
+      setState((s) => ({
+        ...s,
+        artists: s.artists.map((a) =>
+          a.id === artistId ? { ...a, suspended: !a.suspended } : a,
+        ),
+      }));
+      pushNotification({
+        userId: artistId,
+        kind: "moderation",
+        text: target?.suspended
+          ? "Ton compte a été réactivé par la modération."
+          : "Ton compte a été suspendu par la modération.",
+      });
+    },
+
+    // ---------------- Notifications ----------------
+    myNotifications: state.notifications.filter((n) => n.userId === state.currentUserId),
+    unreadNotifications: state.notifications.filter(
+      (n) => n.userId === state.currentUserId && !n.read,
+    ).length,
+    markNotificationRead: (id) =>
+      setState((s) => ({
+        ...s,
+        notifications: s.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)),
+      })),
+    markAllNotificationsRead: () =>
+      setState((s) => ({
+        ...s,
+        notifications: s.notifications.map((n) =>
+          n.userId === s.currentUserId ? { ...n, read: true } : n,
+        ),
+      })),
+
+    // ---------------- Messaging ----------------
+    sendMessage: (toUserId, text) => {
+      if (!state.currentUserId || !text.trim() || toUserId === state.currentUserId) return false;
+      if (currentUser?.suspended) return false;
+      const m: DirectMessage = {
+        id: mkId("m"),
+        from: state.currentUserId,
+        to: toUserId,
+        text: text.trim().slice(0, 2000),
+        createdAt: Date.now(),
+      };
+      setState((s) => ({ ...s, messages: [...s.messages, m] }));
+      pushNotification({
+        userId: toUserId,
+        kind: "message",
+        actorId: state.currentUserId,
+        text: `${currentUser?.displayName ?? "Quelqu'un"} t'a envoyé un message`,
+        link: `/messages?u=${state.currentUserId}`,
+      });
+      return true;
+    },
+    markThreadRead: (otherUserId) =>
+      setState((s) => ({
+        ...s,
+        messages: s.messages.map((m) =>
+          m.to === s.currentUserId && m.from === otherUserId && !m.readAt
+            ? { ...m, readAt: Date.now() }
+            : m,
+        ),
+      })),
+    unreadMessages: state.messages.filter(
+      (m) => m.to === state.currentUserId && !m.readAt,
+    ).length,
+
+    // ---------------- Fan clubs ----------------
+    createFanClub: ({ name, description, bannerUrl, priceEUR }) => {
+      const me = currentUser;
+      if (!me || me.role === "fan") return null;
+      const id = mkId("fc");
+      const club: FanClub = {
+        id,
+        ownerId: me.id,
+        name: name.trim(),
+        description: description.trim(),
+        bannerUrl,
+        priceEUR: Math.max(0, Math.min(99, priceEUR)),
+        members: [],
+        createdAt: Date.now(),
+      };
+      setState((s) => ({ ...s, fanClubs: [club, ...s.fanClubs] }));
+      return id;
+    },
+    deleteFanClub: (id) =>
+      setState((s) => ({
+        ...s,
+        fanClubs: s.fanClubs.filter((c) => c.id !== id),
+        fanClubPosts: s.fanClubPosts.filter((p) => p.clubId !== id),
+      })),
+    joinFanClub: (id) => {
+      const me = currentUser;
+      const club = state.fanClubs.find((c) => c.id === id);
+      if (!me || !club || club.members.includes(me.id)) return false;
+      setState((s) => ({
+        ...s,
+        fanClubs: s.fanClubs.map((c) =>
+          c.id === id ? { ...c, members: [...c.members, me.id] } : c,
+        ),
+        wallets: club.priceEUR
+          ? { ...s.wallets, [club.ownerId]: (s.wallets[club.ownerId] ?? 0) + club.priceEUR }
+          : s.wallets,
+      }));
+      pushNotification({
+        userId: club.ownerId,
+        kind: "fanclub",
+        actorId: me.id,
+        text: `${me.displayName} a rejoint ${club.name}`,
+        link: `/fanclubs/${club.id}`,
+      });
+      return true;
+    },
+    leaveFanClub: (id) =>
+      setState((s) => ({
+        ...s,
+        fanClubs: s.fanClubs.map((c) =>
+          c.id === id ? { ...c, members: c.members.filter((m) => m !== s.currentUserId) } : c,
+        ),
+      })),
+    postToFanClub: (clubId, text) => {
+      const me = currentUser;
+      const club = state.fanClubs.find((c) => c.id === clubId);
+      if (!me || !club || !text.trim()) return;
+      const isMember = club.ownerId === me.id || club.members.includes(me.id);
+      if (!isMember) return;
+      const p: FanClubPost = {
+        id: mkId("fcp"),
+        clubId,
+        authorId: me.id,
+        text: text.trim(),
+        createdAt: Date.now(),
+      };
+      setState((s) => ({ ...s, fanClubPosts: [...s.fanClubPosts, p] }));
+    },
+    isClubMember: (clubId) => {
+      const club = state.fanClubs.find((c) => c.id === clubId);
+      if (!club || !state.currentUserId) return false;
+      return club.ownerId === state.currentUserId || club.members.includes(state.currentUserId);
+    },
+
+    // ---------------- Books (PDF) ----------------
+    createBook: (data) => {
+      if (!state.currentUserId) return null;
+      const id = mkId("bk");
+      const book: ProBook = { ...data, id, authorId: state.currentUserId, createdAt: Date.now() };
+      setState((s) => ({ ...s, books: [book, ...s.books] }));
+      return id;
+    },
+    deleteBook: (id) => setState((s) => ({ ...s, books: s.books.filter((b) => b.id !== id) })),
+    purchaseBook: (bookId, currency, amountInCurrency, method) => {
+      if (!state.currentUserId) return false;
+      const book = state.books.find((b) => b.id === bookId);
+      if (!book) return false;
+      const userId = state.currentUserId;
+      const tx: Transaction = {
+        id: mkId("t"),
+        kind: "unlock",
+        postId: bookId,
+        artistId: book.authorId,
+        payerId: userId,
+        amountEUR: book.priceEUR,
+        currency,
+        amountInCurrency,
+        method,
+        createdAt: Date.now(),
+      };
+      setState((s) => ({
+        ...s,
+        unlocks: {
+          ...s.unlocks,
+          [userId]: Array.from(new Set([...(s.unlocks[userId] ?? []), bookId])),
+        },
+        wallets: {
+          ...s.wallets,
+          [book.authorId]: (s.wallets[book.authorId] ?? 0) + book.priceEUR,
         },
         transactions: [tx, ...s.transactions],
       }));
