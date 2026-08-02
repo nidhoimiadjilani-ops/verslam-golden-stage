@@ -13,6 +13,7 @@ import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as PublishRouteImport } from './routes/publish'
 import { Route as ProRouteImport } from './routes/pro'
 import { Route as PremiumRouteImport } from './routes/premium'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as FansRouteImport } from './routes/fans'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as EarningsRouteImport } from './routes/earnings'
@@ -48,6 +49,11 @@ const ProRoute = ProRouteImport.update({
 const PremiumRoute = PremiumRouteImport.update({
   id: '/premium',
   path: '/premium',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FansRoute = FansRouteImport.update({
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/earnings': typeof EarningsRoute
   '/events': typeof EventsRouteWithChildren
   '/fans': typeof FansRoute
+  '/messages': typeof MessagesRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/earnings': typeof EarningsRoute
   '/events': typeof EventsRouteWithChildren
   '/fans': typeof FansRoute
+  '/messages': typeof MessagesRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/earnings': typeof EarningsRoute
   '/events': typeof EventsRouteWithChildren
   '/fans': typeof FansRoute
+  '/messages': typeof MessagesRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
     | '/earnings'
     | '/events'
     | '/fans'
+    | '/messages'
     | '/premium'
     | '/pro'
     | '/publish'
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/earnings'
     | '/events'
     | '/fans'
+    | '/messages'
     | '/premium'
     | '/pro'
     | '/publish'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/earnings'
     | '/events'
     | '/fans'
+    | '/messages'
     | '/premium'
     | '/pro'
     | '/publish'
@@ -275,6 +287,7 @@ export interface RootRouteChildren {
   EarningsRoute: typeof EarningsRoute
   EventsRoute: typeof EventsRouteWithChildren
   FansRoute: typeof FansRoute
+  MessagesRoute: typeof MessagesRoute
   PremiumRoute: typeof PremiumRoute
   ProRoute: typeof ProRoute
   PublishRoute: typeof PublishRoute
@@ -316,6 +329,13 @@ declare module '@tanstack/react-router' {
       path: '/premium'
       fullPath: '/premium'
       preLoaderRoute: typeof PremiumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fans': {
@@ -464,6 +484,7 @@ const rootRouteChildren: RootRouteChildren = {
   EarningsRoute: EarningsRoute,
   EventsRoute: EventsRouteWithChildren,
   FansRoute: FansRoute,
+  MessagesRoute: MessagesRoute,
   PremiumRoute: PremiumRoute,
   ProRoute: ProRoute,
   PublishRoute: PublishRoute,
