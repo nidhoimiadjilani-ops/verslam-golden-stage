@@ -530,6 +530,32 @@ interface Ctx {
   toggleFollow: (artistId: string) => void;
   toggleFavorite: (postId: string) => void;
   setCurrency: (c: CurrencyCode) => void;
+  // --- moderation ---
+  reportContent: (targetType: ReportTarget, targetId: string, reason: string, details?: string) => boolean;
+  resolveReport: (id: string, status: "resolved" | "rejected") => void;
+  toggleHideComment: (commentId: string) => void;
+  deleteComment: (commentId: string) => void;
+  toggleSuspendArtist: (artistId: string) => void;
+  // --- notifications ---
+  unreadNotifications: number;
+  myNotifications: AppNotification[];
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  // --- messaging ---
+  sendMessage: (toUserId: string, text: string) => boolean;
+  markThreadRead: (otherUserId: string) => void;
+  unreadMessages: number;
+  // --- fan clubs ---
+  createFanClub: (data: { name: string; description: string; bannerUrl?: string; priceEUR: number }) => string | null;
+  deleteFanClub: (id: string) => void;
+  joinFanClub: (id: string) => boolean;
+  leaveFanClub: (id: string) => void;
+  postToFanClub: (clubId: string, text: string) => void;
+  isClubMember: (clubId: string) => boolean;
+  // --- books ---
+  createBook: (data: Omit<ProBook, "id" | "authorId" | "createdAt">) => string | null;
+  deleteBook: (id: string) => void;
+  purchaseBook: (bookId: string, currency: CurrencyCode, amountInCurrency: number, method: PaymentMethod) => boolean;
   theme: "light" | "dark";
   toggleTheme: () => void;
 }
