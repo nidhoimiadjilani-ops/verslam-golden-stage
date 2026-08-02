@@ -65,7 +65,7 @@ export function NotificationBell() {
                 return (
                   <li key={n.id} onClick={() => markNotificationRead(n.id)}>
                     {n.link ? (
-                      <Link to={n.link} onClick={() => setOpen(false)} className="block hover:bg-muted/50">
+                      <Link to={n.link as never} onClick={() => setOpen(false)} className="block hover:bg-muted/50">
                         {body}
                       </Link>
                     ) : (
