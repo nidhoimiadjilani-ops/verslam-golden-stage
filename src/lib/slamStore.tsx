@@ -36,6 +36,7 @@ export interface Comment {
   authorId: string;
   text: string;
   createdAt: number;
+  hidden?: boolean;
 }
 
 export interface Post {
@@ -94,6 +95,71 @@ export interface Transaction {
   createdAt: number;
 }
 
+export type ReportTarget = "post" | "comment" | "reel" | "user";
+export interface Report {
+  id: string;
+  targetType: ReportTarget;
+  targetId: string;
+  reporterId: string;
+  reason: string;
+  details?: string;
+  status: "pending" | "resolved" | "rejected";
+  createdAt: number;
+}
+
+export type NotificationKind =
+  | "like" | "comment" | "follow" | "message" | "moderation" | "fanclub";
+export interface AppNotification {
+  id: string;
+  userId: string;      // recipient
+  kind: NotificationKind;
+  actorId?: string;
+  text: string;
+  link?: string;
+  read?: boolean;
+  createdAt: number;
+}
+
+export interface DirectMessage {
+  id: string;
+  from: string;
+  to: string;
+  text: string;
+  createdAt: number;
+  readAt?: number;
+}
+
+export interface FanClub {
+  id: string;
+  ownerId: string;
+  name: string;
+  description: string;
+  bannerUrl?: string;
+  priceEUR: number;      // 0 = free club
+  members: string[];
+  createdAt: number;
+}
+
+export interface FanClubPost {
+  id: string;
+  clubId: string;
+  authorId: string;
+  text: string;
+  createdAt: number;
+}
+
+export interface ProBook {
+  id: string;
+  authorId: string;
+  title: string;
+  coverUrl?: string;
+  description: string;
+  priceEUR: number;
+  pdfUrl: string;
+  pages?: number;
+  createdAt: number;
+}
+
 interface State {
   artists: Artist[];
   posts: Post[];
@@ -106,6 +172,12 @@ interface State {
   currency: CurrencyCode;                   // global UI currency
   events: SlamEvent[];
   albums: ProAlbum[];
+  reports: Report[];
+  notifications: AppNotification[];
+  messages: DirectMessage[];
+  fanClubs: FanClub[];
+  fanClubPosts: FanClubPost[];
+  books: ProBook[];
 }
 
 const KEY = "verslam:state:v1";
