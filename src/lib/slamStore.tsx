@@ -586,6 +586,22 @@ export function SlamProvider({ children }: { children: ReactNode }) {
 
   const currentUser = state.artists.find((a) => a.id === state.currentUserId) || null;
 
+  const mkId = (p: string) => p + "_" + Math.random().toString(36).slice(2, 9);
+
+  /** Push an in-app notification for a recipient (never notify yourself). */
+  const pushNotification = (
+    n: Omit<AppNotification, "id" | "createdAt" | "read">,
+  ) => {
+    if (!n.userId || n.userId === n.actorId) return;
+    setState((s) => ({
+      ...s,
+      notifications: [
+        { ...n, id: mkId("n"), createdAt: Date.now(), read: false },
+        ...s.notifications,
+      ].slice(0, 200),
+    }));
+  };
+
   // ---- Supabase auth integration ----
   async function hydrateFromSession(session: Session | null) {
     if (!session?.user) {
