@@ -771,6 +771,17 @@ export function SlamProvider({ children }: { children: ReactNode }) {
     },
     toggleLike: (postId) => {
       if (!state.currentUserId) return;
+      const post = state.posts.find((p) => p.id === postId);
+      const me = currentUser;
+      if (post && me && !post.likes.includes(me.id)) {
+        pushNotification({
+          userId: post.authorId,
+          kind: "like",
+          actorId: me.id,
+          text: `${me.displayName} a aimé « ${post.title} »`,
+          link: `/post/${post.id}`,
+        });
+      }
       setState((s) => ({
         ...s,
         posts: s.posts.map((p) =>
@@ -795,6 +806,16 @@ export function SlamProvider({ children }: { children: ReactNode }) {
         createdAt: Date.now(),
       };
       setState((s) => ({ ...s, comments: [...s.comments, c] }));
+      const post = state.posts.find((p) => p.id === postId);
+      if (post && currentUser) {
+        pushNotification({
+          userId: post.authorId,
+          kind: "comment",
+          actorId: currentUser.id,
+          text: `${currentUser.displayName} a commenté « ${post.title} »`,
+          link: `/post/${post.id}`,
+        });
+      }
     },
     deletePost: (postId) =>
       setState((s) => ({
@@ -924,6 +945,16 @@ export function SlamProvider({ children }: { children: ReactNode }) {
     },
     toggleFollow: (artistId) => {
       if (!state.currentUserId || state.currentUserId === artistId) return;
+      const alreadyFollowing = (currentUser?.followedArtists ?? []).includes(artistId);
+      if (!alreadyFollowing && currentUser) {
+        pushNotification({
+          userId: artistId,
+          kind: "follow",
+          actorId: currentUser.id,
+          text: `${currentUser.displayName} s'est abonné·e à toi`,
+          link: `/artists/${currentUser.id}`,
+        });
+      }
       setState((s) => ({
         ...s,
         artists: s.artists.map((a) => {
