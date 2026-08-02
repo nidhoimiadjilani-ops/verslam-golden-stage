@@ -25,6 +25,7 @@ import { Route as FanclubsIndexRouteImport } from './routes/fanclubs.index'
 import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
 import { Route as AcademieIndexRouteImport } from './routes/academie.index'
 import { Route as PostIdRouteImport } from './routes/post.$id'
+import { Route as FanclubsIdRouteImport } from './routes/fanclubs.$id'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
@@ -112,6 +113,11 @@ const PostIdRoute = PostIdRouteImport.update({
   path: '/post/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FanclubsIdRoute = FanclubsIdRouteImport.update({
+  id: '/fanclubs/$id',
+  path: '/fanclubs/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsIdRoute = EventsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/events/$id': typeof EventsIdRouteWithChildren
+  '/fanclubs/$id': typeof FanclubsIdRoute
   '/post/$id': typeof PostIdRoute
   '/academie/': typeof AcademieIndexRoute
   '/artists/': typeof ArtistsIndexRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/events/$id': typeof EventsIdRouteWithChildren
+  '/fanclubs/$id': typeof FanclubsIdRoute
   '/post/$id': typeof PostIdRoute
   '/academie': typeof AcademieIndexRoute
   '/artists': typeof ArtistsIndexRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
   '/events/$id': typeof EventsIdRouteWithChildren
+  '/fanclubs/$id': typeof FanclubsIdRoute
   '/post/$id': typeof PostIdRoute
   '/academie/': typeof AcademieIndexRoute
   '/artists/': typeof ArtistsIndexRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/artists/$id'
     | '/events/$id'
+    | '/fanclubs/$id'
     | '/post/$id'
     | '/academie/'
     | '/artists/'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/artists/$id'
     | '/events/$id'
+    | '/fanclubs/$id'
     | '/post/$id'
     | '/academie'
     | '/artists'
@@ -284,6 +295,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/artists/$id'
     | '/events/$id'
+    | '/fanclubs/$id'
     | '/post/$id'
     | '/academie/'
     | '/artists/'
@@ -308,6 +320,7 @@ export interface RootRouteChildren {
   ApiAtelierChatRoute: typeof ApiAtelierChatRoute
   ApiTtsRoute: typeof ApiTtsRoute
   ArtistsIdRoute: typeof ArtistsIdRoute
+  FanclubsIdRoute: typeof FanclubsIdRoute
   PostIdRoute: typeof PostIdRoute
   AcademieIndexRoute: typeof AcademieIndexRoute
   ArtistsIndexRoute: typeof ArtistsIndexRoute
@@ -428,6 +441,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PostIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fanclubs/$id': {
+      id: '/fanclubs/$id'
+      path: '/fanclubs/$id'
+      fullPath: '/fanclubs/$id'
+      preLoaderRoute: typeof FanclubsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events/$id': {
       id: '/events/$id'
       path: '/$id'
@@ -513,6 +533,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAtelierChatRoute: ApiAtelierChatRoute,
   ApiTtsRoute: ApiTtsRoute,
   ArtistsIdRoute: ArtistsIdRoute,
+  FanclubsIdRoute: FanclubsIdRoute,
   PostIdRoute: PostIdRoute,
   AcademieIndexRoute: AcademieIndexRoute,
   ArtistsIndexRoute: ArtistsIndexRoute,
