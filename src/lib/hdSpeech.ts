@@ -87,6 +87,7 @@ export function speakSlamHD(
   let cancelled = false;
   let audio: HTMLAudioElement | null = null;
   let objectUrl: string | null = null;
+  let browserHandle: SpeakHandle | null = null;
   const controller = new AbortController();
 
   const cleanup = () => {
