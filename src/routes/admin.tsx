@@ -67,6 +67,14 @@ function Admin() {
           <h1 className="text-3xl font-bold">Panneau administrateur</h1>
           <p className="text-muted-foreground">Modère la scène et gère le compte plateforme.</p>
         </div>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <Link to="/admin/kartapay">
+            <Button variant="outline" className="gap-2">Configuration KartaPay</Button>
+          </Link>
+          <Link to="/payments">
+            <Button variant="secondary" className="gap-2">Paiements</Button>
+          </Link>
+        </div>
       </div>
 
       <section className="mt-8 rounded-2xl border-2 border-amber-500/30 bg-gradient-to-br from-amber-500/5 to-card p-6 shadow-glow">
