@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RoleBadges } from "@/components/RoleBadge";
 import { toast } from "sonner";
+import { TtsSettingsPanel } from "@/components/admin/TtsSettings";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -65,6 +66,14 @@ function Admin() {
         <div>
           <h1 className="text-3xl font-bold">Panneau administrateur</h1>
           <p className="text-muted-foreground">Modère la scène et gère le compte plateforme.</p>
+        </div>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <Link to="/admin/kartapay">
+            <Button variant="outline" className="gap-2">Configuration KartaPay</Button>
+          </Link>
+          <Link to="/payments">
+            <Button variant="secondary" className="gap-2">Paiements</Button>
+          </Link>
         </div>
       </div>
 
@@ -309,6 +318,8 @@ function Admin() {
           </table>
         </div>
       </section>
+
+      <TtsSettingsPanel />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

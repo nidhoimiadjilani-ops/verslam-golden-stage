@@ -171,6 +171,147 @@ export type Database = {
           },
         ]
       }
+      kartapay_config: {
+        Row: {
+          api_base_url: string
+          client_id: string
+          client_secret: string
+          created_at: string
+          grant_type: string
+          id: string
+          is_active: boolean
+          merchant_id: string
+          merchant_name: string
+          token_url: string
+          updated_at: string
+          webhook_secret: string
+          webhook_url: string
+        }
+        Insert: {
+          api_base_url?: string
+          client_id?: string
+          client_secret?: string
+          created_at?: string
+          grant_type?: string
+          id?: string
+          is_active?: boolean
+          merchant_id?: string
+          merchant_name?: string
+          token_url?: string
+          updated_at?: string
+          webhook_secret?: string
+          webhook_url?: string
+        }
+        Update: {
+          api_base_url?: string
+          client_id?: string
+          client_secret?: string
+          created_at?: string
+          grant_type?: string
+          id?: string
+          is_active?: boolean
+          merchant_id?: string
+          merchant_name?: string
+          token_url?: string
+          updated_at?: string
+          webhook_secret?: string
+          webhook_url?: string
+        }
+        Relationships: []
+      }
+      kartapay_payments: {
+        Row: {
+          amount: number
+          checkout_url: string | null
+          created_at: string
+          currency: string
+          customer_email: string | null
+          description: string
+          id: string
+          provider_payment_id: string | null
+          raw_response: Json | null
+          reference: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          amount: number
+          checkout_url?: string | null
+          created_at?: string
+          currency?: string
+          customer_email?: string | null
+          description?: string
+          id?: string
+          provider_payment_id?: string | null
+          raw_response?: Json | null
+          reference: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          checkout_url?: string | null
+          created_at?: string
+          currency?: string
+          customer_email?: string | null
+          description?: string
+          id?: string
+          provider_payment_id?: string | null
+          raw_response?: Json | null
+          reference?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      moderation_audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_label: string
+          created_at: string
+          id: string
+          metadata: Json | null
+          new_status: string | null
+          previous_status: string | null
+          reason: string | null
+          target_id: string
+          target_label: string | null
+          target_type: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_label?: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          new_status?: string | null
+          previous_status?: string | null
+          reason?: string | null
+          target_id: string
+          target_label?: string | null
+          target_type: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_label?: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          new_status?: string | null
+          previous_status?: string | null
+          reason?: string | null
+          target_id?: string
+          target_label?: string | null
+          target_type?: string
+        }
+        Relationships: []
+      }
       post_likes: {
         Row: {
           created_at: string

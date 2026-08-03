@@ -120,7 +120,7 @@ export function Navbar() {
 
           {currentUser ? (
             <>
-              <Link to="/messages" className="relative hidden sm:block">
+              <Link to="/messages" search={{ u: undefined }} className="relative hidden sm:block">
                 <Button variant="ghost" size="icon" aria-label="Messages">
                   <MessageCircle className="h-4 w-4" />
                   {unreadMessages > 0 && (
