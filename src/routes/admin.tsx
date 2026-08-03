@@ -311,6 +311,8 @@ function Admin() {
         </div>
       </section>
 
+      <TtsSettingsPanel />
+
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
