@@ -2,6 +2,8 @@
 // Returns a SpeakHandle compatible with slamSpeech.ts so the UI can swap
 // browser TTS <-> HD voice without changing callers.
 import type { SpeakHandle } from "./slamSpeech";
+import { speakSlam } from "./slamSpeech";
+import { synthesize } from "./tts/ttsService";
 
 // Curated ElevenLabs voices used across the app.
 // - SLAM_VOICE: warm masculine narrator, ideal for spoken slam (George).
@@ -97,21 +99,21 @@ export function speakSlamHD(
 
   (async () => {
     try {
-      const res = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const result = await synthesize(cleaned, {
+        mode: opts.mode ?? "slam",
+        voiceId:
+          opts.voiceId ??
+          (opts.mode === "chant" ? FEMALE_CHANT_VOICE : SLAM_VOICE),
         signal: controller.signal,
-        body: JSON.stringify({
-          text: cleaned,
-          mode: opts.mode ?? "slam",
-          voiceId:
-            opts.voiceId ??
-            (opts.mode === "chant" ? FEMALE_CHANT_VOICE : SLAM_VOICE),
-        }),
       });
-      if (!res.ok || !res.body) throw new Error(`TTS ${res.status}`);
-      const blob = await res.blob();
       if (cancelled) return;
+      if (!result) {
+        // Every server engine is down: silently use the browser voice so the
+        // listener still hears the piece, with no error message.
+        browserHandle = speakSlam(text, { onEnd: opts.onEnd });
+        return;
+      }
+      const blob = result.blob;
       objectUrl = URL.createObjectURL(blob);
       audio = new Audio(objectUrl);
       audio.onended = () => {
@@ -125,7 +127,10 @@ export function speakSlamHD(
       await audio.play();
     } catch (err) {
       if (!cancelled) {
-        console.error("HD speech failed", err);
+        console.warn("HD speech unavailable, using browser voice", err);
+        cleanup();
+        browserHandle = speakSlam(text, { onEnd: opts.onEnd });
+        return;
       }
       cleanup();
       opts.onEnd?.();
@@ -136,6 +141,7 @@ export function speakSlamHD(
     stop: () => {
       cancelled = true;
       controller.abort();
+      browserHandle?.stop();
       cleanup();
       opts.onEnd?.();
     },
