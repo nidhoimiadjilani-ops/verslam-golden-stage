@@ -11,7 +11,7 @@ import {
   getKartapayConfig, saveKartapayConfig, testKartapayConnection, resetKartapayConfig,
 } from "@/lib/kartapay.functions";
 
-export const Route = createFileRoute("/admin/kartapay")({
+export const Route = createFileRoute("/admin_/kartapay")({
   head: () => ({
     meta: [
       { title: "Configuration KartaPay — VerSlam" },

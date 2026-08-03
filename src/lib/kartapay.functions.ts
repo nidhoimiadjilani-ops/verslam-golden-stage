@@ -81,7 +81,7 @@ export const saveKartapayConfig = createServerFn({ method: "POST" })
     if (data.webhookSecret) row.webhook_secret = data.webhookSecret;
 
     if (existing) {
-      const { error } = await db.from("kartapay_config").update(row).eq("id", existing.id);
+      const { error } = await db.from("kartapay_config").update(row as any).eq("id", existing.id);
       if (error) throw new Error(error.message);
     } else {
       const { error } = await db.from("kartapay_config").insert(row as any);
