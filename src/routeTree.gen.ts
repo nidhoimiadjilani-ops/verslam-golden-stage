@@ -13,7 +13,6 @@ import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as PublishRouteImport } from './routes/publish'
 import { Route as ProRouteImport } from './routes/pro'
 import { Route as PremiumRouteImport } from './routes/premium'
-import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as FansRouteImport } from './routes/fans'
 import { Route as EventsRouteImport } from './routes/events'
@@ -31,7 +30,6 @@ import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
-import { Route as AdminKartapayRouteImport } from './routes/admin_.kartapay'
 import { Route as AcademieSlugRouteImport } from './routes/academie.$slug'
 import { Route as EventsIdValidateRouteImport } from './routes/events.$id.validate'
 
@@ -53,11 +51,6 @@ const ProRoute = ProRouteImport.update({
 const PremiumRoute = PremiumRouteImport.update({
   id: '/premium',
   path: '/premium',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PaymentsRoute = PaymentsRouteImport.update({
-  id: '/payments',
-  path: '/payments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MessagesRoute = MessagesRouteImport.update({
@@ -145,11 +138,6 @@ const ApiAtelierChatRoute = ApiAtelierChatRouteImport.update({
   path: '/api/atelier-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminKartapayRoute = AdminKartapayRouteImport.update({
-  id: '/admin_/kartapay',
-  path: '/admin/kartapay',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AcademieSlugRoute = AcademieSlugRouteImport.update({
   id: '/academie/$slug',
   path: '/academie/$slug',
@@ -170,13 +158,11 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRouteWithChildren
   '/fans': typeof FansRoute
   '/messages': typeof MessagesRoute
-  '/payments': typeof PaymentsRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/reels': typeof ReelsRoute
   '/academie/$slug': typeof AcademieSlugRoute
-  '/admin/kartapay': typeof AdminKartapayRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
@@ -197,13 +183,11 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRouteWithChildren
   '/fans': typeof FansRoute
   '/messages': typeof MessagesRoute
-  '/payments': typeof PaymentsRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/reels': typeof ReelsRoute
   '/academie/$slug': typeof AcademieSlugRoute
-  '/admin/kartapay': typeof AdminKartapayRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
@@ -225,13 +209,11 @@ export interface FileRoutesById {
   '/events': typeof EventsRouteWithChildren
   '/fans': typeof FansRoute
   '/messages': typeof MessagesRoute
-  '/payments': typeof PaymentsRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/reels': typeof ReelsRoute
   '/academie/$slug': typeof AcademieSlugRoute
-  '/admin_/kartapay': typeof AdminKartapayRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
@@ -254,13 +236,11 @@ export interface FileRouteTypes {
     | '/events'
     | '/fans'
     | '/messages'
-    | '/payments'
     | '/premium'
     | '/pro'
     | '/publish'
     | '/reels'
     | '/academie/$slug'
-    | '/admin/kartapay'
     | '/api/atelier-chat'
     | '/api/tts'
     | '/artists/$id'
@@ -281,13 +261,11 @@ export interface FileRouteTypes {
     | '/events'
     | '/fans'
     | '/messages'
-    | '/payments'
     | '/premium'
     | '/pro'
     | '/publish'
     | '/reels'
     | '/academie/$slug'
-    | '/admin/kartapay'
     | '/api/atelier-chat'
     | '/api/tts'
     | '/artists/$id'
@@ -308,13 +286,11 @@ export interface FileRouteTypes {
     | '/events'
     | '/fans'
     | '/messages'
-    | '/payments'
     | '/premium'
     | '/pro'
     | '/publish'
     | '/reels'
     | '/academie/$slug'
-    | '/admin_/kartapay'
     | '/api/atelier-chat'
     | '/api/tts'
     | '/artists/$id'
@@ -336,13 +312,11 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRouteWithChildren
   FansRoute: typeof FansRoute
   MessagesRoute: typeof MessagesRoute
-  PaymentsRoute: typeof PaymentsRoute
   PremiumRoute: typeof PremiumRoute
   ProRoute: typeof ProRoute
   PublishRoute: typeof PublishRoute
   ReelsRoute: typeof ReelsRoute
   AcademieSlugRoute: typeof AcademieSlugRoute
-  AdminKartapayRoute: typeof AdminKartapayRoute
   ApiAtelierChatRoute: typeof ApiAtelierChatRoute
   ApiTtsRoute: typeof ApiTtsRoute
   ArtistsIdRoute: typeof ArtistsIdRoute
@@ -381,13 +355,6 @@ declare module '@tanstack/react-router' {
       path: '/premium'
       fullPath: '/premium'
       preLoaderRoute: typeof PremiumRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/payments': {
-      id: '/payments'
-      path: '/payments'
-      fullPath: '/payments'
-      preLoaderRoute: typeof PaymentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/messages': {
@@ -509,13 +476,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAtelierChatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin_/kartapay': {
-      id: '/admin_/kartapay'
-      path: '/admin/kartapay'
-      fullPath: '/admin/kartapay'
-      preLoaderRoute: typeof AdminKartapayRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/academie/$slug': {
       id: '/academie/$slug'
       path: '/academie/$slug'
@@ -565,13 +525,11 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRouteWithChildren,
   FansRoute: FansRoute,
   MessagesRoute: MessagesRoute,
-  PaymentsRoute: PaymentsRoute,
   PremiumRoute: PremiumRoute,
   ProRoute: ProRoute,
   PublishRoute: PublishRoute,
   ReelsRoute: ReelsRoute,
   AcademieSlugRoute: AcademieSlugRoute,
-  AdminKartapayRoute: AdminKartapayRoute,
   ApiAtelierChatRoute: ApiAtelierChatRoute,
   ApiTtsRoute: ApiTtsRoute,
   ArtistsIdRoute: ArtistsIdRoute,
@@ -584,13 +542,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

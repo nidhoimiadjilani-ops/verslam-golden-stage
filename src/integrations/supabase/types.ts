@@ -77,6 +77,112 @@ export type Database = {
         }
         Relationships: []
       }
+      book_downloads: {
+        Row: {
+          book_id: string
+          buyer_id: string
+          created_at: string
+          id: string
+          ip: string | null
+        }
+        Insert: {
+          book_id: string
+          buyer_id: string
+          created_at?: string
+          id?: string
+          ip?: string | null
+        }
+        Update: {
+          book_id?: string
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          ip?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_downloads_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      book_purchases: {
+        Row: {
+          amount_eur: number
+          book_id: string
+          buyer_id: string
+          created_at: string
+          downloads_used: number
+          id: string
+        }
+        Insert: {
+          amount_eur?: number
+          book_id: string
+          buyer_id: string
+          created_at?: string
+          downloads_used?: number
+          id?: string
+        }
+        Update: {
+          amount_eur?: number
+          book_id?: string
+          buyer_id?: string
+          created_at?: string
+          downloads_used?: number
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_purchases_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      books: {
+        Row: {
+          cover_path: string | null
+          created_at: string
+          description: string | null
+          file_path: string
+          id: string
+          max_downloads: number
+          owner_id: string
+          price_eur: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          cover_path?: string | null
+          created_at?: string
+          description?: string | null
+          file_path: string
+          id?: string
+          max_downloads?: number
+          owner_id: string
+          price_eur?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cover_path?: string | null
+          created_at?: string
+          description?: string | null
+          file_path?: string
+          id?: string
+          max_downloads?: number
+          owner_id?: string
+          price_eur?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       comments: {
         Row: {
           author_id: string
@@ -108,6 +214,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      conversations: {
+        Row: {
+          created_at: string
+          id: string
+          last_message_at: string
+          updated_at: string
+          user_a: string
+          user_b: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          updated_at?: string
+          user_a: string
+          user_b: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          updated_at?: string
+          user_a?: string
+          user_b?: string
+        }
+        Relationships: []
       }
       events: {
         Row: {
@@ -171,101 +304,40 @@ export type Database = {
           },
         ]
       }
-      kartapay_config: {
+      messages: {
         Row: {
-          api_base_url: string
-          client_id: string
-          client_secret: string
+          body: string
+          conversation_id: string
           created_at: string
-          grant_type: string
           id: string
-          is_active: boolean
-          merchant_id: string
-          merchant_name: string
-          token_url: string
-          updated_at: string
-          webhook_secret: string
-          webhook_url: string
+          read_at: string | null
+          sender_id: string
         }
         Insert: {
-          api_base_url?: string
-          client_id?: string
-          client_secret?: string
+          body: string
+          conversation_id: string
           created_at?: string
-          grant_type?: string
           id?: string
-          is_active?: boolean
-          merchant_id?: string
-          merchant_name?: string
-          token_url?: string
-          updated_at?: string
-          webhook_secret?: string
-          webhook_url?: string
+          read_at?: string | null
+          sender_id: string
         }
         Update: {
-          api_base_url?: string
-          client_id?: string
-          client_secret?: string
+          body?: string
+          conversation_id?: string
           created_at?: string
-          grant_type?: string
           id?: string
-          is_active?: boolean
-          merchant_id?: string
-          merchant_name?: string
-          token_url?: string
-          updated_at?: string
-          webhook_secret?: string
-          webhook_url?: string
+          read_at?: string | null
+          sender_id?: string
         }
-        Relationships: []
-      }
-      kartapay_payments: {
-        Row: {
-          amount: number
-          checkout_url: string | null
-          created_at: string
-          currency: string
-          customer_email: string | null
-          description: string
-          id: string
-          provider_payment_id: string | null
-          raw_response: Json | null
-          reference: string
-          status: string
-          updated_at: string
-          user_id: string | null
-        }
-        Insert: {
-          amount: number
-          checkout_url?: string | null
-          created_at?: string
-          currency?: string
-          customer_email?: string | null
-          description?: string
-          id?: string
-          provider_payment_id?: string | null
-          raw_response?: Json | null
-          reference: string
-          status?: string
-          updated_at?: string
-          user_id?: string | null
-        }
-        Update: {
-          amount?: number
-          checkout_url?: string | null
-          created_at?: string
-          currency?: string
-          customer_email?: string | null
-          description?: string
-          id?: string
-          provider_payment_id?: string | null
-          raw_response?: Json | null
-          reference?: string
-          status?: string
-          updated_at?: string
-          user_id?: string | null
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       moderation_audit_log: {
         Row: {
@@ -309,6 +381,51 @@ export type Database = {
           target_id?: string
           target_label?: string | null
           target_type?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_eur: number
+          created_at: string
+          currency: string
+          id: string
+          kind: string
+          metadata: Json
+          provider: string
+          provider_ref: string | null
+          status: string
+          target_id: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          amount_eur: number
+          created_at?: string
+          currency?: string
+          id?: string
+          kind: string
+          metadata?: Json
+          provider?: string
+          provider_ref?: string | null
+          status?: string
+          target_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_eur?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          kind?: string
+          metadata?: Json
+          provider?: string
+          provider_ref?: string | null
+          status?: string
+          target_id?: string | null
+          updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -419,9 +536,13 @@ export type Database = {
           id: string
           is_premium_artist: boolean
           is_premium_fan: boolean
+          onboarded: boolean
           preferred_currency: string
           premium_artist_since: string | null
           premium_fan_since: string | null
+          profile_type: string | null
+          trial_ends_at: string | null
+          trial_started_at: string | null
           updated_at: string
           username: string | null
           wallet_balance_eur: number
@@ -435,9 +556,13 @@ export type Database = {
           id: string
           is_premium_artist?: boolean
           is_premium_fan?: boolean
+          onboarded?: boolean
           preferred_currency?: string
           premium_artist_since?: string | null
           premium_fan_since?: string | null
+          profile_type?: string | null
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           username?: string | null
           wallet_balance_eur?: number
@@ -451,9 +576,13 @@ export type Database = {
           id?: string
           is_premium_artist?: boolean
           is_premium_fan?: boolean
+          onboarded?: boolean
           preferred_currency?: string
           premium_artist_since?: string | null
           premium_fan_since?: string | null
+          profile_type?: string | null
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
           updated_at?: string
           username?: string | null
           wallet_balance_eur?: number
@@ -518,6 +647,116 @@ export type Database = {
           video_path?: string
         }
         Relationships: []
+      }
+      ticket_types: {
+        Row: {
+          created_at: string
+          description: string | null
+          event_id: string
+          id: string
+          name: string
+          price_eur: number
+          quota: number
+          sales_end: string | null
+          sales_start: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          event_id: string
+          id?: string
+          name: string
+          price_eur?: number
+          quota?: number
+          sales_end?: string | null
+          sales_start?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          event_id?: string
+          id?: string
+          name?: string
+          price_eur?: number
+          quota?: number
+          sales_end?: string | null
+          sales_start?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_types_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tickets: {
+        Row: {
+          amount_eur: number
+          buyer_id: string
+          code: string
+          created_at: string
+          event_id: string
+          holder_name: string | null
+          id: string
+          payment_id: string | null
+          status: string
+          ticket_type_id: string | null
+          updated_at: string
+          used_at: string | null
+          validated_by: string | null
+        }
+        Insert: {
+          amount_eur?: number
+          buyer_id: string
+          code?: string
+          created_at?: string
+          event_id: string
+          holder_name?: string | null
+          id?: string
+          payment_id?: string | null
+          status?: string
+          ticket_type_id?: string | null
+          updated_at?: string
+          used_at?: string | null
+          validated_by?: string | null
+        }
+        Update: {
+          amount_eur?: number
+          buyer_id?: string
+          code?: string
+          created_at?: string
+          event_id?: string
+          holder_name?: string | null
+          id?: string
+          payment_id?: string | null
+          status?: string
+          ticket_type_id?: string | null
+          updated_at?: string
+          used_at?: string | null
+          validated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tickets_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tickets_ticket_type_id_fkey"
+            columns: ["ticket_type_id"]
+            isOneToOne: false
+            referencedRelation: "ticket_types"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       transactions: {
         Row: {
@@ -621,6 +860,35 @@ export type Database = {
       }
     }
     Functions: {
+      complete_onboarding: {
+        Args: { _profile_type: string }
+        Returns: {
+          avatar_emoji: string | null
+          avatar_url: string | null
+          bio: string | null
+          created_at: string
+          display_name: string
+          id: string
+          is_premium_artist: boolean
+          is_premium_fan: boolean
+          onboarded: boolean
+          preferred_currency: string
+          premium_artist_since: string | null
+          premium_fan_since: string | null
+          profile_type: string | null
+          trial_ends_at: string | null
+          trial_started_at: string | null
+          updated_at: string
+          username: string | null
+          wallet_balance_eur: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       delete_own_account: { Args: never; Returns: undefined }
     }
     Enums: {

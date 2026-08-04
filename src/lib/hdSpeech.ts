@@ -3,7 +3,24 @@
 // browser TTS <-> HD voice without changing callers.
 import type { SpeakHandle } from "./slamSpeech";
 import { speakSlam } from "./slamSpeech";
-import { synthesize } from "./tts/ttsService";
+
+async function synthesize(
+  text: string,
+  opts: { mode?: "slam" | "chant"; voiceId?: string; signal?: AbortSignal } = {},
+): Promise<Blob | null> {
+  try {
+    const res = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: opts.signal,
+      body: JSON.stringify({ text, mode: opts.mode ?? "slam", voiceId: opts.voiceId }),
+    });
+    if (!res.ok) return null;
+    return await res.blob();
+  } catch {
+    return null;
+  }
+}
 
 // Curated ElevenLabs voices used across the app.
 // - SLAM_VOICE: warm masculine narrator, ideal for spoken slam (George).
@@ -100,7 +117,7 @@ export function speakSlamHD(
 
   (async () => {
     try {
-      const result = await synthesize(cleaned, {
+      const blob = await synthesize(cleaned, {
         mode: opts.mode ?? "slam",
         voiceId:
           opts.voiceId ??
@@ -108,13 +125,12 @@ export function speakSlamHD(
         signal: controller.signal,
       });
       if (cancelled) return;
-      if (!result) {
-        // Every server engine is down: silently use the browser voice so the
+      if (!blob) {
+        // Voice server unavailable: silently use the browser voice so the
         // listener still hears the piece, with no error message.
         browserHandle = speakSlam(text, { onEnd: opts.onEnd });
         return;
       }
-      const blob = result.blob;
       objectUrl = URL.createObjectURL(blob);
       audio = new Audio(objectUrl);
       audio.onended = () => {
