@@ -12,7 +12,6 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RoleBadges } from "@/components/RoleBadge";
 import { toast } from "sonner";
-import { TtsSettingsPanel } from "@/components/admin/TtsSettings";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
