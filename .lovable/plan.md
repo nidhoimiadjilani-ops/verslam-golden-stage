@@ -1,50 +1,53 @@
+# VerSlam — Finalisation complète
 
-# Plan — VerSlam : modération, notifications, messagerie, fan-clubs, livres
+## 1. Retrait total de la vague 1
+Suppression sans trace de tout ce qui a été ajouté à la vague précédente :
+- Système TTS multi-moteurs : registre serveur, route `/api/tts`, service client, panneau admin « Moteur vocal », journal des générations.
+- KartaPay : page de configuration admin, fonctions serveur, page `/payments`, tables et colonnes associées en base.
+- La voix de Lyra revient à l'implémentation ElevenLabs directe (comme avant la vague 1), sans fallback ni réglages admin.
 
-## 1. Modération admin
-- Panneau Admin enrichi : onglet **Commentaires** (liste globale, recherche, suppression, masquage — un commentaire masqué reste en base mais affiche « Commentaire masqué par la modération »).
-- Onglet **Signalements** : bouton « Signaler » sur chaque publication, réel et commentaire (motif : spam, haine, contenu sexuel, plagiat, autre). Les signalements arrivent dans l'admin avec statut (en attente / traité / rejeté), action rapide : masquer le contenu, supprimer, avertir ou suspendre le compte.
-- Suspension de compte : un compte suspendu ne peut plus publier ni commenter.
+## 2. Messagerie privée en temps réel
+- Tables `conversations` et `messages` en base, avec RLS stricte (seuls les deux participants lisent/écrivent).
+- Abonnement temps réel : nouveaux messages affichés instantanément, sans rechargement.
+- Compteur de non-lus mis à jour en direct dans la barre de navigation et par fil ; marquage « lu » à l'ouverture du fil.
+- Indicateur d'envoi, accusé de lecture, recherche de membres.
 
-## 2. Notifications in-app
-- Cloche dans la navbar avec pastille de compteur non-lus.
-- Déclencheurs : like, commentaire, nouvel abonné, nouveau message, réponse de modération, nouvelle publication d'un artiste suivi.
-- Panneau déroulant : liste, marquer comme lu, tout marquer, lien direct vers le contenu concerné.
-- Temps réel via le backend (mise à jour instantanée sans rechargement).
+## 3. PDF sécurisés (livres Pro)
+- Fichiers stockés en privé : plus aucun lien public.
+- Téléchargement via une route serveur qui vérifie l'achat, puis tamponne le PDF d'un filigrane nominatif (nom + e-mail + identifiant d'achat sur chaque page).
+- Limitation d'accès : nombre de téléchargements par achat, liens temporaires à expiration courte, journalisation de chaque accès.
 
-## 3. Messagerie entre utilisateurs
-- Nouvel onglet **Messages** : liste des conversations, recherche d'utilisateur, fil de discussion, envoi texte + image, accusé de lecture, compteur non-lus.
-- Bouton « Message » sur chaque profil artiste.
-- Temps réel, avec règles d'accès strictes (seuls les deux participants voient la conversation).
+## 4. Billetterie événements (finalisation)
+- Types de billets (standard / VIP / gratuit), quotas, dates d'ouverture et de clôture des ventes.
+- Achat en ligne → billet émis en base avec QR unique signé.
+- Page « Mes billets » : QR, ajout au calendrier, transfert, demande de remboursement.
+- Côté organisateur : scan et validation à l'entrée, anti-double-scan, tableau de bord des ventes et des entrées, export CSV.
 
-## 4. Fan-clubs (privilège artiste)
-- Un artiste (Slameur / Chanteur) peut créer **un fan-club** : nom, bannière, description, adhésion gratuite ou payante (prix mensuel).
-- Page `/fanclubs` (annuaire) et `/fanclubs/$id` : mur de publications réservé aux membres, liste des membres, badge « Membre » sur le profil.
-- Les non-artistes peuvent **rejoindre** les fan-clubs, commenter le mur et recevoir les annonces ; ils ne peuvent pas en créer.
+## 5. Paiements
+- **Stripe** activé via l'intégration Lovable : abonnements Premium (artiste 10 €, fan 5 €), billets, œuvres payantes, fan-clubs payants, livres PDF.
+- Webhooks pour confirmer chaque paiement, créditer les gains artistes et éviter les doubles achats.
+- **PayPal** présent dans l'interface mais grisé « bientôt disponible » tant qu'il n'est pas configuré ; tout mode de paiement non configuré reste automatiquement indisponible.
 
-## 5. Pro — vente de livres PDF
-- Dans `/pro`, bascule **Album / Livre**. Pour un livre : upload PDF (max 30 Mo), couverture, nombre de pages, extrait gratuit (X premières pages), prix.
-- Après achat : lecteur PDF intégré dans le site + téléchargement, accès contrôlé par lien signé.
-- Ouvert aussi aux **non-artistes** : tout compte peut vendre un livre (les albums restent réservés aux artistes).
+## 6. Inscription : type de profil obligatoire
+- Aucun compte n'est actif tant que le type de profil (Slameur / Chanteur / Fan) n'est pas choisi.
+- Après connexion Google ou Apple, si le compte est nouveau, redirection forcée vers un écran « Choisis ton profil » ; le reste du site reste bloqué jusqu'à la validation.
+- Les comptes déjà existants ne revoient jamais cet écran.
 
-## 6. Vitesse, fluidité, design
-- Ouverture instantanée des onglets : état local immédiat, préchargement des routes, squelettes de chargement, transitions non bloquantes, retour tactile sur chaque bouton.
-- Listes virtuelles/paginées pour la Scène et les Réels, images en `lazy` + tailles fixes (plus de saut de mise en page).
-- Passe de design : hiérarchie typographique, cohérence des cartes et boutons, états vides soignés, animations douces, meilleur rendu mobile.
+## 7. Essai gratuit 7 jours
+- À l'inscription, essai Premium automatique de 7 jours, sans carte, adapté au type de profil (avantages artiste ou avantages fan).
+- Compte à rebours visible, e-mail/notification à J-1, retour automatique en gratuit à l'expiration avec proposition d'abonnement.
 
-## 7. ElevenLabs
-- Vérification bout en bout : clé du connecteur, route `/api/tts`, voix slam (George) et voix chantée (Lily), composition couplet/refrain, bouton stop fiable, message d'erreur clair, plus de lecture fantôme au changement de page.
+## 8. Sécurité renforcée
+- RLS revue table par table, aucune écriture sensible côté client (gains, rôles, statuts de paiement, essais) : uniquement côté serveur.
+- Validation stricte de toutes les entrées, vérification de signature des webhooks, contrôle de propriété sur chaque action.
+- Journal d'audit pour les actions sensibles (modération, paiements, rôles), limitation des tentatives de connexion et des actions répétées.
 
-## 8. Sécurité
-- RLS strictes sur toutes les nouvelles tables (notifications, messages, signalements, fan-clubs, livres), GRANTs explicites.
-- Contrôles serveur pour la modération et les rôles admin (jamais côté client seul).
-- Validation Zod de toutes les entrées, limites de taille de fichiers, liens signés à durée courte pour les médias payants.
-- Nouveau passage du scanner de sécurité en fin de lot.
+## 9. Passage complet à la base de données
+Migration des données encore en local (billets, favoris, participations, progression des leçons, notifications, signalements) vers la base, pour un usage réel multi-appareils.
 
 ## Détails techniques
-- Migration SQL : tables `comments`, `reports`, `notifications`, `conversations`, `messages`, `fan_clubs`, `fan_club_members`, `fan_club_posts`, `books`, `book_purchases`, `account_status` ; policies + GRANTs ; triggers de notification sur like/commentaire/abonnement.
-- Bucket `books` (privé, liens signés) ; extraits générés côté client.
-- Realtime activé sur `notifications` et `messages` uniquement.
-- Nouveaux composants : `NotificationBell`, `ReportButton`, `ModerationPanel`, `MessageThread`, `FanClubCard`, `BookCard`, `PdfReader`.
-
-Vu l'ampleur, je livrerai en 3 vagues : (1) modération + notifications + sécurité, (2) messagerie + fan-clubs, (3) livres PDF + perf/design + vérif ElevenLabs.
+- Suppression des fichiers `src/lib/tts/*`, `src/routes/api/tts.ts`, `src/components/admin/TtsSettings.tsx`, `src/lib/kartapay.functions.ts`, `src/routes/admin_.kartapay.tsx`, `src/routes/payments.tsx` + migration `DROP TABLE kartapay_config, kartapay_payments`.
+- Nouvelles tables : `conversations`, `messages`, `ticket_types`, `tickets`, `book_downloads`, `subscriptions` (avec `trial_ends_at`), `payments`. GRANT + RLS sur chacune ; `messages` ajouté à `supabase_realtime`.
+- Stripe activé via l'intégration Lovable Payments ; checkout et webhook sur `src/routes/api/public/stripe-webhook.ts` (vérification de signature).
+- Filigrane PDF via `pdf-lib` dans une route serveur ; URLs signées Supabase Storage à durée courte.
+- Garde d'onboarding dans le layout racine : profil incomplet → `/auth/profil`.
