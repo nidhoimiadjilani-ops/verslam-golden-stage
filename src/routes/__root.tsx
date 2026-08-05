@@ -11,14 +11,18 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import "@fontsource/outfit/400.css";
-import "@fontsource/outfit/600.css";
-import "@fontsource/outfit/700.css";
-import "@fontsource/figtree/400.css";
-import "@fontsource/figtree/500.css";
-import "@fontsource/figtree/600.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/work-sans/400.css";
+import "@fontsource/work-sans/500.css";
+import "@fontsource/work-sans/600.css";
+import "@fontsource/work-sans/700.css";
 import { SlamProvider } from "../lib/slamStore";
 import { Navbar } from "../components/Navbar";
+import { OnboardingGate } from "../components/OnboardingGate";
+import { AccountStatusProvider } from "../lib/accountStatus";
+import { MessengerProvider } from "../lib/messenger";
+import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -126,10 +130,17 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <SlamProvider>
-        <div className="min-h-screen bg-background text-foreground">
-          <Navbar />
-          <Outlet />
-        </div>
+        <AccountStatusProvider>
+          <MessengerProvider>
+            <div className="min-h-screen bg-background text-foreground">
+              <Navbar />
+              <OnboardingGate>
+                <Outlet />
+              </OnboardingGate>
+            </div>
+            <Toaster position="top-center" richColors />
+          </MessengerProvider>
+        </AccountStatusProvider>
       </SlamProvider>
     </QueryClientProvider>
   );
