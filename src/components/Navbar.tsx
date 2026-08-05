@@ -2,13 +2,17 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Moon, Sun, LogOut, Shield, PlusCircle, Mic2, Menu, Pencil, CalendarHeart, Disc3, Crown, Wallet, Heart, Users, GraduationCap, Film, MessageCircle, UsersRound } from "lucide-react";
 import { useSlam } from "@/lib/slamStore";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useMessenger } from "@/lib/messenger";
+import { useAccountStatus } from "@/lib/accountStatus";
 import { ALL_CURRENCIES, CURRENCY_SYMBOL } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export function Navbar() {
-  const { currentUser, logout, theme, toggleTheme, state, setCurrency, unreadMessages } = useSlam();
+  const { currentUser, logout, theme, toggleTheme, state, setCurrency } = useSlam();
+  const { unreadTotal } = useMessenger();
+  const { trialActive, trialDaysLeft } = useAccountStatus();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
   const link = (to: string, label: string, Icon?: typeof Mic2) => (
@@ -123,13 +127,19 @@ export function Navbar() {
               <Link to="/messages" search={{ u: undefined }} className="relative hidden sm:block">
                 <Button variant="ghost" size="icon" aria-label="Messages">
                   <MessageCircle className="h-4 w-4" />
-                  {unreadMessages > 0 && (
+                  {unreadTotal > 0 && (
                     <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground">
-                      {unreadMessages > 9 ? "9+" : unreadMessages}
+                      {unreadTotal > 9 ? "9+" : unreadTotal}
                     </span>
                   )}
                 </Button>
               </Link>
+              {trialActive && (
+                <Link to="/premium" className="hidden items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/20 xl:inline-flex">
+                  <Crown className="h-3 w-3" />
+                  Essai · {trialDaysLeft} j
+                </Link>
+              )}
               <NotificationBell />
               {canPublish && (
                 <Link to="/publish" className="hidden sm:block">
