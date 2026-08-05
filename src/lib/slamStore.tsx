@@ -711,11 +711,12 @@ export function SlamProvider({ children }: { children: ReactNode }) {
           /* bucket may not exist for this user — ignore */
         }
       }
-      const rpc = supabase.rpc as unknown as (
-        fn: string,
-      ) => Promise<{ error: { message: string } | null }>;
-      const { error } = await rpc("delete_own_account");
-      if (error) return error.message;
+      try {
+        const { deleteMyAccount } = await import("@/lib/account.functions");
+        await deleteMyAccount();
+      } catch (err) {
+        return err instanceof Error ? err.message : "Suppression impossible.";
+      }
       await supabase.auth.signOut();
       setState((s) => ({
         ...s,
