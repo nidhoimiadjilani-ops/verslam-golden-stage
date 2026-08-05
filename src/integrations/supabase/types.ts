@@ -860,36 +860,7 @@ export type Database = {
       }
     }
     Functions: {
-      complete_onboarding: {
-        Args: { _profile_type: string }
-        Returns: {
-          avatar_emoji: string | null
-          avatar_url: string | null
-          bio: string | null
-          created_at: string
-          display_name: string
-          id: string
-          is_premium_artist: boolean
-          is_premium_fan: boolean
-          onboarded: boolean
-          preferred_currency: string
-          premium_artist_since: string | null
-          premium_fan_since: string | null
-          profile_type: string | null
-          trial_ends_at: string | null
-          trial_started_at: string | null
-          updated_at: string
-          username: string | null
-          wallet_balance_eur: number
-        }
-        SetofOptions: {
-          from: "*"
-          to: "profiles"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
-      delete_own_account: { Args: never; Returns: undefined }
+      [_ in never]: never
     }
     Enums: {
       app_role: "admin" | "slameur" | "chanteur" | "fan"
