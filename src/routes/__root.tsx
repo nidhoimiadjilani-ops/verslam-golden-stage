@@ -20,6 +20,7 @@ import "@fontsource/work-sans/700.css";
 import { SlamProvider } from "../lib/slamStore";
 import { Navbar } from "../components/Navbar";
 import { OnboardingGate } from "../components/OnboardingGate";
+import { AccountStatusProvider } from "../lib/accountStatus";
 import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
@@ -128,13 +129,15 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <SlamProvider>
-        <div className="min-h-screen bg-background text-foreground">
-          <Navbar />
-          <OnboardingGate>
-            <Outlet />
-          </OnboardingGate>
-        </div>
-        <Toaster position="top-center" richColors />
+        <AccountStatusProvider>
+          <div className="min-h-screen bg-background text-foreground">
+            <Navbar />
+            <OnboardingGate>
+              <Outlet />
+            </OnboardingGate>
+          </div>
+          <Toaster position="top-center" richColors />
+        </AccountStatusProvider>
       </SlamProvider>
     </QueryClientProvider>
   );
