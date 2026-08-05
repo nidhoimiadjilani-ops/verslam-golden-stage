@@ -21,6 +21,7 @@ import { SlamProvider } from "../lib/slamStore";
 import { Navbar } from "../components/Navbar";
 import { OnboardingGate } from "../components/OnboardingGate";
 import { AccountStatusProvider } from "../lib/accountStatus";
+import { MessengerProvider } from "../lib/messenger";
 import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
@@ -130,13 +131,15 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <SlamProvider>
         <AccountStatusProvider>
-          <div className="min-h-screen bg-background text-foreground">
-            <Navbar />
-            <OnboardingGate>
-              <Outlet />
-            </OnboardingGate>
-          </div>
-          <Toaster position="top-center" richColors />
+          <MessengerProvider>
+            <div className="min-h-screen bg-background text-foreground">
+              <Navbar />
+              <OnboardingGate>
+                <Outlet />
+              </OnboardingGate>
+            </div>
+            <Toaster position="top-center" richColors />
+          </MessengerProvider>
         </AccountStatusProvider>
       </SlamProvider>
     </QueryClientProvider>
