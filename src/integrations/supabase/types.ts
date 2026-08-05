@@ -898,10 +898,7 @@ export type Database = {
       }
     }
     Functions: {
-      is_conversation_member: {
-        Args: { _conversation_id: string; _user_id: string }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
       app_role: "admin" | "slameur" | "chanteur" | "fan"
