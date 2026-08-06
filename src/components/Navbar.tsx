@@ -4,6 +4,8 @@ import { useSlam } from "@/lib/slamStore";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useMessenger } from "@/lib/messenger";
 import { useAccountStatus } from "@/lib/accountStatus";
+import { useI18n } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ALL_CURRENCIES, CURRENCY_SYMBOL } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -13,16 +15,17 @@ export function Navbar() {
   const { currentUser, logout, theme, toggleTheme, state, setCurrency } = useSlam();
   const { unreadTotal } = useMessenger();
   const { trialActive, trialDaysLeft } = useAccountStatus();
+  const { t } = useI18n();
   const path = useRouterState({ select: (s) => s.location.pathname });
 
   const link = (to: string, label: string, Icon?: typeof Mic2) => (
     <Link
       to={to}
-      className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-accent ${
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium transition-colors hover:text-accent ${
         path === to ? "text-accent" : "text-foreground/80"
       }`}
     >
-      {Icon && <Icon className="h-3.5 w-3.5" />} {label}
+      {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />} {t(label)}
     </Link>
   );
 
@@ -40,7 +43,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-5 lg:flex">
+        <nav className="hidden items-center gap-4 lg:flex xl:gap-5">
           {link("/", "Scène", Mic2)}
           {link("/artists", "Artistes", Users)}
           {link("/reels", "Réels", Film)}
@@ -53,8 +56,11 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <div className="hidden xl:block">
+            <LanguageSwitcher />
+          </div>
           <Select value={state.currency} onValueChange={(v) => setCurrency(v as never)}>
-            <SelectTrigger className="hidden h-8 w-[88px] sm:flex" aria-label="Devise">
+            <SelectTrigger className="hidden h-8 w-[88px] xl:flex" aria-label={t("Devise")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -68,7 +74,7 @@ export function Navbar() {
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Menu">
+              <Button variant="ghost" size="icon" className="xl:hidden" aria-label={t("Menu")}>
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -77,8 +83,8 @@ export function Navbar() {
                 <Link to="/atelier" className="flex items-center gap-3 rounded-xl border border-border/60 bg-card/50 px-4 py-3 text-foreground transition-colors hover:border-accent hover:bg-card">
                   <Pencil className="h-5 w-5 text-accent" />
                   <div>
-                    <div className="font-semibold">Atelier</div>
-                    <div className="text-xs text-muted-foreground">Prof IA, dico, correcteur</div>
+                    <div className="font-semibold">{t("Atelier")}</div>
+                    <div className="text-xs text-muted-foreground">{t("Prof IA, dico, correcteur")}</div>
                   </div>
                 </Link>
                 <div className="h-px bg-border" />
@@ -94,12 +100,16 @@ export function Navbar() {
                   {currentUser && link("/premium", "Premium", Crown)}
                   {canPublish && link("/publish", "Publier", PlusCircle)}
                   {canPublish && link("/earnings", "Mes gains", Wallet)}
-                  {currentUser?.role === "fan" && link("/fans", "Mon espace fan", Heart)}
+                  {currentUser?.role === "fan" && link("/fans", "Mon espace", Heart)}
                   {currentUser?.isAdmin && link("/admin", "Admin", Shield)}
                 </div>
                 <div className="h-px bg-border" />
                 <div>
-                  <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Devise</div>
+                  <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">{t("Langue")}</div>
+                  <LanguageSwitcher full />
+                </div>
+                <div>
+                  <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">{t("Devise")}</div>
                   <Select value={state.currency} onValueChange={(v) => setCurrency(v as never)}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -117,7 +127,7 @@ export function Navbar() {
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            aria-label="Basculer le thème"
+            aria-label={t("Basculer le thème")}
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
@@ -125,7 +135,7 @@ export function Navbar() {
           {currentUser ? (
             <>
               <Link to="/messages" search={{ u: undefined }} className="relative hidden sm:block">
-                <Button variant="ghost" size="icon" aria-label="Messages">
+                <Button variant="ghost" size="icon" aria-label={t("Messages")}>
                   <MessageCircle className="h-4 w-4" />
                   {unreadTotal > 0 && (
                     <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground">
@@ -137,20 +147,20 @@ export function Navbar() {
               {trialActive && (
                 <Link to="/premium" className="hidden items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/20 xl:inline-flex">
                   <Crown className="h-3 w-3" />
-                  Essai · {trialDaysLeft} j
+                  {t("Essai")} · {trialDaysLeft} j
                 </Link>
               )}
               <NotificationBell />
               {canPublish && (
                 <Link to="/publish" className="hidden sm:block">
                   <Button size="sm" className="bg-accent-gradient text-accent-foreground hover:opacity-90">
-                    <PlusCircle className="mr-1 h-4 w-4" /> Publier
+                    <PlusCircle className="mr-1 h-4 w-4" /> {t("Publier")}
                   </Button>
                 </Link>
               )}
               {currentUser.isAdmin && (
                 <Link to="/admin">
-                  <Button size="icon" variant="outline" aria-label="Admin">
+                  <Button size="icon" variant="outline" aria-label={t("Admin")}>
                     <Shield className="h-4 w-4" />
                   </Button>
                 </Link>
@@ -167,14 +177,14 @@ export function Navbar() {
                 )}
                 <span className="hidden max-w-[100px] truncate sm:inline">{currentUser.displayName}</span>
               </Link>
-              <Button variant="ghost" size="icon" onClick={() => { void logout(); }} aria-label="Déconnexion">
+              <Button variant="ghost" size="icon" onClick={() => { void logout(); }} aria-label={t("Déconnexion")}>
                 <LogOut className="h-4 w-4" />
               </Button>
             </>
           ) : (
             <Link to="/auth">
               <Button size="sm" className="bg-accent-gradient text-accent-foreground hover:opacity-90">
-                Connexion
+                {t("Connexion")}
               </Button>
             </Link>
           )}

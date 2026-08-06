@@ -13,7 +13,7 @@ export function RoleBadges({ artist, size = "md" }: { artist: Artist; size?: "sm
       )}
       {artist.role === "fan" && (
         <span className={`inline-flex items-center gap-1 rounded-full bg-pink-500/15 text-pink-500 ${pad}`}>
-          <Heart className={cls} /> Fan
+          <Heart className={cls} /> Autre
         </span>
       )}
       {artist.role === "chanteur" && (

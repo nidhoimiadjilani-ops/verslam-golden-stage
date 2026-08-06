@@ -522,6 +522,219 @@ export const LESSONS: Lesson[] = [
     voiceExtract:
       "[solennel] Bonsoir. [souffle long] Je m'appelle personne. // [tendre] Et j'ai trois minutes pour vous dire // **qui je suis vraiment.**",
   },
+  {
+    slug: "chant-poser-le-souffle",
+    level: "Débutant",
+    order: 9,
+    title: "Chanteur — poser le souffle",
+    subtitle: "Appui abdominal, colonne d'air, justesse de départ",
+    emoji: "🫁",
+    readingMinutes: 8,
+    intro:
+      "Un refrain chanté ne tient pas sur la gorge : il tient sur l'air. Avant la mélodie, avant le texte, il y a une colonne d'air stable que tu apprends à doser. Cette leçon te donne les appuis physiques du chant, ceux qui transforment un refrain fragile en refrain qui porte jusqu'au fond de la salle.",
+    sections: [
+      {
+        heading: "La respiration costo-abdominale",
+        paragraphs: [
+          "Le chanteur ne gonfle pas la poitrine : il élargit le bas des côtes et laisse le ventre s'ouvrir. Les épaules restent basses, immobiles. C'est la seule respiration qui permet de tenir une phrase longue sans trembler.",
+          "Pose une main sur le ventre, l'autre sur les côtes flottantes. Inspire par le nez en trois temps : seules tes mains doivent bouger, vers l'extérieur. Expire sur un « ssss » régulier, le plus longtemps possible, sans laisser le son faiblir.",
+        ],
+        keyPoints: [
+          "Épaules basses, nuque longue, mâchoire relâchée.",
+          "Inspiration silencieuse : un bruit d'aspiration = gorge serrée.",
+          "L'expiration se pilote par le ventre, jamais par la gorge.",
+        ],
+        example: {
+          title: "Le « ssss » chronométré",
+          body:
+            "Semaine 1 : tenir 15 secondes.\nSemaine 2 : 25 secondes.\nSemaine 3 : 35 secondes, débit parfaitement régulier.",
+        },
+      },
+      {
+        heading: "L'appui : soutenir sans pousser",
+        paragraphs: [
+          "L'appui, c'est la résistance douce des abdominaux qui freine l'air au lieu de le lâcher d'un coup. Sans appui, la note part trop fort puis s'écroule. Avec appui, elle reste égale du début à la fin.",
+          "Pousser plus fort ne rend pas la voix plus belle : ça la rend criée. La puissance vient de la stabilité de l'air et de la résonance, pas de la force musculaire de la gorge.",
+        ],
+        keyPoints: [
+          "Note égale = air égal.",
+          "Si tu forces, tu perds le vibrato naturel.",
+          "Toute douleur de gorge est un signal d'erreur technique.",
+        ],
+      },
+      {
+        heading: "Attaquer juste",
+        paragraphs: [
+          "La première note du refrain décide de tout. Entends-la mentalement avant de l'émettre : le corps préparera automatiquement la bonne tension des cordes vocales.",
+          "Attaque « douce » : l'air part une fraction de seconde avant le son. Cela évite le coup de glotte, agressif pour la voix et désagréable à l'oreille.",
+        ],
+        keyPoints: [
+          "Pré-entendre la note avant de la chanter.",
+          "Air d'abord, son ensuite.",
+          "Un refrain démarré faux ne se rattrape jamais complètement.",
+        ],
+      },
+    ],
+    toRemember: [
+      "Le chant repose sur l'air, pas sur la gorge.",
+      "Côtes et ventre s'ouvrent ; épaules immobiles.",
+      "Appui = freiner l'air, pas le pousser.",
+      "Pré-entends la première note du refrain.",
+    ],
+    exercise: {
+      title: "Cinq minutes de colonne d'air",
+      steps: [
+        "Deux minutes de « ssss » chronométré, en cherchant la régularité avant la durée.",
+        "Chante la voyelle « ou » sur une seule note pendant 8 secondes, cinq fois, sans variation de volume.",
+        "Reprends le refrain de ton texte en respirant uniquement aux endroits que tu as notés à l'avance.",
+      ],
+    },
+    voiceExtract:
+      "♪ [tendre] Laisse l'air porter ta voix // ♪ jusqu'au dernier rang de la salle ♪",
+    voiceMode: "chant",
+  },
+  {
+    slug: "chant-melodie-et-justesse",
+    level: "Intermédiaire",
+    order: 10,
+    title: "Chanteur — mélodie et justesse",
+    subtitle: "Trouver sa tessiture, construire une ligne mémorable, rester juste",
+    emoji: "🎼",
+    readingMinutes: 9,
+    intro:
+      "Un refrain se retient en une écoute quand sa mélodie est simple, bien placée dans ta voix, et chantée juste. Cette leçon te fait choisir ta tonalité, dessiner une ligne mélodique efficace et corriger la justesse par l'oreille.",
+    sections: [
+      {
+        heading: "Connaître sa tessiture",
+        paragraphs: [
+          "Ta tessiture est la zone où ta voix sonne pleine sans effort. Descends puis monte par demi-tons jusqu'à sentir la gêne : garde les notes confortables, oublie les extrêmes pour un refrain que tu répéteras dix fois par concert.",
+          "Écrire un refrain trop haut est l'erreur la plus fréquente : au studio ça passe, en scène après deux textes, ça casse. Compose une tierce en dessous de ta limite.",
+        ],
+        keyPoints: [
+          "Refrain = zone confortable, jamais la note limite.",
+          "Le point culminant se place sur le mot le plus important.",
+          "Transposer n'est pas tricher : c'est du métier.",
+        ],
+        example: {
+          title: "Cartographie en trois minutes",
+          body:
+            "Note la plus grave confortable : ____\nNote la plus aiguë confortable : ____\nZone de refrain = du milieu jusqu'à une tierce sous l'aigu.",
+        },
+      },
+      {
+        heading: "Une ligne mélodique qui se retient",
+        paragraphs: [
+          "Les refrains mémorables tiennent en quatre à six notes différentes, avec un motif rythmique qui revient. La répétition est ton alliée : le cerveau retient ce qu'il reconnaît.",
+          "Construis un contour : montée sur la question, sommet au milieu, descente apaisée sur la fin. Ce dessin donne au refrain une sensation d'histoire complète en huit secondes.",
+        ],
+        keyPoints: [
+          "Peu de notes, un motif répété.",
+          "Un seul sommet mélodique par refrain.",
+          "La dernière note revient sur la fondamentale : sensation de repos.",
+        ],
+      },
+      {
+        heading: "Travailler la justesse",
+        paragraphs: [
+          "La justesse s'entraîne par l'écoute, pas par la volonté. Chante avec une note de référence tenue (bourdon) et cherche le moment où ta voix « fusionne » avec elle : plus aucun battement dans l'oreille.",
+          "Enregistre-toi systématiquement. Ce que tu crois juste sur le moment est souvent légèrement bas en fin de phrase, quand l'air manque — d'où l'importance de la leçon précédente.",
+        ],
+        keyPoints: [
+          "Bourdon + voix = l'outil de justesse le plus efficace.",
+          "Le manque d'air fait chanter bas.",
+          "Enregistre, écoute, corrige un seul point à la fois.",
+        ],
+      },
+    ],
+    toRemember: [
+      "Compose ton refrain une tierce sous ta limite aiguë.",
+      "Quatre à six notes, un motif répété, un seul sommet.",
+      "La justesse se travaille sur un bourdon.",
+      "Fin de phrase basse = problème de souffle.",
+    ],
+    exercise: {
+      title: "Refrain en trois versions",
+      steps: [
+        "Chante ton refrain dans sa tonalité actuelle et enregistre-le.",
+        "Transpose-le un ton plus bas, puis un ton plus haut, et enregistre les deux.",
+        "Réécoute les trois : garde celle où ta voix reste pleine sans effort, même à la dixième reprise.",
+      ],
+    },
+    voiceExtract:
+      "♪ [lumineux] Quatre notes suffisent // ♪ pour qu'une salle entière chante avec toi ♪",
+    voiceMode: "chant",
+  },
+  {
+    slug: "chant-interpretation-scene",
+    level: "Confirmé",
+    order: 11,
+    title: "Chanteur — interprétation et scène",
+    subtitle: "Alterner slam parlé et refrain chanté, timbre, micro, émotion",
+    emoji: "🎙️",
+    readingMinutes: 9,
+    intro:
+      "Sur VerSlam, la forme reine est couplet parlé / refrain chanté. Tout l'art consiste à passer de l'un à l'autre sans casser l'émotion, et à faire chanter la salle sans jamais crier.",
+    sections: [
+      {
+        heading: "La bascule couplet → refrain",
+        paragraphs: [
+          "Prépare la bascule dès les deux derniers vers du couplet : ralentis légèrement, baisse l'intensité, prends ton air. Le silence d'une demi-seconde avant le refrain vaut mieux qu'un enchaînement précipité.",
+          "À la sortie du refrain, ne retombe pas brutalement dans le parlé : garde une ou deux syllabes portées, puis reviens au timbre parlé. La transition doit s'entendre comme un fondu, pas comme une coupure.",
+        ],
+        keyPoints: [
+          "Ralentir avant le refrain, respirer, attaquer juste.",
+          "Un demi-silence structure mieux qu'un enchaînement rapide.",
+          "Sortie de refrain en fondu, jamais en rupture sèche.",
+        ],
+        example: {
+          title: "Notation de bascule",
+          body:
+            "…et je n'ai plus rien à perdre. [souffle]\n♪ Refrain chanté ♪\n[reprise parlée, voix basse] Alors j'ai marché.",
+        },
+      },
+      {
+        heading: "Timbre et couleurs",
+        paragraphs: [
+          "Une même mélodie change totalement selon la couleur : voix de poitrine pour l'ancrage, voix mixte pour l'élan, voix de tête pour la fragilité. Choisis une couleur par refrain et tiens-la.",
+          "Le souffle audible, les fins de note laissées vibrer, un léger craquement volontaire : ces imperfections choisies rendent l'interprétation humaine. Le refrain parfaitement lisse est le plus vite oublié.",
+        ],
+        keyPoints: [
+          "Une couleur assumée par refrain.",
+          "Voix mixte = passage sans cassure entre grave et aigu.",
+          "L'imperfection choisie touche plus que la perfection lisse.",
+        ],
+      },
+      {
+        heading: "Micro, salle et public",
+        paragraphs: [
+          "En parlé, le micro est à 2-3 cm ; en chanté fort, éloigne-le à 10-15 cm pour éviter la saturation, et rapproche-le sur les passages murmurés. Ce jeu de distance est ta vraie table de mixage.",
+          "Pour faire chanter la salle : chante le refrain une fois seul, une deuxième fois en tendant le micro, la troisième en le laissant partir. Trois répétitions suffisent pour qu'un public l'ait appris.",
+        ],
+        keyPoints: [
+          "Distance micro = volume et intimité.",
+          "Trois répétitions pour apprendre un refrain à une salle.",
+          "Regarde la salle sur le refrain, pas tes pieds.",
+        ],
+      },
+    ],
+    toRemember: [
+      "Prépare la bascule couplet/refrain deux vers à l'avance.",
+      "Une couleur vocale assumée par refrain.",
+      "Gère le volume par la distance micro, pas par la gorge.",
+      "Trois passages du refrain pour embarquer le public.",
+    ],
+    exercise: {
+      title: "Passage scénique complet",
+      steps: [
+        "Écris un couplet parlé de 8 vers et un refrain chanté de 4 vers.",
+        "Enregistre l'enchaînement complet couplet → refrain → couplet, micro à distance variable.",
+        "Réécoute et note : la bascule s'entend-elle comme un fondu ? Le refrain reste-t-il juste à la troisième reprise ?",
+      ],
+    },
+    voiceExtract:
+      "[grave] J'ai marché longtemps sans savoir où. [souffle] // ♪ [ample] Et la ville m'a répondu en chantant ♪",
+    voiceMode: "chant",
+  },
 ];
 
 export function getLessonBySlug(slug: string): Lesson | undefined {
