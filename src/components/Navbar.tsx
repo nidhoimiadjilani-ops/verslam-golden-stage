@@ -43,7 +43,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-4 lg:flex xl:gap-5">
+        <nav className="hidden items-center gap-4 xl:flex 2xl:gap-5">
           {link("/", "Scène", Mic2)}
           {link("/artists", "Artistes", Users)}
           {link("/reels", "Réels", Film)}
@@ -56,11 +56,11 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <div className="hidden xl:block">
+          <div className="hidden 2xl:block">
             <LanguageSwitcher />
           </div>
           <Select value={state.currency} onValueChange={(v) => setCurrency(v as never)}>
-            <SelectTrigger className="hidden h-8 w-[88px] xl:flex" aria-label={t("Devise")}>
+            <SelectTrigger className="hidden h-8 w-[88px] 2xl:flex" aria-label={t("Devise")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -74,7 +74,7 @@ export function Navbar() {
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="xl:hidden" aria-label={t("Menu")}>
+              <Button variant="ghost" size="icon" className="2xl:hidden" aria-label={t("Menu")}>
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
