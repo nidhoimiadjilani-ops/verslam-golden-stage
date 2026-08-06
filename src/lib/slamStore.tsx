@@ -371,6 +371,16 @@ const seedComments: Comment[] = [
   { id: "c4", postId: "p6", authorId: "u_fan_sam", text: "J'ai pensé à ma propre mère. Merci.", createdAt: Date.now() - 5400_000 },
 ];
 
+/**
+ * Seed event dates MUST be module-level constants (never `Date.now()` relative):
+ * a long-lived SSR worker evaluates the module once, so a relative date drifts
+ * out of the "à venir" filter on the server while staying inside it on the
+ * client — which produced an SSR/client hydration mismatch on /events.
+ */
+const SEED_EVENT_CREATED = Date.UTC(2026, 6, 1, 18, 0, 0);
+const SEED_EVENT_1 = Date.UTC(2027, 2, 12, 19, 30, 0);
+const SEED_EVENT_2 = Date.UTC(2027, 3, 24, 20, 0, 0);
+
 const defaultState: State = {
   artists: seedArtists,
   posts: seedPosts,
@@ -394,8 +404,8 @@ const defaultState: State = {
       description: "Une nuit de slam libre, micro ouvert à tous. Entrée libre, chapeau pour les artistes.",
       posterUrl: "https://images.unsplash.com/photo-1505236858219-8359eb29e329?w=1200&q=80",
       location: "Le Sax, Paris 11e",
-      startsAt: Date.now() + 1000 * 60 * 60 * 24 * 7,
-      createdAt: Date.now() - 1000 * 60 * 60 * 24,
+      startsAt: SEED_EVENT_1,
+      createdAt: SEED_EVENT_CREATED,
     },
     {
       id: "ev_seed2",
@@ -404,8 +414,8 @@ const defaultState: State = {
       description: "16 slameurs, 3 manches, un seul roi du verbe. Inscriptions sur place.",
       posterUrl: "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=1200&q=80",
       location: "La Bellevilloise, Paris 20e",
-      startsAt: Date.now() + 1000 * 60 * 60 * 24 * 21,
-      createdAt: Date.now() - 1000 * 60 * 60 * 12,
+      startsAt: SEED_EVENT_2,
+      createdAt: SEED_EVENT_CREATED,
     },
   ],
   albums: [

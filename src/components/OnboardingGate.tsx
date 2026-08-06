@@ -29,9 +29,9 @@ const CHOICES: {
   },
   {
     id: "fan",
-    label: "Fan",
+    label: "Autre",
     icon: Heart,
-    blurb: "Tu écoutes, tu soutiens, tu collectionnes.",
+    blurb: "Tu écoutes, tu soutiens, tu collectionnes — sans publier.",
     perks: ["Soutien direct aux artistes", "Atelier & voix HD en Premium", "Billets et fan-clubs"],
   },
 ];

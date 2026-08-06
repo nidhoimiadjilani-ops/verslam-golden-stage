@@ -4,7 +4,7 @@ import { PostCard } from "@/components/PostCard";
 import { Heart, Star, Users } from "lucide-react";
 
 export const Route = createFileRoute("/fans")({
-  head: () => ({ meta: [{ title: "Mon espace Fan — VerSlam" }] }),
+  head: () => ({ meta: [{ title: "Mon espace Autres — VerSlam" }] }),
   component: FansPage,
 });
 
@@ -32,7 +32,7 @@ function FansPage() {
           <Heart className="h-6 w-6" />
         </div>
         <div>
-          <h1 className="text-3xl font-bold">Mon espace Fan</h1>
+          <h1 className="text-3xl font-bold">Mon espace Autres</h1>
           <p className="text-sm text-muted-foreground">Tes favoris et tes artistes suivis.</p>
         </div>
       </header>

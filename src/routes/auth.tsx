@@ -150,7 +150,7 @@ function AuthPage() {
                     }`}
                   >
                     <Heart className={`mb-1 h-5 w-5 ${role === "fan" ? "text-pink-500" : "text-muted-foreground"}`} />
-                    <div className="text-sm font-bold">Fan</div>
+                    <div className="text-sm font-bold">Autre</div>
                     <div className="mt-1 text-[10px] text-muted-foreground">
                       Soutiens, collectionne, Atelier premium 5€/mois.
                     </div>

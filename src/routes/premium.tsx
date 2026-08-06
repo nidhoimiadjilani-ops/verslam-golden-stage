@@ -93,7 +93,7 @@ function Premium() {
         {/* Fan plan */}
         <div className={`rounded-3xl border-2 p-8 shadow-card-soft ${isFan ? "border-pink-500/40 bg-gradient-to-br from-pink-500/5 via-card to-card shadow-glow" : "border-border bg-card opacity-70"}`}>
           <Heart className="h-10 w-10 text-pink-500" />
-          <h2 className="mt-3 text-2xl font-bold">Fan Premium</h2>
+          <h2 className="mt-3 text-2xl font-bold">Premium Autres</h2>
           <div className="mt-2 text-4xl font-bold text-gradient">5 €<span className="text-base text-muted-foreground">/mois</span></div>
           <ul className="mt-5 space-y-2 text-sm">
             {fanFeatures.map((f, i) => {
@@ -107,14 +107,14 @@ function Premium() {
             })}
           </ul>
           {!isFan ? (
-            <p className="mt-6 text-xs text-muted-foreground">Réservé aux comptes Fan.</p>
+            <p className="mt-6 text-xs text-muted-foreground">Réservé aux comptes « Autre ».</p>
           ) : currentUser.isPremiumFan ? (
             <div className="mt-6 rounded-xl bg-emerald-500/15 px-4 py-3 text-sm text-emerald-600">
-              <Check className="mb-1 h-5 w-5" /> Fan Premium actif depuis le {currentUser.premiumFanSince ? new Date(currentUser.premiumFanSince).toLocaleDateString("fr-FR") : ""}
+              <Check className="mb-1 h-5 w-5" /> Premium Autres actif depuis le {currentUser.premiumFanSince ? new Date(currentUser.premiumFanSince).toLocaleDateString("fr-FR") : ""}
             </div>
           ) : (
             <Button onClick={() => setOpenFan(true)} className="mt-6 w-full bg-pink-500 text-white hover:bg-pink-600">
-              <Heart className="mr-2 h-4 w-4" /> Devenir Fan Premium
+              <Heart className="mr-2 h-4 w-4" /> Passer en Premium Autres
             </Button>
           )}
         </div>
@@ -139,13 +139,13 @@ function Premium() {
       <PaymentModal
         open={openFan}
         onOpenChange={setOpenFan}
-        title="Devenir Fan Premium"
+        title="Passer en Premium Autres"
         description="Abonnement mensuel de 5 €. Accès Atelier premium immédiat."
         amountEUR={5}
         ctaLabel="S'abonner"
         onSuccess={(r) => {
           subscribePremiumFan(r.currency, r.amountInCurrency, r.method);
-          toast.success("Bienvenue dans le club Fan Premium 💜");
+          toast.success("Bienvenue dans le Premium Autres 💜");
         }}
       />
     </main>

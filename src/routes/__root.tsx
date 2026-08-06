@@ -22,6 +22,7 @@ import { Navbar } from "../components/Navbar";
 import { OnboardingGate } from "../components/OnboardingGate";
 import { AccountStatusProvider } from "../lib/accountStatus";
 import { MessengerProvider } from "../lib/messenger";
+import { I18nProvider } from "../lib/i18n";
 import { Toaster } from "../components/ui/sonner";
 
 function NotFoundComponent() {
@@ -112,7 +113,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="fr">
       <head>
         <HeadContent />
       </head>
@@ -129,7 +130,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SlamProvider>
+      <I18nProvider>
+        <SlamProvider>
         <AccountStatusProvider>
           <MessengerProvider>
             <div className="min-h-screen bg-background text-foreground">
@@ -141,7 +143,8 @@ function RootComponent() {
             <Toaster position="top-center" richColors />
           </MessengerProvider>
         </AccountStatusProvider>
-      </SlamProvider>
+        </SlamProvider>
+      </I18nProvider>
     </QueryClientProvider>
   );
 }
