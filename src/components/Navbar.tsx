@@ -56,25 +56,9 @@ export function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden 2xl:block">
-            <LanguageSwitcher />
-          </div>
-          <Select value={state.currency} onValueChange={(v) => setCurrency(v as never)}>
-            <SelectTrigger className="hidden h-8 w-[88px] 2xl:flex" aria-label={t("Devise")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {ALL_CURRENCIES.map((c) => (
-                <SelectItem key={c} value={c}>
-                  {c} {CURRENCY_SYMBOL[c]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="2xl:hidden" aria-label={t("Menu")}>
+              <Button variant="ghost" size="icon" aria-label={t("Menu")}>
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
