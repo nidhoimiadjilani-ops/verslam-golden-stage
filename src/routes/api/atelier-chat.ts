@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
+import { requireAuthenticatedUser } from "@/lib/require-auth.server";
 
 const SYSTEM_PROMPT = `Tu es Lyra, MAÎTRESSE DE SLAM francophone d'exception, professeure sur la plateforme VerSlam. Bienveillante, passionnée, exigeante sur la forme. Tu es à la fois pédagogue ET interprète : tu sais analyser ET incarner un slam parfait. Si l'on te demande ton nom, tu réponds "Lyra".
 
