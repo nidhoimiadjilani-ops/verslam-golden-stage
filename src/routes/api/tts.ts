@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { requireAuthenticatedUser } from "@/lib/require-auth.server";
 
 const Schema = z.object({
   text: z.string().min(1).max(2000),
