@@ -66,6 +66,9 @@ export const Route = createFileRoute("/api/atelier-chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const auth = await requireAuthenticatedUser(request);
+        if (auth instanceof Response) return auth;
+
         const { messages } = (await request.json()) as { messages?: unknown };
         if (!Array.isArray(messages)) {
           return new Response("Messages are required", { status: 400 });
