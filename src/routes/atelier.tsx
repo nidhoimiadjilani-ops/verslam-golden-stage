@@ -36,6 +36,7 @@ import { speakSlam, isSpeechSynthesisSupported, type SpeakHandle } from "@/lib/s
 import { speakSlamComposition } from "@/lib/hdSpeech";
 import { AMBIENT_TRACKS, playAmbient, type AmbientHandle } from "@/lib/ambientTracks";
 import { AtelierLessons } from "@/components/AtelierLessons";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/atelier")({
   head: () => ({
