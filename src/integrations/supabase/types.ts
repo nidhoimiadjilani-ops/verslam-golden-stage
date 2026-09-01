@@ -493,6 +493,35 @@ export type Database = {
           },
         ]
       }
+      post_premium_body: {
+        Row: {
+          body: string
+          created_at: string
+          post_id: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          post_id: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          post_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_premium_body_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       post_unlocks: {
         Row: {
           post_id: string
@@ -898,7 +927,28 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      checkout_confirm: {
+        Args: { _payment_id: string; _provider_ref?: string }
+        Returns: Json
+      }
+      checkout_start: {
+        Args: {
+          _currency?: string
+          _kind: string
+          _provider?: string
+          _qty?: number
+          _target_id: string
+        }
+        Returns: {
+          amount_eur: number
+          payment_id: string
+        }[]
+      }
+      has_post_access: { Args: { _post_id: string }; Returns: boolean }
+      resolve_price: {
+        Args: { _kind: string; _qty: number; _target_id: string }
+        Returns: number
+      }
     }
     Enums: {
       app_role: "admin" | "slameur" | "chanteur" | "fan"
