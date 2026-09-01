@@ -3,15 +3,19 @@
 // browser TTS <-> HD voice without changing callers.
 import type { SpeakHandle } from "./slamSpeech";
 import { speakSlam } from "./slamSpeech";
+import { supabase } from "@/integrations/supabase/client";
 
 async function synthesize(
   text: string,
   opts: { mode?: "slam" | "chant"; voiceId?: string; signal?: AbortSignal } = {},
 ): Promise<Blob | null> {
   try {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) return null;
     const res = await fetch("/api/tts", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       signal: opts.signal,
       body: JSON.stringify({ text, mode: opts.mode ?? "slam", voiceId: opts.voiceId }),
     });

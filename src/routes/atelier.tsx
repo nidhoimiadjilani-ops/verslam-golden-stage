@@ -36,6 +36,7 @@ import { speakSlam, isSpeechSynthesisSupported, type SpeakHandle } from "@/lib/s
 import { speakSlamComposition } from "@/lib/hdSpeech";
 import { AMBIENT_TRACKS, playAmbient, type AmbientHandle } from "@/lib/ambientTracks";
 import { AtelierLessons } from "@/components/AtelierLessons";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/atelier")({
   head: () => ({
@@ -301,7 +302,14 @@ function ProfChat() {
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const speakRef = useRef<SpeakHandle | null>(null);
   const { messages, sendMessage, status } = useChat({
-    transport: new DefaultChatTransport({ api: "/api/atelier-chat" }),
+    transport: new DefaultChatTransport({
+      api: "/api/atelier-chat",
+      headers: async (): Promise<Record<string, string>> => {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        return token ? { Authorization: `Bearer ${token}` } : {};
+      },
+    }),
     onError: (e) => toast.error(e.message || "Erreur de l'IA"),
   });
 
