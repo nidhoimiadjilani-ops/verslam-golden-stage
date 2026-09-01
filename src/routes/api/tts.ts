@@ -15,6 +15,9 @@ export const Route = createFileRoute("/api/tts")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const auth = await requireAuthenticatedUser(request);
+        if (auth instanceof Response) return auth;
+
         let body: unknown;
         try { body = await request.json(); } catch { return new Response("Bad JSON", { status: 400 }); }
         const parsed = Schema.safeParse(body);
