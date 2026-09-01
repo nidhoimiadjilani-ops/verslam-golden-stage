@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const MODEL = "google/gemini-3-flash-preview";
 
@@ -23,6 +24,7 @@ const PoeticEntrySchema = z.object({
 export type PoeticEntry = z.infer<typeof PoeticEntrySchema>;
 
 export const getPoeticEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z.object({ word: z.string().min(1).max(60) }).parse(input),
   )
@@ -61,6 +63,7 @@ const CorrectionSchema = z.object({
 export type CorrectionResult = z.infer<typeof CorrectionSchema>;
 
 export const correctText = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z.object({ text: z.string().min(1).max(5000) }).parse(input),
   )
@@ -100,6 +103,7 @@ const SlamCompositionSchema = z.object({
 export type SlamComposition = z.infer<typeof SlamCompositionSchema>;
 
 export const composeSlam = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z
       .object({

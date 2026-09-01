@@ -301,7 +301,14 @@ function ProfChat() {
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const speakRef = useRef<SpeakHandle | null>(null);
   const { messages, sendMessage, status } = useChat({
-    transport: new DefaultChatTransport({ api: "/api/atelier-chat" }),
+    transport: new DefaultChatTransport({
+      api: "/api/atelier-chat",
+      headers: async () => {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        return token ? { Authorization: `Bearer ${token}` } : {};
+      },
+    }),
     onError: (e) => toast.error(e.message || "Erreur de l'IA"),
   });
 
