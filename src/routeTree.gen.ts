@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StatutRouteImport } from './routes/statut'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as PublishRouteImport } from './routes/publish'
 import { Route as ProRouteImport } from './routes/pro'
@@ -33,6 +34,11 @@ import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
 import { Route as AcademieSlugRouteImport } from './routes/academie.$slug'
 import { Route as EventsIdValidateRouteImport } from './routes/events.$id.validate'
 
+const StatutRoute = StatutRouteImport.update({
+  id: '/statut',
+  path: '/statut',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReelsRoute = ReelsRouteImport.update({
   id: '/reels',
   path: '/reels',
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/reels': typeof ReelsRoute
+  '/statut': typeof StatutRoute
   '/academie/$slug': typeof AcademieSlugRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
@@ -187,6 +194,7 @@ export interface FileRoutesByTo {
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/reels': typeof ReelsRoute
+  '/statut': typeof StatutRoute
   '/academie/$slug': typeof AcademieSlugRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
@@ -213,6 +221,7 @@ export interface FileRoutesById {
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/reels': typeof ReelsRoute
+  '/statut': typeof StatutRoute
   '/academie/$slug': typeof AcademieSlugRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/pro'
     | '/publish'
     | '/reels'
+    | '/statut'
     | '/academie/$slug'
     | '/api/atelier-chat'
     | '/api/tts'
@@ -265,6 +275,7 @@ export interface FileRouteTypes {
     | '/pro'
     | '/publish'
     | '/reels'
+    | '/statut'
     | '/academie/$slug'
     | '/api/atelier-chat'
     | '/api/tts'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/pro'
     | '/publish'
     | '/reels'
+    | '/statut'
     | '/academie/$slug'
     | '/api/atelier-chat'
     | '/api/tts'
@@ -316,6 +328,7 @@ export interface RootRouteChildren {
   ProRoute: typeof ProRoute
   PublishRoute: typeof PublishRoute
   ReelsRoute: typeof ReelsRoute
+  StatutRoute: typeof StatutRoute
   AcademieSlugRoute: typeof AcademieSlugRoute
   ApiAtelierChatRoute: typeof ApiAtelierChatRoute
   ApiTtsRoute: typeof ApiTtsRoute
@@ -329,6 +342,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/statut': {
+      id: '/statut'
+      path: '/statut'
+      fullPath: '/statut'
+      preLoaderRoute: typeof StatutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reels': {
       id: '/reels'
       path: '/reels'
@@ -529,6 +549,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProRoute: ProRoute,
   PublishRoute: PublishRoute,
   ReelsRoute: ReelsRoute,
+  StatutRoute: StatutRoute,
   AcademieSlugRoute: AcademieSlugRoute,
   ApiAtelierChatRoute: ApiAtelierChatRoute,
   ApiTtsRoute: ApiTtsRoute,

@@ -131,6 +131,7 @@ function Premium() {
         description="Abonnement mensuel de 10 €. Activé immédiatement."
         amountEUR={10}
         ctaLabel="S'abonner"
+        checkout={{ kind: "premium_artist" }}
         onSuccess={(r) => {
           subscribePremium(r.currency, r.amountInCurrency, r.method);
           toast.success("Bienvenue dans le club Artiste Premium ⭐");
@@ -143,6 +144,7 @@ function Premium() {
         description="Abonnement mensuel de 5 €. Accès Atelier premium immédiat."
         amountEUR={5}
         ctaLabel="S'abonner"
+        checkout={{ kind: "premium_fan" }}
         onSuccess={(r) => {
           subscribePremiumFan(r.currency, r.amountInCurrency, r.method);
           toast.success("Bienvenue dans le Premium Autres 💜");

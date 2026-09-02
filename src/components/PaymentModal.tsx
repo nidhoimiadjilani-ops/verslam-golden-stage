@@ -24,6 +24,8 @@ import {
   format,
   type CurrencyCode,
 } from "@/lib/currency";
+import { runCheckout, isServerTarget, type CheckoutIntent } from "@/lib/checkout";
+import { toast } from "sonner";
 
 const METHODS: { id: PaymentMethod; label: string; icon: typeof CreditCard; tag: string }[] = [
   { id: "card", label: "Carte bancaire", icon: CreditCard, tag: "Visa / Mastercard" },
@@ -39,6 +41,9 @@ export type PaymentResult = {
   currency: CurrencyCode;
   amountInCurrency: number;
   method: PaymentMethod;
+  /** Present when the purchase was settled server-side. */
+  paymentId?: string;
+  grant?: Record<string, unknown>;
 };
 
 export function PaymentModal({
@@ -49,6 +54,7 @@ export function PaymentModal({
   amountEUR,
   ctaLabel = "Payer",
   onSuccess,
+  checkout,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -57,6 +63,11 @@ export function PaymentModal({
   amountEUR: number;
   ctaLabel?: string;
   onSuccess: (r: PaymentResult) => void;
+  /**
+   * When provided and the target exists in the database, the price and the
+   * entitlement are resolved server-side — the browser never sets the amount.
+   */
+  checkout?: CheckoutIntent;
 }) {
   const { state } = useSlam();
   const [currency, setCurrency] = useState<CurrencyCode>(state.currency);
@@ -65,16 +76,34 @@ export function PaymentModal({
 
   const converted = useMemo(() => convert(amountEUR, "EUR", currency), [amountEUR, currency]);
 
+  const finish = (extra?: { paymentId?: string; grant?: Record<string, unknown> }) => {
+    setPhase("done");
+    setTimeout(() => {
+      onSuccess({ currency, amountInCurrency: converted, method, ...extra });
+      setPhase("form");
+      onOpenChange(false);
+    }, 800);
+  };
+
   const pay = () => {
     setPhase("processing");
-    setTimeout(() => {
-      setPhase("done");
-      setTimeout(() => {
-        onSuccess({ currency, amountInCurrency: converted, method });
+    const serverSide = checkout && isServerTarget(checkout);
+    if (!serverSide) {
+      setTimeout(() => finish(), 1400);
+      return;
+    }
+    void (async () => {
+      try {
+        const res = await runCheckout(
+          { ...checkout!, provider: method, currency },
+          `sim_${Date.now().toString(36)}`,
+        );
+        finish({ paymentId: res.paymentId, grant: res.grant });
+      } catch (err) {
         setPhase("form");
-        onOpenChange(false);
-      }, 800);
-    }, 1400);
+        toast.error(err instanceof Error ? err.message : "Paiement refusé.");
+      }
+    })();
   };
 
   return (

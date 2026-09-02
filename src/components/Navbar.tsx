@@ -129,7 +129,7 @@ export function Navbar() {
                 </Button>
               </Link>
               {trialActive && (
-                <Link to="/premium" className="hidden items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/20 xl:inline-flex">
+                <Link to="/statut" className="hidden items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/20 xl:inline-flex">
                   <Crown className="h-3 w-3" />
                   {t("Essai")} · {trialDaysLeft} j
                 </Link>
