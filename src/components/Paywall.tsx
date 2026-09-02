@@ -16,15 +16,32 @@ export function firstStanza(text: string) {
 export function TextPaywall({ post }: { post: Post }) {
   const { hasUnlocked, currentUser, purchaseUnlock } = useSlam();
   const [open, setOpen] = useState(false);
+  const [serverBody, setServerBody] = useState<string | null>(null);
 
   const owns = currentUser?.id === post.authorId;
   const unlocked = hasUnlocked(post.id);
   const shouldGate = !!post.premium && !owns && !unlocked && !!post.priceEUR;
 
+  // The full text of a paid post never travels to unentitled clients: it lives
+  // in a protected table and is fetched only once access is granted.
+  useEffect(() => {
+    let alive = true;
+    if (!post.premium || shouldGate) {
+      setServerBody(null);
+      return;
+    }
+    void fetchPremiumBody(post.id).then((b) => {
+      if (alive) setServerBody(b);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [post.id, post.premium, shouldGate]);
+
   if (!shouldGate) {
     return (
       <p className="whitespace-pre-line font-serif text-[15px] leading-relaxed text-foreground/90">
-        {post.content}
+        {serverBody ?? post.content}
       </p>
     );
   }
