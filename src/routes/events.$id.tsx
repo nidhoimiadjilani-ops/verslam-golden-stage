@@ -9,6 +9,7 @@ import { PaymentModal, type PaymentResult } from "@/components/PaymentModal";
 import { format } from "@/lib/currency";
 import { issueTickets, userTickets, ticketStats, type Ticket as TicketT } from "@/lib/tickets";
 import { TicketQR } from "@/components/TicketQR";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/events/$id")({
   component: EventDetailPage,
@@ -32,6 +33,25 @@ function EventDetailPage() {
   const [qty, setQty] = useState(1);
   const [payOpen, setPayOpen] = useState(false);
   const [showQR, setShowQR] = useState(false);
+  // Official ticket category (price + quota live in the database).
+  const [ticketTypeId, setTicketTypeId] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    if (!/^[0-9a-f-]{36}$/i.test(event.id)) return;
+    void supabase
+      .from("ticket_types")
+      .select("id, price_eur")
+      .eq("event_id", event.id)
+      .order("price_eur", { ascending: true })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (alive) setTicketTypeId(data?.id ?? null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [event.id]);
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -328,6 +348,7 @@ function EventDetailPage() {
           description={`${qty} × ${priceEUR} € · ${event.location}`}
           amountEUR={priceEUR * qty}
           ctaLabel={qty > 1 ? `Payer ${qty} billets` : "Payer mon billet"}
+          checkout={ticketTypeId ? { kind: "ticket", targetId: ticketTypeId, qty } : undefined}
           onSuccess={onPaid}
         />
       )}
