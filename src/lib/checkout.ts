@@ -60,7 +60,7 @@ export async function startCheckout(intent: CheckoutIntent): Promise<StartedChec
 export async function confirmCheckout(paymentId: string, providerRef?: string) {
   const { data, error } = await supabase.rpc("checkout_confirm", {
     _payment_id: paymentId,
-    _provider_ref: providerRef ?? null,
+    _provider_ref: providerRef ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data as Record<string, unknown>;
