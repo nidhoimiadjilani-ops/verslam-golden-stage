@@ -24,6 +24,8 @@ import {
   format,
   type CurrencyCode,
 } from "@/lib/currency";
+import { runCheckout, isServerTarget, type CheckoutIntent } from "@/lib/checkout";
+import { toast } from "sonner";
 
 const METHODS: { id: PaymentMethod; label: string; icon: typeof CreditCard; tag: string }[] = [
   { id: "card", label: "Carte bancaire", icon: CreditCard, tag: "Visa / Mastercard" },
