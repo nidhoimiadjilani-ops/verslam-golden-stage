@@ -9,6 +9,7 @@ import { AvatarUpload } from "@/components/AvatarUpload";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
+import { frenchAuthError, normalizeEmail } from "@/lib/authErrors";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
