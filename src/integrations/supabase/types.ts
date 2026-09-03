@@ -945,6 +945,20 @@ export type Database = {
         }[]
       }
       has_post_access: { Args: { _post_id: string }; Returns: boolean }
+      list_members: {
+        Args: never
+        Returns: {
+          avatar_emoji: string
+          avatar_url: string
+          bio: string
+          display_name: string
+          id: string
+          is_premium_artist: boolean
+          is_premium_fan: boolean
+          profile_type: string
+          username: string
+        }[]
+      }
       resolve_price: {
         Args: { _kind: string; _qty: number; _target_id: string }
         Returns: number
