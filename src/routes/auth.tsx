@@ -9,6 +9,7 @@ import { AvatarUpload } from "@/components/AvatarUpload";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
+import { frenchAuthError, normalizeEmail } from "@/lib/authErrors";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -32,6 +33,7 @@ function AuthPage() {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
   const [oauthBusy, setOauthBusy] = useState<"google" | "apple" | null>(null);
 
@@ -43,14 +45,16 @@ function AuthPage() {
         redirect_uri: window.location.origin,
       });
       if (result.error) {
-        const msg = (result.error as Error).message || "Connexion impossible.";
+        const msg = frenchAuthError(result.error);
         setError(msg);
         toast.error(msg);
       } else if (!result.redirected) {
         navigate({ to: "/" });
       }
-    } catch (e: any) {
-      setError(e?.message || "Connexion impossible.");
+    } catch (e) {
+      const msg = frenchAuthError(e);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setOauthBusy(null);
     }
@@ -68,18 +72,46 @@ function AuthPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setInfo("");
     setBusy(true);
     try {
       if (mode === "login") {
         const r = await login(email, password);
         if (r.error) return setError(r.error);
+        toast.success("Content de te revoir !");
       } else {
-        if (!username || !displayName) return setError("Tous les champs sont requis.");
+        if (!username.trim() || !displayName.trim()) return setError("Nom d'artiste et pseudo sont requis.");
         const r = await signup({ email, password, username, displayName, role });
         if (r.error) return setError(r.error);
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) {
+          setInfo("Compte créé ! Ouvre l'email de confirmation qu'on vient de t'envoyer pour activer ton accès.");
+          setMode("login");
+          setPassword("");
+          return;
+        }
         if (photoFile) await uploadAvatar(photoFile);
+        toast.success("Bienvenue sur VerSlam — 7 jours de Premium offerts !");
       }
       navigate({ to: "/" });
+    } catch (err) {
+      setError(frenchAuthError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resetPassword = async () => {
+    const mail = normalizeEmail(email);
+    if (!mail) return setError("Entre ton email pour recevoir le lien de réinitialisation.");
+    setBusy(true);
+    setError("");
+    try {
+      const { error: e } = await supabase.auth.resetPasswordForEmail(mail, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (e) setError(frenchAuthError(e));
+      else setInfo("Lien de réinitialisation envoyé. Vérifie ta boîte mail.");
     } finally {
       setBusy(false);
     }
@@ -184,12 +216,36 @@ function AuthPage() {
           </div>
           <div>
             <Label htmlFor="pwd">Mot de passe</Label>
-            <Input id="pwd" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <Input
+              id="pwd"
+              type="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
+            />
+            {mode === "signup" && (
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                8 caractères minimum. Évite les mots de passe trop courants.
+              </p>
+            )}
           </div>
           {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+          {info && <p className="rounded-md bg-accent/10 px-3 py-2 text-sm text-accent">{info}</p>}
           <Button type="submit" disabled={busy} className="w-full bg-accent-gradient text-accent-foreground hover:opacity-90">
             {busy ? "…" : mode === "login" ? "Se connecter" : "Créer mon compte"}
           </Button>
+          {mode === "login" && (
+            <button
+              type="button"
+              onClick={() => void resetPassword()}
+              disabled={busy}
+              className="w-full text-center text-xs text-muted-foreground hover:text-accent hover:underline"
+            >
+              Mot de passe oublié ?
+            </button>
+          )}
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
