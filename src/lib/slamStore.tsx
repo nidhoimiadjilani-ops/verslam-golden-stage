@@ -680,25 +680,46 @@ export function SlamProvider({ children }: { children: ReactNode }) {
     theme,
     toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")),
     signup: async ({ username, email, password, displayName, role, avatarUrl }) => {
+      const mail = normalizeEmail(email);
+      const invalid = validateCredentials(mail, password);
+      if (invalid) return { id: null, error: invalid };
       const redirect = typeof window !== "undefined" ? window.location.origin : undefined;
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: redirect,
-          data: { username, display_name: displayName, role, avatar_url: avatarUrl },
-        },
-      });
-      if (error) return { id: null, error: error.message };
-      const uid = data.user?.id ?? null;
-      if (data.session) await hydrateFromSession(data.session);
-      return { id: uid, error: null };
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: mail,
+          password,
+          options: {
+            emailRedirectTo: redirect,
+            data: {
+              username: username.trim().toLowerCase().replace(/\s+/g, "."),
+              display_name: displayName.trim(),
+              // The database trigger reads `profile_type` to create the profile,
+              // grant the matching role and start the 7-day trial.
+              profile_type: role,
+              role,
+              avatar_url: avatarUrl,
+            },
+          },
+        });
+        if (error) return { id: null, error: frenchAuthError(error) };
+        const uid = data.user?.id ?? null;
+        if (data.session) await hydrateFromSession(data.session);
+        return { id: uid, error: null };
+      } catch (e) {
+        return { id: null, error: frenchAuthError(e) };
+      }
     },
     login: async (email, password) => {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) return { id: null, error: error.message };
-      if (data.session) await hydrateFromSession(data.session);
-      return { id: data.user?.id ?? null, error: null };
+      const mail = normalizeEmail(email);
+      if (!mail || !password) return { id: null, error: "Renseigne ton email et ton mot de passe." };
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: mail, password });
+        if (error) return { id: null, error: frenchAuthError(error) };
+        if (data.session) await hydrateFromSession(data.session);
+        return { id: data.user?.id ?? null, error: null };
+      } catch (e) {
+        return { id: null, error: frenchAuthError(e) };
+      }
     },
     logout: async () => {
       await supabase.auth.signOut();
