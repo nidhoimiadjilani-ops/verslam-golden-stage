@@ -214,12 +214,36 @@ function AuthPage() {
           </div>
           <div>
             <Label htmlFor="pwd">Mot de passe</Label>
-            <Input id="pwd" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <Input
+              id="pwd"
+              type="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
+            />
+            {mode === "signup" && (
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                8 caractères minimum. Évite les mots de passe trop courants.
+              </p>
+            )}
           </div>
           {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+          {info && <p className="rounded-md bg-accent/10 px-3 py-2 text-sm text-accent">{info}</p>}
           <Button type="submit" disabled={busy} className="w-full bg-accent-gradient text-accent-foreground hover:opacity-90">
             {busy ? "…" : mode === "login" ? "Se connecter" : "Créer mon compte"}
           </Button>
+          {mode === "login" && (
+            <button
+              type="button"
+              onClick={() => void resetPassword()}
+              disabled={busy}
+              className="w-full text-center text-xs text-muted-foreground hover:text-accent hover:underline"
+            >
+              Mot de passe oublié ?
+            </button>
+          )}
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
