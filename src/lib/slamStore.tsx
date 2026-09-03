@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { CurrencyCode } from "./currency";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session } from "@supabase/supabase-js";
+import { frenchAuthError, normalizeEmail, validateCredentials } from "./authErrors";
 
 export type MediaType = "text" | "audio" | "video" | "image";
 export type Role = "slameur" | "chanteur" | "fan";
