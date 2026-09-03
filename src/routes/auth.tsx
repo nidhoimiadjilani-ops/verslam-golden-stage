@@ -45,14 +45,16 @@ function AuthPage() {
         redirect_uri: window.location.origin,
       });
       if (result.error) {
-        const msg = (result.error as Error).message || "Connexion impossible.";
+        const msg = frenchAuthError(result.error);
         setError(msg);
         toast.error(msg);
       } else if (!result.redirected) {
         navigate({ to: "/" });
       }
-    } catch (e: any) {
-      setError(e?.message || "Connexion impossible.");
+    } catch (e) {
+      const msg = frenchAuthError(e);
+      setError(msg);
+      toast.error(msg);
     } finally {
       setOauthBusy(null);
     }
