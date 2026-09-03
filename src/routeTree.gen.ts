@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as StatutRouteImport } from './routes/statut'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReelsRouteImport } from './routes/reels'
 import { Route as PublishRouteImport } from './routes/publish'
 import { Route as ProRouteImport } from './routes/pro'
@@ -37,6 +38,11 @@ import { Route as EventsIdValidateRouteImport } from './routes/events.$id.valida
 const StatutRoute = StatutRouteImport.update({
   id: '/statut',
   path: '/statut',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReelsRoute = ReelsRouteImport.update({
@@ -168,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/reels': typeof ReelsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/statut': typeof StatutRoute
   '/academie/$slug': typeof AcademieSlugRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/reels': typeof ReelsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/statut': typeof StatutRoute
   '/academie/$slug': typeof AcademieSlugRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
@@ -221,6 +229,7 @@ export interface FileRoutesById {
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
   '/reels': typeof ReelsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/statut': typeof StatutRoute
   '/academie/$slug': typeof AcademieSlugRoute
   '/api/atelier-chat': typeof ApiAtelierChatRoute
@@ -249,6 +258,7 @@ export interface FileRouteTypes {
     | '/pro'
     | '/publish'
     | '/reels'
+    | '/reset-password'
     | '/statut'
     | '/academie/$slug'
     | '/api/atelier-chat'
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/pro'
     | '/publish'
     | '/reels'
+    | '/reset-password'
     | '/statut'
     | '/academie/$slug'
     | '/api/atelier-chat'
@@ -301,6 +312,7 @@ export interface FileRouteTypes {
     | '/pro'
     | '/publish'
     | '/reels'
+    | '/reset-password'
     | '/statut'
     | '/academie/$slug'
     | '/api/atelier-chat'
@@ -328,6 +340,7 @@ export interface RootRouteChildren {
   ProRoute: typeof ProRoute
   PublishRoute: typeof PublishRoute
   ReelsRoute: typeof ReelsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   StatutRoute: typeof StatutRoute
   AcademieSlugRoute: typeof AcademieSlugRoute
   ApiAtelierChatRoute: typeof ApiAtelierChatRoute
@@ -347,6 +360,13 @@ declare module '@tanstack/react-router' {
       path: '/statut'
       fullPath: '/statut'
       preLoaderRoute: typeof StatutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reels': {
@@ -549,6 +569,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProRoute: ProRoute,
   PublishRoute: PublishRoute,
   ReelsRoute: ReelsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   StatutRoute: StatutRoute,
   AcademieSlugRoute: AcademieSlugRoute,
   ApiAtelierChatRoute: ApiAtelierChatRoute,
