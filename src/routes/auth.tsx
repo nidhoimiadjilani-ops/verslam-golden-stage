@@ -68,18 +68,46 @@ function AuthPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setInfo("");
     setBusy(true);
     try {
       if (mode === "login") {
         const r = await login(email, password);
         if (r.error) return setError(r.error);
+        toast.success("Content de te revoir !");
       } else {
-        if (!username || !displayName) return setError("Tous les champs sont requis.");
+        if (!username.trim() || !displayName.trim()) return setError("Nom d'artiste et pseudo sont requis.");
         const r = await signup({ email, password, username, displayName, role });
         if (r.error) return setError(r.error);
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) {
+          setInfo("Compte créé ! Ouvre l'email de confirmation qu'on vient de t'envoyer pour activer ton accès.");
+          setMode("login");
+          setPassword("");
+          return;
+        }
         if (photoFile) await uploadAvatar(photoFile);
+        toast.success("Bienvenue sur VerSlam — 7 jours de Premium offerts !");
       }
       navigate({ to: "/" });
+    } catch (err) {
+      setError(frenchAuthError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resetPassword = async () => {
+    const mail = normalizeEmail(email);
+    if (!mail) return setError("Entre ton email pour recevoir le lien de réinitialisation.");
+    setBusy(true);
+    setError("");
+    try {
+      const { error: e } = await supabase.auth.resetPasswordForEmail(mail, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (e) setError(frenchAuthError(e));
+      else setInfo("Lien de réinitialisation envoyé. Vérifie ta boîte mail.");
     } finally {
       setBusy(false);
     }
