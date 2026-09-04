@@ -175,9 +175,11 @@ export function MessengerProvider({ children }: { children: ReactNode }) {
         return found.id;
       }
 
+      // The table enforces `user_a < user_b` so a pair has exactly one row.
+      const [a, z] = userId < peerId ? [userId, peerId] : [peerId, userId];
       const { data: created, error } = await supabase
         .from("conversations")
-        .insert({ user_a: userId, user_b: peerId })
+        .insert({ user_a: a, user_b: z })
         .select("id, user_a, user_b, last_message_at")
         .single();
       if (error || !created) throw new Error(error?.message ?? "Conversation impossible.");
