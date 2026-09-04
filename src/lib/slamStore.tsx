@@ -571,6 +571,10 @@ interface Ctx {
   toggleTheme: () => void;
 }
 
+/** Public profile columns readable by signed-in members (wallet excluded). */
+const PROFILE_COLUMNS =
+  "id, username, display_name, bio, avatar_emoji, avatar_url, profile_type, is_premium_artist, premium_artist_since, is_premium_fan, premium_fan_since, onboarded, trial_started_at, trial_ends_at, created_at";
+
 const SlamCtx = createContext<Ctx | null>(null);
 
 export function SlamProvider({ children }: { children: ReactNode }) {
@@ -614,6 +618,47 @@ export function SlamProvider({ children }: { children: ReactNode }) {
   };
 
   // ---- Supabase auth integration ----
+  /**
+   * Load the real member directory (public columns only — the wallet balance is
+   * not readable from the client) and merge it into the artist list so users can
+   * find and message each other.
+   */
+  async function loadDirectory() {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select(PROFILE_COLUMNS)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error || !data) return;
+    setState((s) => {
+      const byId = new Map(s.artists.map((a) => [a.id, a]));
+      for (const p of data) {
+        const previous = byId.get(p.id);
+        const role: Role =
+          p.profile_type === "slameur" || p.profile_type === "chanteur" ? p.profile_type : "fan";
+        byId.set(p.id, {
+          ...(previous ?? {
+            id: p.id,
+            email: "",
+            password: "",
+            followedArtists: [],
+            favorites: [],
+          }),
+          id: p.id,
+          username: p.username || p.id.slice(0, 8),
+          displayName: p.display_name || p.username || "Membre",
+          bio: p.bio || previous?.bio || "",
+          avatar: p.avatar_emoji || previous?.avatar || (role === "fan" ? "💜" : "🎤"),
+          avatarUrl: p.avatar_url || previous?.avatarUrl,
+          role,
+          isPremium: !!p.is_premium_artist,
+          isPremiumFan: !!p.is_premium_fan,
+        } as Artist);
+      }
+      return { ...s, artists: Array.from(byId.values()) };
+    });
+  }
+
   async function hydrateFromSession(session: Session | null) {
     if (!session?.user) {
       setState((s) => ({ ...s, currentUserId: null }));
@@ -622,7 +667,7 @@ export function SlamProvider({ children }: { children: ReactNode }) {
     const uid = session.user.id;
     const email = session.user.email ?? "";
     const [{ data: profile }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
+      supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", uid).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", uid),
     ]);
     const roleList = (roles ?? []).map((r) => r.role as string);
@@ -659,6 +704,7 @@ export function SlamProvider({ children }: { children: ReactNode }) {
       };
       return { ...s, artists: [merged, ...others], currentUserId: uid };
     });
+    void loadDirectory();
   }
 
   useEffect(() => {
