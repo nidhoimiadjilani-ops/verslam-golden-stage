@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { checkoutConfirmFn, checkoutStartFn } from "@/lib/checkout.functions";
 
 /**
  * Server-controlled checkout.
