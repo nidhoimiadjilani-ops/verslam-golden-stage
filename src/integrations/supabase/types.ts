@@ -895,6 +895,45 @@ export type Database = {
       }
     }
     Views: {
+      directory_profiles: {
+        Row: {
+          avatar_emoji: string | null
+          avatar_url: string | null
+          bio: string | null
+          created_at: string | null
+          display_name: string | null
+          id: string | null
+          is_premium_artist: boolean | null
+          is_premium_fan: boolean | null
+          profile_type: string | null
+          username: string | null
+        }
+        Insert: {
+          avatar_emoji?: string | null
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          id?: string | null
+          is_premium_artist?: boolean | null
+          is_premium_fan?: boolean | null
+          profile_type?: string | null
+          username?: string | null
+        }
+        Update: {
+          avatar_emoji?: string | null
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string | null
+          display_name?: string | null
+          id?: string | null
+          is_premium_artist?: boolean | null
+          is_premium_fan?: boolean | null
+          profile_type?: string | null
+          username?: string | null
+        }
+        Relationships: []
+      }
       public_profiles: {
         Row: {
           avatar_emoji: string | null
@@ -928,7 +967,7 @@ export type Database = {
     }
     Functions: {
       checkout_confirm: {
-        Args: { _payment_id: string; _provider_ref?: string }
+        Args: { _payment_id: string; _provider_ref?: string; _user_id: string }
         Returns: Json
       }
       checkout_start: {
@@ -938,6 +977,7 @@ export type Database = {
           _provider?: string
           _qty?: number
           _target_id: string
+          _user_id: string
         }
         Returns: {
           amount_eur: number
