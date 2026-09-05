@@ -1004,6 +1004,11 @@ export type Database = {
         Args: { _kind: string; _qty: number; _target_id: string }
         Returns: number
       }
+      svc_complete_onboarding: {
+        Args: { _profile_type: string; _user_id: string }
+        Returns: Json
+      }
+      svc_delete_user_account: { Args: { _user_id: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "slameur" | "chanteur" | "fan"
