@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { checkoutConfirmFn, checkoutStartFn } from "@/lib/checkout.functions";
 
 /**
  * Server-controlled checkout.
@@ -41,29 +42,21 @@ export function isServerTarget(intent: CheckoutIntent): boolean {
 }
 
 export async function startCheckout(intent: CheckoutIntent): Promise<StartedCheckout> {
-  const { data, error } = await supabase.rpc("checkout_start", {
-    _kind: intent.kind,
-    _target_id: (intent.targetId ?? null) as string,
-    _qty: intent.qty ?? 1,
-    _provider: intent.provider ?? "card",
-    _currency: intent.currency ?? "EUR",
+  return checkoutStartFn({
+    data: {
+      kind: intent.kind,
+      targetId: (intent.targetId ?? null) as string | null,
+      qty: intent.qty ?? 1,
+      provider: intent.provider ?? "card",
+      currency: intent.currency ?? "EUR",
+    },
   });
-  if (error) throw new Error(error.message);
-  const row = Array.isArray(data) ? data[0] : data;
-  if (!row) throw new Error("Paiement impossible à ouvrir.");
-  return {
-    paymentId: (row as { payment_id: string }).payment_id,
-    amountEUR: Number((row as { amount_eur: number }).amount_eur),
-  };
 }
 
 export async function confirmCheckout(paymentId: string, providerRef?: string) {
-  const { data, error } = await supabase.rpc("checkout_confirm", {
-    _payment_id: paymentId,
-    _provider_ref: providerRef ?? undefined,
+  return checkoutConfirmFn({
+    data: { paymentId, providerRef: providerRef ?? undefined },
   });
-  if (error) throw new Error(error.message);
-  return data as Record<string, unknown>;
 }
 
 /** Full flow used by the payment modal. Returns the grant payload. */

@@ -624,9 +624,13 @@ export function SlamProvider({ children }: { children: ReactNode }) {
    * find and message each other.
    */
   async function loadDirectory() {
+    // Reads the public directory table (synced from profiles, financial fields
+    // like the wallet balance and trial dates are never exposed there).
     const { data, error } = await supabase
-      .from("profiles")
-      .select(PROFILE_COLUMNS)
+      .from("directory_profiles" as "profiles")
+      .select(
+        "id, username, display_name, bio, avatar_emoji, avatar_url, profile_type, is_premium_artist, is_premium_fan, created_at",
+      )
       .order("created_at", { ascending: false })
       .limit(200);
     if (error || !data) return;
