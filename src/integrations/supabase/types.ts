@@ -280,6 +280,60 @@ export type Database = {
           },
         ]
       }
+      directory_profiles: {
+        Row: {
+          avatar_emoji: string | null
+          avatar_url: string | null
+          bio: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          is_premium_artist: boolean
+          is_premium_fan: boolean
+          profile_type: string | null
+          username: string | null
+        }
+        Insert: {
+          avatar_emoji?: string | null
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name?: string | null
+          id: string
+          is_premium_artist?: boolean
+          is_premium_fan?: boolean
+          profile_type?: string | null
+          username?: string | null
+        }
+        Update: {
+          avatar_emoji?: string | null
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          is_premium_artist?: boolean
+          is_premium_fan?: boolean
+          profile_type?: string | null
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "directory_profiles_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "directory_profiles_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           author_id: string
@@ -895,45 +949,6 @@ export type Database = {
       }
     }
     Views: {
-      directory_profiles: {
-        Row: {
-          avatar_emoji: string | null
-          avatar_url: string | null
-          bio: string | null
-          created_at: string | null
-          display_name: string | null
-          id: string | null
-          is_premium_artist: boolean | null
-          is_premium_fan: boolean | null
-          profile_type: string | null
-          username: string | null
-        }
-        Insert: {
-          avatar_emoji?: string | null
-          avatar_url?: string | null
-          bio?: string | null
-          created_at?: string | null
-          display_name?: string | null
-          id?: string | null
-          is_premium_artist?: boolean | null
-          is_premium_fan?: boolean | null
-          profile_type?: string | null
-          username?: string | null
-        }
-        Update: {
-          avatar_emoji?: string | null
-          avatar_url?: string | null
-          bio?: string | null
-          created_at?: string | null
-          display_name?: string | null
-          id?: string | null
-          is_premium_artist?: boolean | null
-          is_premium_fan?: boolean | null
-          profile_type?: string | null
-          username?: string | null
-        }
-        Relationships: []
-      }
       public_profiles: {
         Row: {
           avatar_emoji: string | null
