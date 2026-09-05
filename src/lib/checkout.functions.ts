@@ -13,6 +13,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type RpcResult = { data: unknown; error: { message: string } | null };
 type Rpc = (fn: string, args: Record<string, unknown>) => Promise<RpcResult>;
+type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
 async function adminRpc(): Promise<Rpc> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
