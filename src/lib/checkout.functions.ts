@@ -64,5 +64,5 @@ export const checkoutConfirmFn = createServerFn({ method: "POST" })
       _provider_ref: data.providerRef ?? null,
     });
     if (error) throw new Error(error.message);
-    return (grant ?? {}) as Record<string, unknown>;
+    return (grant ?? {}) as Record<string, Json>;
   });
