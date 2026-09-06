@@ -22,6 +22,7 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as EarningsRouteImport } from './routes/earnings'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AtelierRouteImport } from './routes/atelier'
+import { Route as AdministrationRouteImport } from './routes/administration'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FanclubsIndexRouteImport } from './routes/fanclubs.index'
@@ -101,6 +102,11 @@ const AtelierRoute = AtelierRouteImport.update({
   path: '/atelier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdministrationRoute = AdministrationRouteImport.update({
+  id: '/administration',
+  path: '/administration',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -170,6 +176,7 @@ const EventsIdValidateRoute = EventsIdValidateRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/administration': typeof AdministrationRoute
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/administration': typeof AdministrationRoute
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
@@ -227,6 +235,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/administration': typeof AdministrationRoute
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
@@ -257,6 +266,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/administration'
     | '/atelier'
     | '/auth'
     | '/earnings'
@@ -285,6 +295,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/administration'
     | '/atelier'
     | '/auth'
     | '/earnings'
@@ -313,6 +324,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/administration'
     | '/atelier'
     | '/auth'
     | '/earnings'
@@ -342,6 +354,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AdministrationRoute: typeof AdministrationRoute
   AtelierRoute: typeof AtelierRoute
   AuthRoute: typeof AuthRoute
   EarningsRoute: typeof EarningsRoute
@@ -457,6 +470,13 @@ declare module '@tanstack/react-router' {
       path: '/atelier'
       fullPath: '/atelier'
       preLoaderRoute: typeof AtelierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/administration': {
+      id: '/administration'
+      path: '/administration'
+      fullPath: '/administration'
+      preLoaderRoute: typeof AdministrationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -579,6 +599,7 @@ const EventsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AdministrationRoute: AdministrationRoute,
   AtelierRoute: AtelierRoute,
   AuthRoute: AuthRoute,
   EarningsRoute: EarningsRoute,
