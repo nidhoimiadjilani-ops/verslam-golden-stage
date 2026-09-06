@@ -54,6 +54,9 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
     try {
       await complete({ data: { profileType: choice } });
       await refresh();
+      // The store caches the role read at sign-in; without this the account
+      // keeps showing the default "Autre" profile after a Google/Apple signup.
+      await refreshSession();
       toast.success("Bienvenue sur VerSlam — 7 jours de Premium offerts !");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Impossible de valider ton profil.");
