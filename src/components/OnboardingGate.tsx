@@ -43,6 +43,7 @@ const CHOICES: {
  */
 export function OnboardingGate({ children }: { children: ReactNode }) {
   const { loading, userId, onboarded, refresh } = useAccountStatus();
+  const { refreshSession } = useSlam();
   const complete = useServerFn(completeOnboarding);
   const [choice, setChoice] = useState<ProfileType | null>(null);
   const [busy, setBusy] = useState(false);
