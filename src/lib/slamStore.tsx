@@ -732,6 +732,10 @@ export function SlamProvider({ children }: { children: ReactNode }) {
     currentUser,
     theme,
     toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")),
+    refreshSession: async () => {
+      const { data } = await supabase.auth.getSession();
+      await hydrateFromSession(data.session);
+    },
     signup: async ({ username, email, password, displayName, role, avatarUrl }) => {
       const mail = normalizeEmail(email);
       const invalid = validateCredentials(mail, password);
