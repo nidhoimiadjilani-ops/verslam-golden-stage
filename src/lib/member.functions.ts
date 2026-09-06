@@ -51,7 +51,7 @@ export const getMemberOverview = createServerFn({ method: "GET" })
       supabase
         .from("profiles")
         .select(
-          "display_name, username, profile_type, wallet_balance_eur, preferred_currency, is_premium_artist, is_premium_fan, trial_ends_at",
+          "display_name, username, profile_type, preferred_currency, is_premium_artist, is_premium_fan, trial_ends_at",
         )
         .eq("id", userId)
         .maybeSingle(),
@@ -87,6 +87,15 @@ export const getMemberOverview = createServerFn({ method: "GET" })
         .limit(50),
     ]);
 
+    // The wallet column is not readable through the member's own RLS role;
+    // read it with the service client, strictly scoped to the caller's row.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: walletRow } = await supabaseAdmin
+      .from("profiles")
+      .select("wallet_balance_eur")
+      .eq("id", userId)
+      .maybeSingle();
+
     const p = profileRes.data;
     const interactions: MemberInteraction[] = [
       ...(likesRes.data ?? []).map((r) => ({
@@ -113,7 +122,7 @@ export const getMemberOverview = createServerFn({ method: "GET" })
       displayName: p?.display_name ?? "Membre",
       username: p?.username ?? null,
       profileType: p?.profile_type ?? null,
-      walletEur: Number(p?.wallet_balance_eur ?? 0),
+      walletEur: Number(walletRow?.wallet_balance_eur ?? 0),
       currency: p?.preferred_currency ?? "EUR",
       isPremiumArtist: !!p?.is_premium_artist,
       isPremiumFan: !!p?.is_premium_fan,
