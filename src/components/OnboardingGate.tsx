@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { completeOnboarding } from "@/lib/account.functions";
 import { useAccountStatus, type ProfileType } from "@/lib/accountStatus";
+import { useSlam } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
 
 const CHOICES: {
