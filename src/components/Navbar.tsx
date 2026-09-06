@@ -85,7 +85,9 @@ export function Navbar() {
                   {canPublish && link("/publish", "Publier", PlusCircle)}
                   {canPublish && link("/earnings", "Mes gains", Wallet)}
                   {currentUser?.role === "fan" && link("/fans", "Mon espace", Heart)}
+                  {currentUser && link("/membre", "Mon espace membre", Wallet)}
                   {currentUser?.isAdmin && link("/admin", "Admin", Shield)}
+                  {currentUser?.isAdmin && link("/administration", "Administration", Shield)}
                 </div>
                 <div className="h-px bg-border" />
                 <div>

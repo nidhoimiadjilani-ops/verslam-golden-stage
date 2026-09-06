@@ -569,6 +569,8 @@ interface Ctx {
   purchaseBook: (bookId: string, currency: CurrencyCode, amountInCurrency: number, method: PaymentMethod) => boolean;
   theme: "light" | "dark";
   toggleTheme: () => void;
+  /** Re-reads profile + roles for the signed-in member (after onboarding, etc.). */
+  refreshSession: () => Promise<void>;
 }
 
 /** Public profile columns readable by signed-in members (wallet excluded). */
@@ -730,6 +732,10 @@ export function SlamProvider({ children }: { children: ReactNode }) {
     currentUser,
     theme,
     toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")),
+    refreshSession: async () => {
+      const { data } = await supabase.auth.getSession();
+      await hydrateFromSession(data.session);
+    },
     signup: async ({ username, email, password, displayName, role, avatarUrl }) => {
       const mail = normalizeEmail(email);
       const invalid = validateCredentials(mail, password);

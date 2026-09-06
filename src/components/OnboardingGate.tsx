@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { completeOnboarding } from "@/lib/account.functions";
 import { useAccountStatus, type ProfileType } from "@/lib/accountStatus";
+import { useSlam } from "@/lib/slamStore";
 import { Button } from "@/components/ui/button";
 
 const CHOICES: {
@@ -42,6 +43,7 @@ const CHOICES: {
  */
 export function OnboardingGate({ children }: { children: ReactNode }) {
   const { loading, userId, onboarded, refresh } = useAccountStatus();
+  const { refreshSession } = useSlam();
   const complete = useServerFn(completeOnboarding);
   const [choice, setChoice] = useState<ProfileType | null>(null);
   const [busy, setBusy] = useState(false);
@@ -54,6 +56,9 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
     try {
       await complete({ data: { profileType: choice } });
       await refresh();
+      // The store caches the role read at sign-in; without this the account
+      // keeps showing the default "Autre" profile after a Google/Apple signup.
+      await refreshSession();
       toast.success("Bienvenue sur VerSlam — 7 jours de Premium offerts !");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Impossible de valider ton profil.");
