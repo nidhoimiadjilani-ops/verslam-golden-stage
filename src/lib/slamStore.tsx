@@ -569,6 +569,8 @@ interface Ctx {
   purchaseBook: (bookId: string, currency: CurrencyCode, amountInCurrency: number, method: PaymentMethod) => boolean;
   theme: "light" | "dark";
   toggleTheme: () => void;
+  /** Re-reads profile + roles for the signed-in member (after onboarding, etc.). */
+  refreshSession: () => Promise<void>;
 }
 
 /** Public profile columns readable by signed-in members (wallet excluded). */
