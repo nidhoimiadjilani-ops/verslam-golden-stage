@@ -9,102 +9,37 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AdministrationRouteImport } from './routes/administration'
-import { Route as AtelierRouteImport } from './routes/atelier'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as EarningsRouteImport } from './routes/earnings'
-import { Route as EventsRouteImport } from './routes/events'
-import { Route as FansRouteImport } from './routes/fans'
-import { Route as MembreRouteImport } from './routes/membre'
-import { Route as MessagesRouteImport } from './routes/messages'
-import { Route as PremiumRouteImport } from './routes/premium'
-import { Route as ProRouteImport } from './routes/pro'
-import { Route as PublishRouteImport } from './routes/publish'
-import { Route as ReelsRouteImport } from './routes/reels'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StatutRouteImport } from './routes/statut'
-import { Route as AcademieIndexRouteImport } from './routes/academie.index'
-import { Route as AcademieSlugRouteImport } from './routes/academie.$slug'
-import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
-import { Route as ApiTtsRouteImport } from './routes/api/tts'
-import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
-import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
-import { Route as EventsIdRouteImport } from './routes/events.$id'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ReelsRouteImport } from './routes/reels'
+import { Route as PublishRouteImport } from './routes/publish'
+import { Route as ProRouteImport } from './routes/pro'
+import { Route as PremiumRouteImport } from './routes/premium'
+import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as MembreRouteImport } from './routes/membre'
+import { Route as FansRouteImport } from './routes/fans'
+import { Route as EventsRouteImport } from './routes/events'
+import { Route as EarningsRouteImport } from './routes/earnings'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AtelierRouteImport } from './routes/atelier'
+import { Route as AdministrationRouteImport } from './routes/administration'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as FanclubsIndexRouteImport } from './routes/fanclubs.index'
-import { Route as FanclubsIdRouteImport } from './routes/fanclubs.$id'
+import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
+import { Route as AcademieIndexRouteImport } from './routes/academie.index'
 import { Route as PostIdRouteImport } from './routes/post.$id'
+import { Route as FanclubsIdRouteImport } from './routes/fanclubs.$id'
+import { Route as EventsIdRouteImport } from './routes/events.$id'
+import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
+import { Route as ApiTtsRouteImport } from './routes/api/tts'
+import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
+import { Route as AcademieSlugRouteImport } from './routes/academie.$slug'
 import { Route as EventsIdValidateRouteImport } from './routes/events.$id.validate'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdministrationRoute = AdministrationRouteImport.update({
-  id: '/administration',
-  path: '/administration',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AtelierRoute = AtelierRouteImport.update({
-  id: '/atelier',
-  path: '/atelier',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EarningsRoute = EarningsRouteImport.update({
-  id: '/earnings',
-  path: '/earnings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventsRoute = EventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FansRoute = FansRouteImport.update({
-  id: '/fans',
-  path: '/fans',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MembreRoute = MembreRouteImport.update({
-  id: '/membre',
-  path: '/membre',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MessagesRoute = MessagesRouteImport.update({
-  id: '/messages',
-  path: '/messages',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PremiumRoute = PremiumRouteImport.update({
-  id: '/premium',
-  path: '/premium',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProRoute = ProRouteImport.update({
-  id: '/pro',
-  path: '/pro',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PublishRoute = PublishRouteImport.update({
-  id: '/publish',
-  path: '/publish',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ReelsRoute = ReelsRouteImport.update({
-  id: '/reels',
-  path: '/reels',
+const StatutRoute = StatutRouteImport.update({
+  id: '/statut',
+  path: '/statut',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -112,29 +47,79 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StatutRoute = StatutRouteImport.update({
-  id: '/statut',
-  path: '/statut',
+const ReelsRoute = ReelsRouteImport.update({
+  id: '/reels',
+  path: '/reels',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AcademieIndexRoute = AcademieIndexRouteImport.update({
-  id: '/academie/',
-  path: '/academie/',
+const PublishRoute = PublishRouteImport.update({
+  id: '/publish',
+  path: '/publish',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AcademieSlugRoute = AcademieSlugRouteImport.update({
-  id: '/academie/$slug',
-  path: '/academie/$slug',
+const ProRoute = ProRouteImport.update({
+  id: '/pro',
+  path: '/pro',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAtelierChatRoute = ApiAtelierChatRouteImport.update({
-  id: '/api/atelier-chat',
-  path: '/api/atelier-chat',
+const PremiumRoute = PremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiTtsRoute = ApiTtsRouteImport.update({
-  id: '/api/tts',
-  path: '/api/tts',
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MembreRoute = MembreRouteImport.update({
+  id: '/membre',
+  path: '/membre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FansRoute = FansRouteImport.update({
+  id: '/fans',
+  path: '/fans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EarningsRoute = EarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtelierRoute = AtelierRouteImport.update({
+  id: '/atelier',
+  path: '/atelier',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdministrationRoute = AdministrationRouteImport.update({
+  id: '/administration',
+  path: '/administration',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FanclubsIndexRoute = FanclubsIndexRouteImport.update({
+  id: '/fanclubs/',
+  path: '/fanclubs/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArtistsIndexRoute = ArtistsIndexRouteImport.update({
@@ -142,19 +127,14 @@ const ArtistsIndexRoute = ArtistsIndexRouteImport.update({
   path: '/artists/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArtistsIdRoute = ArtistsIdRouteImport.update({
-  id: '/artists/$id',
-  path: '/artists/$id',
+const AcademieIndexRoute = AcademieIndexRouteImport.update({
+  id: '/academie/',
+  path: '/academie/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EventsIdRoute = EventsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => EventsRoute,
-} as any)
-const FanclubsIndexRoute = FanclubsIndexRouteImport.update({
-  id: '/fanclubs/',
-  path: '/fanclubs/',
+const PostIdRoute = PostIdRouteImport.update({
+  id: '/post/$id',
+  path: '/post/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FanclubsIdRoute = FanclubsIdRouteImport.update({
@@ -162,9 +142,29 @@ const FanclubsIdRoute = FanclubsIdRouteImport.update({
   path: '/fanclubs/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PostIdRoute = PostIdRouteImport.update({
-  id: '/post/$id',
-  path: '/post/$id',
+const EventsIdRoute = EventsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => EventsRoute,
+} as any)
+const ArtistsIdRoute = ArtistsIdRouteImport.update({
+  id: '/artists/$id',
+  path: '/artists/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTtsRoute = ApiTtsRouteImport.update({
+  id: '/api/tts',
+  path: '/api/tts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAtelierChatRoute = ApiAtelierChatRouteImport.update({
+  id: '/api/atelier-chat',
+  path: '/api/atelier-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademieSlugRoute = AcademieSlugRouteImport.update({
+  id: '/academie/$slug',
+  path: '/academie/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsIdValidateRoute = EventsIdValidateRouteImport.update({
@@ -381,102 +381,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/administration': {
-      id: '/administration'
-      path: '/administration'
-      fullPath: '/administration'
-      preLoaderRoute: typeof AdministrationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/atelier': {
-      id: '/atelier'
-      path: '/atelier'
-      fullPath: '/atelier'
-      preLoaderRoute: typeof AtelierRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/earnings': {
-      id: '/earnings'
-      path: '/earnings'
-      fullPath: '/earnings'
-      preLoaderRoute: typeof EarningsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/events': {
-      id: '/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof EventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fans': {
-      id: '/fans'
-      path: '/fans'
-      fullPath: '/fans'
-      preLoaderRoute: typeof FansRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/membre': {
-      id: '/membre'
-      path: '/membre'
-      fullPath: '/membre'
-      preLoaderRoute: typeof MembreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/messages': {
-      id: '/messages'
-      path: '/messages'
-      fullPath: '/messages'
-      preLoaderRoute: typeof MessagesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/premium': {
-      id: '/premium'
-      path: '/premium'
-      fullPath: '/premium'
-      preLoaderRoute: typeof PremiumRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pro': {
-      id: '/pro'
-      path: '/pro'
-      fullPath: '/pro'
-      preLoaderRoute: typeof ProRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/publish': {
-      id: '/publish'
-      path: '/publish'
-      fullPath: '/publish'
-      preLoaderRoute: typeof PublishRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reels': {
-      id: '/reels'
-      path: '/reels'
-      fullPath: '/reels'
-      preLoaderRoute: typeof ReelsRouteImport
+    '/statut': {
+      id: '/statut'
+      path: '/statut'
+      fullPath: '/statut'
+      preLoaderRoute: typeof StatutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -486,39 +395,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/statut': {
-      id: '/statut'
-      path: '/statut'
-      fullPath: '/statut'
-      preLoaderRoute: typeof StatutRouteImport
+    '/reels': {
+      id: '/reels'
+      path: '/reels'
+      fullPath: '/reels'
+      preLoaderRoute: typeof ReelsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/academie/': {
-      id: '/academie/'
-      path: '/academie'
-      fullPath: '/academie/'
-      preLoaderRoute: typeof AcademieIndexRouteImport
+    '/publish': {
+      id: '/publish'
+      path: '/publish'
+      fullPath: '/publish'
+      preLoaderRoute: typeof PublishRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/academie/$slug': {
-      id: '/academie/$slug'
-      path: '/academie/$slug'
-      fullPath: '/academie/$slug'
-      preLoaderRoute: typeof AcademieSlugRouteImport
+    '/pro': {
+      id: '/pro'
+      path: '/pro'
+      fullPath: '/pro'
+      preLoaderRoute: typeof ProRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/atelier-chat': {
-      id: '/api/atelier-chat'
-      path: '/api/atelier-chat'
-      fullPath: '/api/atelier-chat'
-      preLoaderRoute: typeof ApiAtelierChatRouteImport
+    '/premium': {
+      id: '/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof PremiumRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/tts': {
-      id: '/api/tts'
-      path: '/api/tts'
-      fullPath: '/api/tts'
-      preLoaderRoute: typeof ApiTtsRouteImport
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/membre': {
+      id: '/membre'
+      path: '/membre'
+      fullPath: '/membre'
+      preLoaderRoute: typeof MembreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fans': {
+      id: '/fans'
+      path: '/fans'
+      fullPath: '/fans'
+      preLoaderRoute: typeof FansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/earnings': {
+      id: '/earnings'
+      path: '/earnings'
+      fullPath: '/earnings'
+      preLoaderRoute: typeof EarningsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/atelier': {
+      id: '/atelier'
+      path: '/atelier'
+      fullPath: '/atelier'
+      preLoaderRoute: typeof AtelierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/administration': {
+      id: '/administration'
+      path: '/administration'
+      fullPath: '/administration'
+      preLoaderRoute: typeof AdministrationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fanclubs/': {
+      id: '/fanclubs/'
+      path: '/fanclubs'
+      fullPath: '/fanclubs/'
+      preLoaderRoute: typeof FanclubsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/artists/': {
@@ -528,25 +507,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArtistsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/artists/$id': {
-      id: '/artists/$id'
-      path: '/artists/$id'
-      fullPath: '/artists/$id'
-      preLoaderRoute: typeof ArtistsIdRouteImport
+    '/academie/': {
+      id: '/academie/'
+      path: '/academie'
+      fullPath: '/academie/'
+      preLoaderRoute: typeof AcademieIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/events/$id': {
-      id: '/events/$id'
-      path: '/$id'
-      fullPath: '/events/$id'
-      preLoaderRoute: typeof EventsIdRouteImport
-      parentRoute: typeof EventsRoute
-    }
-    '/fanclubs/': {
-      id: '/fanclubs/'
-      path: '/fanclubs'
-      fullPath: '/fanclubs/'
-      preLoaderRoute: typeof FanclubsIndexRouteImport
+    '/post/$id': {
+      id: '/post/$id'
+      path: '/post/$id'
+      fullPath: '/post/$id'
+      preLoaderRoute: typeof PostIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fanclubs/$id': {
@@ -556,11 +528,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FanclubsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/post/$id': {
-      id: '/post/$id'
-      path: '/post/$id'
-      fullPath: '/post/$id'
-      preLoaderRoute: typeof PostIdRouteImport
+    '/events/$id': {
+      id: '/events/$id'
+      path: '/$id'
+      fullPath: '/events/$id'
+      preLoaderRoute: typeof EventsIdRouteImport
+      parentRoute: typeof EventsRoute
+    }
+    '/artists/$id': {
+      id: '/artists/$id'
+      path: '/artists/$id'
+      fullPath: '/artists/$id'
+      preLoaderRoute: typeof ArtistsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tts': {
+      id: '/api/tts'
+      path: '/api/tts'
+      fullPath: '/api/tts'
+      preLoaderRoute: typeof ApiTtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/atelier-chat': {
+      id: '/api/atelier-chat'
+      path: '/api/atelier-chat'
+      fullPath: '/api/atelier-chat'
+      preLoaderRoute: typeof ApiAtelierChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academie/$slug': {
+      id: '/academie/$slug'
+      path: '/academie/$slug'
+      fullPath: '/academie/$slug'
+      preLoaderRoute: typeof AcademieSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events/$id/validate': {
