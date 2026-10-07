@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdministrationRouteImport } from './routes/administration'
+import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as AtelierRouteImport } from './routes/atelier'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EarningsRouteImport } from './routes/earnings'
@@ -31,6 +32,7 @@ import { Route as ApiAtelierChatRouteImport } from './routes/api/atelier-chat'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
 import { Route as ArtistsIdRouteImport } from './routes/artists.$id'
+import { Route as BilletIdRouteImport } from './routes/billet.$id'
 import { Route as EventsIdRouteImport } from './routes/events.$id'
 import { Route as FanclubsIndexRouteImport } from './routes/fanclubs.index'
 import { Route as FanclubsIdRouteImport } from './routes/fanclubs.$id'
@@ -50,6 +52,11 @@ const AdminRoute = AdminRouteImport.update({
 const AdministrationRoute = AdministrationRouteImport.update({
   id: '/administration',
   path: '/administration',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgendaRoute = AgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AtelierRoute = AtelierRouteImport.update({
@@ -147,6 +154,11 @@ const ArtistsIdRoute = ArtistsIdRouteImport.update({
   path: '/artists/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BilletIdRoute = BilletIdRouteImport.update({
+  id: '/billet/$id',
+  path: '/billet/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsIdRoute = EventsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -177,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/administration': typeof AdministrationRoute
+  '/agenda': typeof AgendaRoute
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
@@ -194,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
+  '/billet/$id': typeof BilletIdRoute
   '/events/$id': typeof EventsIdRouteWithChildren
   '/fanclubs/$id': typeof FanclubsIdRoute
   '/post/$id': typeof PostIdRoute
@@ -206,6 +220,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/administration': typeof AdministrationRoute
+  '/agenda': typeof AgendaRoute
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
@@ -223,6 +238,7 @@ export interface FileRoutesByTo {
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
+  '/billet/$id': typeof BilletIdRoute
   '/events/$id': typeof EventsIdRouteWithChildren
   '/fanclubs/$id': typeof FanclubsIdRoute
   '/post/$id': typeof PostIdRoute
@@ -236,6 +252,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/administration': typeof AdministrationRoute
+  '/agenda': typeof AgendaRoute
   '/atelier': typeof AtelierRoute
   '/auth': typeof AuthRoute
   '/earnings': typeof EarningsRoute
@@ -253,6 +270,7 @@ export interface FileRoutesById {
   '/api/atelier-chat': typeof ApiAtelierChatRoute
   '/api/tts': typeof ApiTtsRoute
   '/artists/$id': typeof ArtistsIdRoute
+  '/billet/$id': typeof BilletIdRoute
   '/events/$id': typeof EventsIdRouteWithChildren
   '/fanclubs/$id': typeof FanclubsIdRoute
   '/post/$id': typeof PostIdRoute
@@ -267,6 +285,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/administration'
+    | '/agenda'
     | '/atelier'
     | '/auth'
     | '/earnings'
@@ -284,6 +303,7 @@ export interface FileRouteTypes {
     | '/api/atelier-chat'
     | '/api/tts'
     | '/artists/$id'
+    | '/billet/$id'
     | '/events/$id'
     | '/fanclubs/$id'
     | '/post/$id'
@@ -296,6 +316,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/administration'
+    | '/agenda'
     | '/atelier'
     | '/auth'
     | '/earnings'
@@ -313,6 +334,7 @@ export interface FileRouteTypes {
     | '/api/atelier-chat'
     | '/api/tts'
     | '/artists/$id'
+    | '/billet/$id'
     | '/events/$id'
     | '/fanclubs/$id'
     | '/post/$id'
@@ -325,6 +347,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/administration'
+    | '/agenda'
     | '/atelier'
     | '/auth'
     | '/earnings'
@@ -342,6 +365,7 @@ export interface FileRouteTypes {
     | '/api/atelier-chat'
     | '/api/tts'
     | '/artists/$id'
+    | '/billet/$id'
     | '/events/$id'
     | '/fanclubs/$id'
     | '/post/$id'
@@ -355,6 +379,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AdministrationRoute: typeof AdministrationRoute
+  AgendaRoute: typeof AgendaRoute
   AtelierRoute: typeof AtelierRoute
   AuthRoute: typeof AuthRoute
   EarningsRoute: typeof EarningsRoute
@@ -372,6 +397,7 @@ export interface RootRouteChildren {
   ApiAtelierChatRoute: typeof ApiAtelierChatRoute
   ApiTtsRoute: typeof ApiTtsRoute
   ArtistsIdRoute: typeof ArtistsIdRoute
+  BilletIdRoute: typeof BilletIdRoute
   FanclubsIdRoute: typeof FanclubsIdRoute
   PostIdRoute: typeof PostIdRoute
   AcademieIndexRoute: typeof AcademieIndexRoute
@@ -400,6 +426,13 @@ declare module '@tanstack/react-router' {
       path: '/administration'
       fullPath: '/administration'
       preLoaderRoute: typeof AdministrationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agenda': {
+      id: '/agenda'
+      path: '/agenda'
+      fullPath: '/agenda'
+      preLoaderRoute: typeof AgendaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/atelier': {
@@ -535,6 +568,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArtistsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/billet/$id': {
+      id: '/billet/$id'
+      path: '/billet/$id'
+      fullPath: '/billet/$id'
+      preLoaderRoute: typeof BilletIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events/$id': {
       id: '/events/$id'
       path: '/$id'
@@ -600,6 +640,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AdministrationRoute: AdministrationRoute,
+  AgendaRoute: AgendaRoute,
   AtelierRoute: AtelierRoute,
   AuthRoute: AuthRoute,
   EarningsRoute: EarningsRoute,
@@ -617,6 +658,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAtelierChatRoute: ApiAtelierChatRoute,
   ApiTtsRoute: ApiTtsRoute,
   ArtistsIdRoute: ArtistsIdRoute,
+  BilletIdRoute: BilletIdRoute,
   FanclubsIdRoute: FanclubsIdRoute,
   PostIdRoute: PostIdRoute,
   AcademieIndexRoute: AcademieIndexRoute,
