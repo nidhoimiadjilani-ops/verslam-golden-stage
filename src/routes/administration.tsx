@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Shield, Loader2, Users, Ticket, CalendarDays, Trash2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { EventsManager } from "./organisation";
+import { EventsManager } from "@/components/EventsManager";
 import { CoursesManager } from "@/components/CoursesManager";
 import { GraduationCap, CalendarRange } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
