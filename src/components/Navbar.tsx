@@ -50,6 +50,7 @@ export function Navbar() {
           {link("/atelier", "Atelier", Pencil)}
           {link("/academie", "Académie", GraduationCap)}
           {link("/events", "Événements", CalendarHeart)}
+          {link("/agenda", "Agenda", CalendarHeart)}
           {link("/fanclubs", "Fan-clubs", UsersRound)}
           {link("/pro", "Pro", Disc3)}
           {canPublish && link("/earnings", "Gains", Wallet)}
@@ -78,6 +79,7 @@ export function Navbar() {
                   {link("/reels", "Réels", Film)}
                   {link("/academie", "Académie", GraduationCap)}
                   {link("/events", "Événements", CalendarHeart)}
+          {link("/agenda", "Agenda", CalendarHeart)}
                   {link("/fanclubs", "Fan-clubs", UsersRound)}
                   {link("/pro", "Pro — Albums", Disc3)}
                   {currentUser && link("/messages", "Messages", MessageCircle)}

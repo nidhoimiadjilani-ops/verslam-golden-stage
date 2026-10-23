@@ -242,6 +242,51 @@ export type Database = {
         }
         Relationships: []
       }
+      course_sessions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          duration_minutes: number
+          id: string
+          is_published: boolean
+          kind: string
+          level: string
+          location: string | null
+          starts_at: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          is_published?: boolean
+          kind: string
+          level?: string
+          location?: string | null
+          starts_at: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          is_published?: boolean
+          kind?: string
+          level?: string
+          location?: string | null
+          starts_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       direct_messages: {
         Row: {
           content: string
@@ -334,36 +379,101 @@ export type Database = {
           },
         ]
       }
+      event_registrations: {
+        Row: {
+          created_at: string
+          email: string
+          event_id: string
+          full_name: string
+          id: string
+          message: string | null
+          phone: string | null
+          seats: number
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          event_id: string
+          full_name: string
+          id?: string
+          message?: string | null
+          phone?: string | null
+          seats?: number
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          event_id?: string
+          full_name?: string
+          id?: string
+          message?: string | null
+          phone?: string | null
+          seats?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_registrations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
+          address: string | null
           author_id: string
+          capacity: number
           created_at: string
           description: string | null
+          ends_at: string | null
           id: string
+          is_published: boolean
           location: string | null
           poster_path: string | null
+          price_eur: number
           starts_at: string
           title: string
           updated_at: string
         }
         Insert: {
+          address?: string | null
           author_id: string
+          capacity?: number
           created_at?: string
           description?: string | null
+          ends_at?: string | null
           id?: string
+          is_published?: boolean
           location?: string | null
           poster_path?: string | null
+          price_eur?: number
           starts_at: string
           title: string
           updated_at?: string
         }
         Update: {
+          address?: string | null
           author_id?: string
+          capacity?: number
           created_at?: string
           description?: string | null
+          ends_at?: string | null
           id?: string
+          is_published?: boolean
           location?: string | null
           poster_path?: string | null
+          price_eur?: number
           starts_at?: string
           title?: string
           updated_at?: string
