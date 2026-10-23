@@ -20,6 +20,7 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as FansRouteImport } from './routes/fans'
 import { Route as MembreRouteImport } from './routes/membre'
 import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as OrganisationRouteImport } from './routes/organisation'
 import { Route as PremiumRouteImport } from './routes/premium'
 import { Route as ProRouteImport } from './routes/pro'
 import { Route as PublishRouteImport } from './routes/publish'
@@ -92,6 +93,11 @@ const MembreRoute = MembreRouteImport.update({
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganisationRoute = OrganisationRouteImport.update({
+  id: '/organisation',
+  path: '/organisation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PremiumRoute = PremiumRouteImport.update({
@@ -197,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/fans': typeof FansRoute
   '/membre': typeof MembreRoute
   '/messages': typeof MessagesRoute
+  '/organisation': typeof OrganisationRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
@@ -228,6 +235,7 @@ export interface FileRoutesByTo {
   '/fans': typeof FansRoute
   '/membre': typeof MembreRoute
   '/messages': typeof MessagesRoute
+  '/organisation': typeof OrganisationRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
@@ -260,6 +268,7 @@ export interface FileRoutesById {
   '/fans': typeof FansRoute
   '/membre': typeof MembreRoute
   '/messages': typeof MessagesRoute
+  '/organisation': typeof OrganisationRoute
   '/premium': typeof PremiumRoute
   '/pro': typeof ProRoute
   '/publish': typeof PublishRoute
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
     | '/fans'
     | '/membre'
     | '/messages'
+    | '/organisation'
     | '/premium'
     | '/pro'
     | '/publish'
@@ -324,6 +334,7 @@ export interface FileRouteTypes {
     | '/fans'
     | '/membre'
     | '/messages'
+    | '/organisation'
     | '/premium'
     | '/pro'
     | '/publish'
@@ -355,6 +366,7 @@ export interface FileRouteTypes {
     | '/fans'
     | '/membre'
     | '/messages'
+    | '/organisation'
     | '/premium'
     | '/pro'
     | '/publish'
@@ -387,6 +399,7 @@ export interface RootRouteChildren {
   FansRoute: typeof FansRoute
   MembreRoute: typeof MembreRoute
   MessagesRoute: typeof MessagesRoute
+  OrganisationRoute: typeof OrganisationRoute
   PremiumRoute: typeof PremiumRoute
   ProRoute: typeof ProRoute
   PublishRoute: typeof PublishRoute
@@ -482,6 +495,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/messages'
       preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organisation': {
+      id: '/organisation'
+      path: '/organisation'
+      fullPath: '/organisation'
+      preLoaderRoute: typeof OrganisationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/premium': {
@@ -648,6 +668,7 @@ const rootRouteChildren: RootRouteChildren = {
   FansRoute: FansRoute,
   MembreRoute: MembreRoute,
   MessagesRoute: MessagesRoute,
+  OrganisationRoute: OrganisationRoute,
   PremiumRoute: PremiumRoute,
   ProRoute: ProRoute,
   PublishRoute: PublishRoute,

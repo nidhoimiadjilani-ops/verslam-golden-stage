@@ -13,6 +13,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Shield, Loader2, Users, Ticket, CalendarDays, Trash2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EventsManager } from "./organisation";
+import { CoursesManager } from "@/components/CoursesManager";
+import { GraduationCap, CalendarRange } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/administration")({
@@ -107,10 +110,12 @@ function AdministrationPage() {
       </div>
 
       <Tabs defaultValue="membres" className="mt-8">
-        <TabsList>
+        <TabsList className="flex h-auto flex-wrap">
           <TabsTrigger value="membres"><Users className="mr-1 h-4 w-4" />Membres & profils</TabsTrigger>
           <TabsTrigger value="billets"><Ticket className="mr-1 h-4 w-4" />Billets</TabsTrigger>
           <TabsTrigger value="events"><CalendarDays className="mr-1 h-4 w-4" />Événements</TabsTrigger>
+          <TabsTrigger value="agenda"><CalendarRange className="mr-1 h-4 w-4" />Agenda & réservations</TabsTrigger>
+          <TabsTrigger value="cours"><GraduationCap className="mr-1 h-4 w-4" />Cours & calendrier</TabsTrigger>
         </TabsList>
 
         <TabsContent value="membres" className="mt-4 space-y-2">
@@ -194,6 +199,8 @@ function AdministrationPage() {
             </div>
           ))}
         </TabsContent>
+        <TabsContent value="agenda" className="mt-4"><EventsManager /></TabsContent>
+        <TabsContent value="cours" className="mt-4"><CoursesManager /></TabsContent>
       </Tabs>
     </main>
   );
